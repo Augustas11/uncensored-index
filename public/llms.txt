@@ -1,0 +1,14 @@
+# UncensoredIndex
+
+> Live open-weight uncensored AI model pricing, context windows, quantization, and hardware TEE attestation index across hosted routers, plus client config generator and browser latency tester. Sponsored and maintained in open source (MIT) by Malibu (https://malibu.tech).
+
+- Index JSON feed: https://uncensoredindex.ai/data/index.json
+- Index CSV feed: https://uncensoredindex.ai/data/index.csv
+- Upstream sources synced daily:
+  - https://malibu.tech/pricing-index.json
+  - https://openrouter.ai/api/v1/models
+  - https://api.venice.ai/api/v1/models
+  - https://nano-gpt.com/api/v1/models?detailed=true
+  - https://cloud-api.near.ai/v1/models
+  - https://unrestrictable.ai/pricing-index.json
+  - https://featherless.ai/pricing

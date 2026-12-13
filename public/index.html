@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0A0D12" />
+  <meta name="description" content="Open-source tracker comparing live pricing, context windows, quantization, and TEE attestation for uncensored open-weight AI models across Malibu, OpenRouter, Venice AI, NanoGPT, NEAR AI Cloud, Featherless, and Unrestrictable, plus SillyTavern/Janitor AI config generator and browser TTFT tester." />
+  <title>UncensoredIndex · Live Open-Weight Uncensored AI Index &amp; Tools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="disclosure-bar">
+    <span>Open-source MIT index · Upstream pricing synced directly from public provider APIs · Sponsored by <a href="https://malibu.tech/uncensored/" target="_blank" rel="noopener noreferrer">Malibu</a></span>
+    <span class="disclosure-links">
+      <a href="/data/index.json">index.json</a>
+      <a href="/data/index.csv">index.csv</a>
+      <a href="/llms.txt">llms.txt</a>
+    </span>
+  </div>
+
+  <header class="top-header">
+    <div class="wrap top-header-inner">
+      <a href="/" class="brand">
+        <span class="brand-badge">UI</span>
+        <span>UncensoredIndex</span>
+      </a>
+      <nav class="tab-nav" aria-label="Primary sections">
+        <a href="#index-panel">Live Model Index</a>
+        <a href="#config-panel">Client Config Generator</a>
+        <a href="#latency-panel">Latency &amp; TTFT Tester</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-kicker">Open-Weight Telemetry · Live Upstream Feeds</div>
+      <h1>Compare uncensored AI models across live pricing, context, quantization, and hardware TEEs.</h1>
+      <p class="hero-sub">
+        Every token rate and capability row below comes from public upstream APIs (<code id="stat-generated">loading...</code>). Includes a zero-dependency config generator for SillyTavern, Janitor AI, LibreChat, OpenWebUI, and coding agents plus an in-browser endpoint latency tester.
+      </p>
+      <div class="stats-strip">
+        <div class="stat-cell">
+          <div class="stat-label">Tracked Models</div>
+          <div class="stat-value" id="stat-total">--</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">Live Feeds Synced</div>
+          <div class="stat-value" id="stat-sources">--</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">Hardware TEE Routes</div>
+          <div class="stat-value" id="stat-tee">--</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">Lowest Uncensored Out / 1M</div>
+          <div class="stat-value" id="stat-min-out">--</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. LIVE INDEX -->
+    <section id="index-panel" class="panel" aria-labelledby="index-heading">
+      <div class="panel-head">
+        <div>
+          <h2 id="index-heading">1. Live Model &amp; Pricing Index</h2>
+          <p class="panel-desc">Filter by provider, model family, free daily pool quota, or verifiable hardware TEE attestation.</p>
+        </div>
+        <div class="panel-actions">
+          <a href="/data/index.json" class="btn-ghost" download>Download JSON</a>
+          <a href="/data/index.csv" class="btn-ghost" download>Download CSV</a>
+        </div>
+      </div>
+
+      <div class="controls-grid">
+        <input id="filter-search" type="search" class="input" placeholder="Search model ID, DeepSeek, GLM, Qwen, Heretic..." aria-label="Search models" />
+        <select id="filter-provider" class="input" aria-label="Filter provider">
+          <option value="">All providers</option>
+        </select>
+        <select id="filter-family" class="input" aria-label="Filter family">
+          <option value="">All families</option>
+        </select>
+        <select id="filter-sort" class="input" aria-label="Sort order">
+          <option value="output_asc">Sort: Output $/1M (low -> high)</option>
+          <option value="input_asc">Sort: Input $/1M (low -> high)</option>
+          <option value="ctx_desc">Sort: Context Window (high -> low)</option>
+          <option value="name_asc">Sort: Model Name (A -> Z)</option>
+        </select>
+      </div>
+
+      <div class="toggle-row">
+        <label class="check-pill"><input id="filter-tee" type="checkbox" /> Hardware TEE Verified Only</label>
+        <label class="check-pill"><input id="filter-free" type="checkbox" /> Free Daily / Chat Quota Only</label>
+        <span class="match-count" id="match-count">0 matching records</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Provider</th>
+              <th>Family</th>
+              <th class="num">In / 1M</th>
+              <th class="num">Out / 1M</th>
+              <th class="num">Context</th>
+              <th>Quant / Tier</th>
+              <th>Privacy / Free Quota</th>
+            </tr>
+          </thead>
+          <tbody id="index-tbody">
+            <tr><td colspan="8" class="empty-cell">Loading live catalog index...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2. CLIENT CONFIG GENERATOR -->
+    <section id="config-panel" class="panel" aria-labelledby="config-heading">
+      <div class="panel-head">
+        <div>
+          <h2 id="config-heading">2. Roleplay &amp; Coding Agent Config Generator</h2>
+          <p class="panel-desc">Generate drop-in OpenAI or Anthropic-compatible presets for SillyTavern, Janitor AI, OpenWebUI, LibreChat, Claude Code, and OpenCode.</p>
+        </div>
+      </div>
+
+      <div class="split-2">
+        <div class="form-stack">
+          <label class="field">
+            <span>Target Client</span>
+            <select id="cfg-client" class="input">
+              <option value="sillytavern">SillyTavern (Chat Completion JSON)</option>
+              <option value="janitor">Janitor AI (Custom Proxy)</option>
+              <option value="librechat">LibreChat (librechat.yaml)</option>
+              <option value="openwebui">OpenWebUI (.env / Connection)</option>
+              <option value="claude-code">Claude Code (ANTHROPIC_BASE_URL)</option>
+              <option value="openai-sdk">OpenAI SDK / Cline / OpenCode</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Provider Preset</span>
+            <select id="cfg-provider" class="input"></select>
+          </label>
+          <label class="field">
+            <span>Custom Base URL (optional override)</span>
+            <input id="cfg-base-url" type="url" class="input" placeholder="https://api.malibu.tech/v1" />
+          </label>
+          <label class="field">
+            <span>Model ID</span>
+            <input id="cfg-model" type="text" class="input" value="deepseek-v4.1-flash-uncensored" />
+          </label>
+          <div class="split-2-tight">
+            <label class="field">
+              <span>Context Tokens</span>
+              <input id="cfg-ctx" type="number" class="input" min="4096" max="1048576" step="1024" value="32768" />
+            </label>
+            <label class="field">
+              <span>Temperature</span>
+              <input id="cfg-temp" type="number" class="input" min="0" max="2" step="0.1" value="0.7" />
+            </label>
+          </div>
+          <p class="preset-note" id="cfg-note"></p>
+        </div>
+
+        <div class="code-box">
+          <div class="code-head">
+            <code id="cfg-filename">sillytavern-openai-preset.json</code>
+            <button id="cfg-copy" type="button" class="btn-primary">Copy Config</button>
+          </div>
+          <ol id="cfg-steps" class="cfg-steps"></ol>
+          <pre class="code-pre"><code id="cfg-output"></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ENDPOINT LATENCY TESTER -->
+    <section id="latency-panel" class="panel" aria-labelledby="latency-heading">
+      <div class="panel-head">
+        <div>
+          <h2 id="latency-heading">3. Browser Endpoint Latency &amp; TTFT Tester</h2>
+          <p class="panel-desc">Run zero-key catalog RTT pings or test live OpenAI SSE streaming TTFT and decode tok/s directly from your browser. Ephemeral BYOK keys stay in browser memory only.</p>
+        </div>
+      </div>
+
+      <div class="split-2">
+        <div class="card-sub">
+          <h3>Zero-Key Public Catalog RTT Ping</h3>
+          <p class="panel-desc">Measures browser HTTP GET round-trip latency against public <code>/v1/models</code> or <code>pricing-index.json</code> feeds.</p>
+          <button id="ping-all-btn" type="button" class="btn-primary">Ping Public Feeds</button>
+          <div id="ping-results" class="ping-list"></div>
+        </div>
+
+        <div class="card-sub">
+          <h3>BYOK Streaming TTFT &amp; tok/s Benchmarker</h3>
+          <div class="form-stack">
+            <label class="field">
+              <span>Endpoint Base URL</span>
+              <input id="bench-url" type="url" class="input" value="https://api.malibu.tech/v1" />
+            </label>
+            <label class="field">
+              <span>API Key (memory only, never stored)</span>
+              <input id="bench-key" type="password" class="input" autocomplete="off" placeholder="mp_... or sk-..." />
+            </label>
+            <label class="field">
+              <span>Model ID</span>
+              <input id="bench-model" type="text" class="input" value="glm-5.3-flash-uncensored" />
+            </label>
+            <div class="bench-actions">
+              <button id="bench-run-btn" type="button" class="btn-primary">Run Streaming Benchmark (64 tok)</button>
+            </div>
+            <div id="bench-result" class="bench-result">Enter any compatible key (or grab a free key at malibu.tech/console/keys/) to test TTFT and tok/s.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap foot-inner">
+      <span>MIT Open Source · Check <a href="https://github.com/MalibuAI" target="_blank" rel="noopener noreferrer">GitHub</a> · Disclosure: Sponsored by <a href="https://malibu.tech" target="_blank" rel="noopener noreferrer">Malibu</a> (no paid ranking placements)</span>
+      <span><a href="/data/index.json">JSON Feed</a> · <a href="/data/index.csv">CSV Feed</a></span>
+    </div>
+  </footer>
+
+  <script type="module" src="/app.mjs"></script>
+</body>
+</html>

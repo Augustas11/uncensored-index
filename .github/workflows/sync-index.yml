@@ -1,0 +1,31 @@
+name: Sync Uncensored Index
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run sync
+      - run: npm test
+      - name: Commit updated index
+        run: |
+          if git diff --quiet public/data/; then
+            echo "No index changes."
+            exit 0
+          fi
+          git config user.name "uncensoredindex-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add public/data/index.json public/data/index.csv
+          git commit -m "chore(data): daily upstream catalog sync"
+          git push

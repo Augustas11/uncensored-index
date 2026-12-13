@@ -1,0 +1,13 @@
+{
+  "name": "uncensoredindex",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Live open-weight uncensored AI model pricing, context, quantization, and TEE verification index with client config generator and endpoint latency tester.",
+  "scripts": {
+    "sync": "node scripts/sync-index.mjs",
+    "test": "node --test test/*.test.mjs",
+    "dev": "python3 -m http.server 4173 --directory public"
+  }
+}
