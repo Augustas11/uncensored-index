@@ -1,7 +1,122 @@
 /**
- * Pure filtering, sorting, workload cost estimation, cross-provider grouping,
- * and URL query state helpers for UncensoredIndex.
+ * Pure filtering, sorting, provider trust scoring, workload cost estimation,
+ * cross-provider grouping, and URL query state helpers for UncensoredIndex.
  */
+
+export const TRUST_CRITERIA = Object.freeze([
+  {
+    key: 'pricing',
+    label: 'Pricing & Fee Clarity',
+    description: 'Live JSON rate card, prompt caching rates, and transparent deposit fees.',
+  },
+  {
+    key: 'privacy',
+    label: 'Hardware Privacy / TEE',
+    description: 'Verifiable confidential compute enclaves and public attestation endpoints.',
+  },
+  {
+    key: 'provenance',
+    label: 'Open-Weight Provenance',
+    description: 'Canonical open-weight model slugs without closed-model wrappers mixed in.',
+  },
+  {
+    key: 'onboarding',
+    label: 'Free Developer Access',
+    description: 'Recurring free daily API quota without a credit card vs. paid-only entry.',
+  },
+  {
+    key: 'api',
+    label: 'API & Telemetry',
+    description: 'OpenAI and Anthropic compatibility, live status telemetry, and endpoint reliability.',
+  },
+]);
+
+export const PROVIDER_TRUST_SCORES = Object.freeze({
+  malibu: {
+    id: 'malibu',
+    label: 'Malibu',
+    score: 4.9,
+    tier: 'high',
+    badge: 'Verified Partner',
+    criteria: { pricing: 1.0, privacy: 1.0, provenance: 1.0, onboarding: 1.0, api: 0.9 },
+    notes:
+      'Live JSON rate card with cached prompt rates and 0% Base USDC fees; hardware TEE verification at /verify/ plus signed MLX catalog; 1M free tokens/day on eligible Apple Silicon pool plus Malibu Plans (Starter Plan, Builder Plan, Pro Plan, Max Plan); OpenAI and Anthropic endpoints (-0.1 for no browser CORS on chat completions).',
+  },
+  'near-ai': {
+    id: 'near-ai',
+    label: 'NEAR AI Cloud',
+    score: 4.1,
+    tier: 'mid',
+    badge: 'TEE Verified',
+    criteria: { pricing: 0.9, privacy: 1.0, provenance: 0.9, onboarding: 0.5, api: 0.8 },
+    notes:
+      'Public /v1/models pricing with cache-read discounts, Intel TDX & NVIDIA TEE hardware attestation, clean open-weight IDs, and prepaid PAYG billing.',
+  },
+  openrouter: {
+    id: 'openrouter',
+    label: 'OpenRouter',
+    score: 3.9,
+    tier: 'mid',
+    badge: 'Established',
+    criteria: { pricing: 0.7, privacy: 0.6, provenance: 0.9, onboarding: 0.7, api: 1.0 },
+    notes:
+      'Broad multi-router compatibility with OpenAI/Anthropic APIs and browser CORS; 5.5% card deposit fee (5% crypto) and policy-based privacy without hardware TEE attestation.',
+  },
+  nanogpt: {
+    id: 'nanogpt',
+    label: 'NanoGPT',
+    score: 3.7,
+    tier: 'mid',
+    badge: 'Crypto PAYG',
+    criteria: { pricing: 0.8, privacy: 0.7, provenance: 0.8, onboarding: 0.6, api: 0.8 },
+    notes:
+      '0% crypto deposit fee from $0.10 minimum and broad open-weight uncensored selection; most entries lack cached prompt pricing and verifiable enclave endpoints.',
+  },
+  venice: {
+    id: 'venice',
+    label: 'Venice AI',
+    score: 3.6,
+    tier: 'mid',
+    badge: 'Privacy Focus',
+    criteria: { pricing: 0.7, privacy: 0.7, provenance: 0.8, onboarding: 0.6, api: 0.8 },
+    notes:
+      'Public model spec pricing with quantization metadata and limited web chat; API access requires prepaid credits or paid Pro/Max plans without public TEE verification.',
+  },
+  featherless: {
+    id: 'featherless',
+    label: 'Featherless AI',
+    score: 3.0,
+    tier: 'low',
+    badge: 'Plan Based',
+    criteria: { pricing: 0.5, privacy: 0.5, provenance: 0.8, onboarding: 0.5, api: 0.7 },
+    notes:
+      'Flat concurrency plans and broad Hugging Face checkpoint hosting; no unified per-model JSON rate card and human-only limits on the $25 Chat Plan.',
+  },
+  unrestrictable: {
+    id: 'unrestrictable',
+    label: 'Unrestrictable',
+    score: 2.7,
+    tier: 'low',
+    badge: 'Prepaid Only',
+    criteria: { pricing: 0.6, privacy: 0.5, provenance: 0.5, onboarding: 0.5, api: 0.6 },
+    notes:
+      'Public pricing JSON with cache-read rates; catalog mixes closed-wrapper variants with open weights, requires prepaid credits ($3+ min) for API calls, and has no TEE verification.',
+  },
+});
+
+export function getProviderTrust(providerId) {
+  return (
+    PROVIDER_TRUST_SCORES[providerId] || {
+      id: providerId || 'unknown',
+      label: providerId || 'Unknown',
+      score: 2.5,
+      tier: 'low',
+      badge: 'Unrated',
+      criteria: { pricing: 0.5, privacy: 0.5, provenance: 0.5, onboarding: 0.5, api: 0.5 },
+      notes: 'Provider has not been benchmarked against all five public catalog criteria.',
+    }
+  );
+}
 
 export const WORKLOAD_PRESETS = Object.freeze([
   {
@@ -59,8 +174,8 @@ export const DEFAULT_UI_STATE = Object.freeze({
   cin: 500_000,
   ccache: 80,
   cout: 50_000,
-  sort: 'output',
-  dir: 'asc',
+  sort: 'recommended',
+  dir: 'desc',
   compare: [],
 });
 
@@ -124,6 +239,39 @@ export function isFreeDailyApiRecord(record) {
   return Boolean(record.free_tier && (record.provider === 'malibu' || String(record.model_id || '').endsWith(':free')));
 }
 
+export function computeBestValueScore(record) {
+  if (!record) return 0;
+  const trust = getProviderTrust(record.provider);
+  const base = trust.score * 20;
+
+  let pricePts = 0;
+  if (record.output_usd_per_mtok != null && Number.isFinite(Number(record.output_usd_per_mtok))) {
+    const out = Number(record.output_usd_per_mtok);
+    if (out >= 0) {
+      pricePts = Math.max(0, 18 - Math.log2(Math.max(0.1, out) / 0.1) * 3.5);
+    }
+  }
+
+  let ctxPts = 0;
+  const ctx = Number(record.context_window);
+  if (Number.isFinite(ctx) && ctx > 0) {
+    if (ctx >= 1_000_000) ctxPts = 8;
+    else if (ctx >= 128_000) ctxPts = 4;
+    else if (ctx < 32_000) ctxPts = -10;
+  }
+
+  let capPts = 0;
+  if (computeCacheSavingsPct(record) != null) capPts += 4;
+  if (record.tee_verified) capPts += 5;
+  if (isFreeDailyApiRecord(record)) capPts += 4;
+
+  let statusAdj = 0;
+  if (record.status === 'off') statusAdj = -8;
+  else if (record.status === 'busy') statusAdj = -2;
+
+  return Number((base + pricePts + ctxPts + capPts + statusAdj).toFixed(4));
+}
+
 export function buildCanonicalRouteIndex(records) {
   const bySlug = new Map();
   for (const r of records || []) {
@@ -148,7 +296,7 @@ export function filterAndSortRecords(records, state, workload) {
   const onlyFree = Boolean(state?.free);
   const only1M = Boolean(state?.ctx1m);
   const onlyCached = Boolean(state?.cached);
-  const sortKey = state?.sort || 'output';
+  const sortKey = state?.sort || 'recommended';
   const sortDir = state?.dir === 'desc' ? -1 : 1;
 
   const filtered = (records || []).filter((r) => {
@@ -179,11 +327,26 @@ export function filterAndSortRecords(records, state, workload) {
   const enriched = filtered.map((r) => ({
     record: r,
     workloadCost: computeWorkloadCost(r, workload),
+    bestValueScore: computeBestValueScore(r),
   }));
 
   enriched.sort((a, b) => {
     const ra = a.record;
     const rb = b.record;
+
+    if (sortKey === 'recommended') {
+      if (a.bestValueScore !== b.bestValueScore) {
+        return sortDir * (a.bestValueScore - b.bestValueScore);
+      }
+      return (ra.output_usd_per_mtok ?? 1e9) - (rb.output_usd_per_mtok ?? 1e9);
+    }
+
+    if (sortKey === 'trust') {
+      const ta = getProviderTrust(ra.provider).score;
+      const tb = getProviderTrust(rb.provider).score;
+      if (ta !== tb) return sortDir * (ta - tb);
+      return (ra.output_usd_per_mtok ?? 1e9) - (rb.output_usd_per_mtok ?? 1e9);
+    }
 
     if (sortKey === 'name') {
       return sortDir * String(ra.display_name || ra.model_id).localeCompare(String(rb.display_name || rb.model_id));
@@ -227,15 +390,33 @@ export function filterAndSortRecords(records, state, workload) {
   return enriched;
 }
 
+const VALID_SORTS = new Set([
+  'recommended',
+  'trust',
+  'output',
+  'input',
+  'cached',
+  'cost',
+  'context',
+  'name',
+  'provider',
+]);
+
+export function defaultDirForSort(sort) {
+  return ['recommended', 'trust', 'context'].includes(sort) ? 'desc' : 'asc';
+}
+
 export function parseStateFromSearch(search = '') {
   const params = new URLSearchParams(search);
   const view = ['index', 'config', 'latency'].includes(params.get('view'))
     ? params.get('view')
     : DEFAULT_UI_STATE.view;
-  const sort = ['output', 'input', 'cached', 'cost', 'context', 'name', 'provider'].includes(params.get('sort'))
-    ? params.get('sort')
-    : DEFAULT_UI_STATE.sort;
-  const dir = params.get('dir') === 'desc' ? 'desc' : (sort === 'context' && !params.has('dir') ? 'desc' : DEFAULT_UI_STATE.dir);
+  const sort = VALID_SORTS.has(params.get('sort')) ? params.get('sort') : DEFAULT_UI_STATE.sort;
+  const dir = params.has('dir')
+    ? params.get('dir') === 'asc'
+      ? 'asc'
+      : 'desc'
+    : defaultDirForSort(sort);
   const workload = WORKLOAD_PRESETS.some((p) => p.id === params.get('workload'))
     ? params.get('workload')
     : DEFAULT_UI_STATE.workload;
@@ -279,8 +460,12 @@ export function serializeStateToSearch(state) {
     params.set('ccache', String(state.ccache));
     params.set('cout', String(state.cout));
   }
-  if (state.sort && state.sort !== DEFAULT_UI_STATE.sort) params.set('sort', state.sort);
-  if (state.dir && state.dir !== DEFAULT_UI_STATE.dir) params.set('dir', state.dir);
+  const sort = state.sort || DEFAULT_UI_STATE.sort;
+  const dir = state.dir || defaultDirForSort(sort);
+  if (sort !== DEFAULT_UI_STATE.sort) params.set('sort', sort);
+  if (dir !== (sort === DEFAULT_UI_STATE.sort ? DEFAULT_UI_STATE.dir : defaultDirForSort(sort))) {
+    params.set('dir', dir);
+  }
   if (Array.isArray(state.compare) && state.compare.length > 0) {
     params.set('compare', state.compare.slice(0, 4).join(','));
   }

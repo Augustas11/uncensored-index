@@ -17,10 +17,13 @@
 
   <div class="attribution-bar">
     <div class="wrap attribution-inner">
-      <span>
+      <span class="attribution-brand">
         MIT open-source catalog · Sponsored by
-        <a href="https://malibu.tech/uncensored/" target="_blank" rel="noopener noreferrer">Malibu</a>
-        <span class="attr-extra"><span class="sep" aria-hidden="true">·</span>No paid ranking placements</span>
+        <a href="https://malibu.tech/uncensored/?utm_source=uncensoredindex&utm_medium=topbar" class="malibu-inline-link" target="_blank" rel="noopener noreferrer">
+          <img src="/malibu-logo-mark.png" width="14" height="14" alt="" aria-hidden="true" />
+          <span class="malibu-wordmark" translate="no">Malibu<span class="malibu-period" aria-hidden="true"></span></span>
+        </a>
+        <span class="attr-extra"><span class="sep" aria-hidden="true">·</span><a href="https://malibu.tech/console/keys/?utm_source=uncensoredindex&utm_medium=topbar" target="_blank" rel="noopener noreferrer">Get Free API Key</a></span>
       </span>
       <span class="feed-links">
         <a href="/api/index">api/index</a>
@@ -101,6 +104,26 @@
         </div>
       </div>
 
+      <div class="malibu-spotlight" id="malibu-spotlight" aria-label="Featured Partner: Malibu">
+        <div class="spotlight-left">
+          <a href="https://malibu.tech/uncensored/?utm_source=uncensoredindex&utm_medium=spotlight" class="spotlight-brand" target="_blank" rel="noopener noreferrer">
+            <img src="/malibu-logo-mark-white.png" width="24" height="24" alt="" aria-hidden="true" />
+            <span class="malibu-wordmark malibu-wordmark--light" translate="no">Malibu<span class="malibu-period" aria-hidden="true"></span></span>
+          </a>
+          <button type="button" class="spotlight-trust-badge" id="spotlight-trust-btn" title="View Provider Trust Score breakdown">
+            <span aria-hidden="true">★</span>
+            <span>4.9 Trust</span>
+          </button>
+          <p class="spotlight-copy">
+            1M free tokens/day on eligible Apple Silicon models · Verifiable hardware TEE · 0% Base USDC fees · Malibu Plans from $9/mo.
+          </p>
+        </div>
+        <div class="spotlight-actions">
+          <button type="button" class="btn-ocean-ghost btn-sm" id="spotlight-filter-btn" aria-pressed="false">Malibu Only</button>
+          <a href="https://malibu.tech/console/keys/?utm_source=uncensoredindex&utm_medium=spotlight" class="btn-coral btn-sm" target="_blank" rel="noopener noreferrer">Get Free API Key</a>
+        </div>
+      </div>
+
       <div class="controls-dock" aria-label="Filter and workload controls">
         <div class="filter-row-main">
           <div class="search-box">
@@ -126,6 +149,8 @@
           </select>
 
           <select id="filter-sort" class="select-ctrl" aria-label="Sort models">
+            <option value="recommended:desc">Sort: Best Value (Trust + Price)</option>
+            <option value="trust:desc">Sort: Provider Trust (high to low)</option>
             <option value="output:asc">Sort: Output $/1M (low to high)</option>
             <option value="input:asc">Sort: Input $/1M (low to high)</option>
             <option value="cached:asc">Sort: Cached $/1M (low to high)</option>
@@ -137,6 +162,12 @@
 
         <div class="filter-row-facets">
           <div class="facet-pills" role="group" aria-label="Quick filters">
+            <button type="button" class="facet-pill facet-pill-malibu" id="pill-malibu" aria-pressed="false">
+              <img src="/malibu-logo-mark.png" width="14" height="14" alt="" aria-hidden="true" />
+              <span class="malibu-wordmark" translate="no">Malibu<span class="malibu-period" aria-hidden="true"></span></span>
+              <span class="pill-count" id="count-malibu">0</span>
+            </button>
+
             <button type="button" class="facet-pill" id="pill-tee" aria-pressed="false">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -213,13 +244,16 @@
               <th scope="col" class="sortable" data-sort="provider" aria-sort="none">
                 <button type="button" class="th-sort-btn">Provider <span class="sort-arrow" aria-hidden="true"></span></button>
               </th>
+              <th scope="col" class="sortable" data-sort="trust" aria-sort="none">
+                <button type="button" class="th-sort-btn">Trust <span class="sort-arrow" aria-hidden="true"></span></button>
+              </th>
               <th scope="col" class="num sortable" data-sort="input" aria-sort="none">
                 <button type="button" class="th-sort-btn">In / 1M <span class="sort-arrow" aria-hidden="true"></span></button>
               </th>
               <th scope="col" class="num sortable" data-sort="cached" aria-sort="none">
                 <button type="button" class="th-sort-btn">Cached / 1M <span class="sort-arrow" aria-hidden="true"></span></button>
               </th>
-              <th scope="col" class="num sortable" data-sort="output" aria-sort="ascending">
+              <th scope="col" class="num sortable" data-sort="output" aria-sort="none">
                 <button type="button" class="th-sort-btn">Out / 1M <span class="sort-arrow" aria-hidden="true"></span></button>
               </th>
               <th scope="col" class="num sortable" data-sort="cost" aria-sort="none">
@@ -233,7 +267,7 @@
             </tr>
           </thead>
           <tbody id="index-tbody">
-            <tr><td colspan="10" class="empty-cell">Loading live model catalog…</td></tr>
+            <tr><td colspan="11" class="empty-cell">Loading live model catalog…</td></tr>
           </tbody>
         </table>
       </div>
@@ -294,7 +328,10 @@
             </label>
           </div>
 
-          <p class="preset-note" id="cfg-note"></p>
+          <div class="preset-note-row">
+            <p class="preset-note" id="cfg-note"></p>
+            <a id="cfg-malibu-key-link" class="btn-coral btn-sm" href="https://malibu.tech/console/keys/?utm_source=uncensoredindex&utm_medium=config" target="_blank" rel="noopener noreferrer">Get Free API Key</a>
+          </div>
         </div>
 
         <div class="surface-card code-panel">
@@ -417,6 +454,25 @@
       </div>
     </div>
     <div class="dialog-body" id="compare-matrix-wrap"></div>
+  </dialog>
+
+  <!-- PROVIDER TRUST SCORE DIALOG -->
+  <dialog id="trust-dialog" class="compare-dialog trust-dialog" aria-labelledby="trust-dialog-title">
+    <div class="dialog-head">
+      <div>
+        <h2 id="trust-dialog-title">Provider Trust Score breakdown</h2>
+        <p class="panel-desc" id="trust-dialog-sub">Scored across 5 verifiable catalog, privacy, fee, and API criteria (out of 5.0).</p>
+      </div>
+      <div class="dialog-controls">
+        <button type="button" id="trust-close-btn" class="icon-btn" aria-label="Close trust breakdown">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="dialog-body" id="trust-dialog-body"></div>
   </dialog>
 
   <footer class="site-foot">
