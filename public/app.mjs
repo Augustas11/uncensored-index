@@ -506,7 +506,6 @@ function openKbfDialog(record) {
   const grid = el('div', 'kbf-checks-grid');
   const checkItems = [
     ['KBF Fingerprint', checks.kbf_verdict || (kbf.passed ? 'SAME' : '--'), checks.kbf_passed !== false],
-    ['Assay Purity', checks.assay_purity || '--', checks.assay_passed !== false],
     ['Prompt Bloat', checks.prompt_bloat_passed == null ? '--' : checks.prompt_bloat_passed ? 'PASS' : 'FAIL', checks.prompt_bloat_passed !== false],
     ['Stream Integrity', checks.stream_integrity_passed == null ? '--' : checks.stream_integrity_passed ? 'PASS' : 'FAIL', checks.stream_integrity_passed !== false],
     ['Tool Calls', checks.tool_call_integrity_passed == null ? '--' : checks.tool_call_integrity_passed ? 'PASS' : 'FAIL', checks.tool_call_integrity_passed !== false],
