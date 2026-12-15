@@ -20,9 +20,7 @@ import {
   isFreeDailyApiRecord,
   isKbfVerifiedOrPassing,
   parseStateFromSearch,
-  PROVIDER_TRUST_SCORES,
   serializeStateToSearch,
-  TRUST_CRITERIA,
 } from '/lib/index-utils.mjs';
 import {
   buildCurlBenchmarkCommand,
@@ -34,14 +32,43 @@ let allRecords = [];
 let allByKey = new Map();
 let routeIndex = new Map();
 let lastPayloadMeta = null;
+let serverVotes = {};
+let userVotes = loadUserVotes();
+let wallSort = 'models';
 let uiState = parseStateFromSearch(window.location.search);
+
+const USER_VOTES_STORAGE_KEY = 'uncensoredindex_votes_v1';
+
+function loadUserVotes() {
+  try {
+    const raw = window.localStorage?.getItem(USER_VOTES_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveUserVotes() {
+  try {
+    window.localStorage?.setItem(USER_VOTES_STORAGE_KEY, JSON.stringify(userVotes));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 const API_PRESETS = [
   {
-    id: 'models-kbf',
-    label: 'KBF Verified Models',
-    path: '/api/v1/models?kbf=passing&sort=recommended',
-    desc: 'Models passing live Knowledge Boundary as Fingerprint (KBF) integrity audits.',
+    id: 'providers-all',
+    label: 'All 17 Providers',
+    path: '/api/v1/providers?sort=models',
+    desc: 'All 17 providers with community upvote ratings, SLA, KBF coverage, and catalog RTT.',
+  },
+  {
+    id: 'votes-api',
+    label: 'Community UpVotes',
+    path: '/api/v1/votes',
+    desc: 'Live community upvote/downvote tallies and computed ratings across all 17 providers.',
   },
   {
     id: 'model-compare-ds',
@@ -50,16 +77,16 @@ const API_PRESETS = [
     desc: 'Compare every provider offering DeepSeek V4.1 Flash with price spread and workload costs.',
   },
   {
+    id: 'models-kbf',
+    label: 'KBF Verified Models',
+    path: '/api/v1/models?kbf=passing&sort=recommended',
+    desc: 'Models passing live Knowledge Boundary as Fingerprint (KBF) integrity audits.',
+  },
+  {
     id: 'recommend-balanced',
     label: 'Smart Route Optimizer',
     path: '/api/v1/recommend?model=glm-5.3-flash&priority=balanced&client=claude-code',
     desc: 'Returns primary route, multi-provider failovers, and ready-to-paste client config.',
-  },
-  {
-    id: 'providers-sla',
-    label: 'All 17 Providers & SLA',
-    path: '/api/v1/providers?sort=trust',
-    desc: 'Full provider directory with Trust Score, catalog RTT, uptime, TEE, ZDR, and fees.',
   },
   {
     id: 'quality-rank',
@@ -78,12 +105,6 @@ const API_PRESETS = [
     label: 'Live SLA Telemetry',
     path: '/api/v1/sla?zdr=true',
     desc: 'Measured 24h uptime, TTFT, throughput, catalog RTT, and ZDR guarantees.',
-  },
-  {
-    id: 'compare-glm',
-    label: 'Compare GLM 5.3 Flash',
-    path: '/api/v1/compare?model=glm-5.3-flash',
-    desc: 'Automatic winner detection across price, trust, quality, context, and KBF.',
   },
 ];
 
@@ -189,125 +210,228 @@ function setActiveView(view, { skipUrl = false } = {}) {
   if (!skipUrl) syncUrl();
 }
 
-function createProviderLockup(record) {
-  if (record.provider === 'malibu') {
+function createMalibuMarkCircle() {
+  const circle = el('span', 'malibu-mark-circle');
+  const img = document.createElement('img');
+  img.src = '/malibu-logo-mark.png';
+  img.width = 17;
+  img.height = 17;
+  img.alt = '';
+  img.setAttribute('aria-hidden', 'true');
+  circle.appendChild(img);
+  return circle;
+}
+
+function createProviderLockup(providerId, label) {
+  if (providerId === 'malibu') {
     const wrap = el('span', 'provider-malibu-lockup');
-    const img = document.createElement('img');
-    img.src = '/malibu-logo-mark.png';
-    img.width = 15;
-    img.height = 15;
-    img.alt = '';
-    img.setAttribute('aria-hidden', 'true');
     const wordmark = el('span', 'malibu-wordmark');
     wordmark.setAttribute('translate', 'no');
     wordmark.appendChild(document.createTextNode('Malibu'));
     const dot = el('span', 'malibu-period');
     dot.setAttribute('aria-hidden', 'true');
     wordmark.appendChild(dot);
-    wrap.append(img, wordmark);
+    wrap.append(createMalibuMarkCircle(), wordmark);
     return wrap;
   }
-  return el('span', 'provider-name', record.provider_label);
+  return el('span', 'provider-name', label);
 }
 
-function createTrustPill(providerId) {
-  const trust = getProviderTrust(providerId);
-  const tierClass = trust.tier === 'high' ? 'trust-high' : trust.tier === 'mid' ? 'trust-mid' : 'trust-low';
-  const btn = el('button', `trust-pill ${tierClass}`);
+function effectiveVotesMap() {
+  const merged = {};
+  const keys = new Set([...Object.keys(serverVotes || {}), ...Object.keys(userVotes || {})]);
+  for (const id of keys) {
+    const sv = serverVotes?.[id] || { upvotes: 0, downvotes: 0 };
+    const uv = userVotes?.[id] || null;
+    const up = Math.max(0, Number(sv.upvotes) || 0, uv === 'upvote' ? 1 : 0);
+    const down = Math.max(0, Number(sv.downvotes) || 0, uv === 'downvote' ? 1 : 0);
+    const total = up + down;
+    merged[id] = {
+      upvotes: up,
+      downvotes: down,
+      total_votes: total,
+      score: total > 0 ? Number((1 + 4 * (up / total)).toFixed(1)) : null,
+    };
+  }
+  return merged;
+}
+
+async function fetchCommunityVotes() {
+  try {
+    const res = await fetch('/api/v1/votes', { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data?.votes && typeof data.votes === 'object') {
+      serverVotes = data.votes;
+    }
+  } catch {
+    // non-fatal when offline
+  }
+}
+
+async function toggleProviderUpvote(providerId) {
+  const prev = userVotes[providerId] || null;
+  const action = prev === 'upvote' ? 'remove' : 'upvote';
+
+  // Optimistic local state update
+  const cur = serverVotes[providerId] || { upvotes: 0, downvotes: 0, total_votes: 0, score: null };
+  let nextUp = cur.upvotes || 0;
+  if (prev === 'upvote') nextUp = Math.max(0, nextUp - 1);
+  if (action === 'upvote') nextUp += 1;
+
+  if (action === 'remove') delete userVotes[providerId];
+  else userVotes[providerId] = action;
+  saveUserVotes();
+
+  const nextTotal = nextUp + (cur.downvotes || 0);
+  serverVotes[providerId] = {
+    upvotes: nextUp,
+    downvotes: cur.downvotes || 0,
+    total_votes: nextTotal,
+    score: nextTotal > 0 ? Number((1 + 4 * (nextUp / nextTotal)).toFixed(1)) : null,
+  };
+
+  renderProviderWall();
+  renderRowsAndCards();
+  renderProvidersDirectory();
+
+  try {
+    const res = await fetch('/api/v1/votes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ provider: providerId, action, previous: prev }),
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (json?.votes) {
+        serverVotes = json.votes;
+        renderProviderWall();
+        renderRowsAndCards();
+        renderProvidersDirectory();
+      }
+    }
+  } catch {
+    // keep optimistic local state
+  }
+}
+
+function createUpvoteControl(providerId, { showRatingText = true } = {}) {
+  const votesMap = effectiveVotesMap();
+  const trust = getProviderTrust(providerId, votesMap);
+  const isVoted = userVotes[providerId] === 'upvote';
+
+  const wrap = el('span', 'upvote-wrap');
+  const btn = el('button', `upvote-btn${isVoted ? ' is-voted' : ''}`);
   btn.type = 'button';
-  btn.title = `${trust.label} trust score: ${trust.score.toFixed(1)}/5.0 (${trust.badge}) — click for breakdown`;
-  btn.setAttribute('aria-label', `${trust.label} trust score ${trust.score.toFixed(1)} out of 5, view breakdown`);
-  const star = el('span', null, '★');
-  star.setAttribute('aria-hidden', 'true');
-  const val = el('span', null, trust.score.toFixed(1));
-  btn.append(star, val);
-  btn.addEventListener('click', () => openTrustDialog(providerId));
-  return btn;
+  btn.setAttribute('aria-pressed', isVoted ? 'true' : 'false');
+  btn.setAttribute('aria-label', `${isVoted ? 'Remove upvote from' : 'Upvote'} ${trust.label} (${trust.upvotes} upvotes)`);
+  btn.title = isVoted ? 'Click to remove your upvote' : 'Upvote this provider';
+  btn.textContent = `▲ ${trust.upvotes}`;
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleProviderUpvote(providerId);
+  });
+  wrap.appendChild(btn);
+
+  if (showRatingText && trust.score != null) {
+    wrap.appendChild(el('span', 'upvote-rating-txt', `${trust.score.toFixed(1)}★`));
+  }
+  return wrap;
 }
 
-function openTrustDialog(providerId = 'malibu') {
-  const dialog = document.getElementById('trust-dialog');
-  const body = document.getElementById('trust-dialog-body');
-  const trust = getProviderTrust(providerId);
+function renderProviderWall() {
+  const grid = document.getElementById('provider-wall-grid');
+  const showAllBtn = document.getElementById('wall-show-all-btn');
+  if (!grid || !lastPayloadMeta) return;
 
-  const hero = el('div', `trust-hero-card${providerId === 'malibu' ? ' is-malibu' : ''}`);
-  const head = el('div', 'trust-hero-head');
-  const titleWrap = el('div', 'trust-hero-title');
-  if (providerId === 'malibu') {
-    const img = document.createElement('img');
-    img.src = '/malibu-logo-mark.png';
-    img.width = 20;
-    img.height = 20;
-    img.alt = '';
-    img.setAttribute('aria-hidden', 'true');
-    titleWrap.appendChild(img);
+  const votesMap = effectiveVotesMap();
+  const stats = buildProviderStats(lastPayloadMeta, votesMap);
+
+  stats.sort((a, b) => {
+    if (wallSort === 'cheapest') {
+      const pa = a.metrics.cheapest_output_usd_per_mtok ?? 1e9;
+      const pb = b.metrics.cheapest_output_usd_per_mtok ?? 1e9;
+      if (pa !== pb) return pa - pb;
+      return b.metrics.indexed_models - a.metrics.indexed_models;
+    }
+    if (wallSort === 'votes') {
+      if (b.trust.upvotes !== a.trust.upvotes) return b.trust.upvotes - a.trust.upvotes;
+      return b.metrics.indexed_models - a.metrics.indexed_models;
+    }
+    if (b.metrics.indexed_models !== a.metrics.indexed_models) {
+      return b.metrics.indexed_models - a.metrics.indexed_models;
+    }
+    return a.label.localeCompare(b.label);
+  });
+
+  if (showAllBtn) {
+    showAllBtn.classList.toggle('is-active', !uiState.provider);
+    showAllBtn.textContent = `All Providers (${allRecords.length})`;
   }
-  titleWrap.appendChild(el('span', null, `${trust.label} · ${trust.badge}`));
-  const scoreBadge = el('span', 'trust-hero-score', `${trust.score.toFixed(1)} / 5.0`);
-  head.append(titleWrap, scoreBadge);
-  hero.appendChild(head);
-  hero.appendChild(el('p', 'trust-hero-notes', trust.notes));
 
-  const barsGrid = el('div', 'trust-bars');
-  for (const c of TRUST_CRITERIA) {
-    const val = trust.criteria?.[c.key] ?? 0.5;
-    const item = el('div', 'trust-bar-item');
-    const row = el('div', 'trust-bar-label-row');
-    row.append(el('span', null, c.label), el('span', 'mono tabular', `${val.toFixed(1)} / 1.0`));
-    const track = el('div', 'trust-bar-track');
-    const fill = el('div', `trust-bar-fill${val >= 0.9 ? ' is-high' : ''}`);
-    fill.style.width = `${Math.round(val * 100)}%`;
-    track.appendChild(fill);
-    item.append(row, track);
-    barsGrid.appendChild(item);
+  const frag = document.createDocumentFragment();
+  for (const p of stats) {
+    const isSelected = uiState.provider === p.id;
+    const card = el('article', `provider-wall-card${isSelected ? ' is-selected' : ''}`);
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+    card.title = `Filter models to ${p.label} (${p.metrics.indexed_models} routes)`;
+
+    const selectProvider = () => {
+      uiState.provider = uiState.provider === p.id ? '' : p.id;
+      updateControlsFromState();
+      syncUrl();
+      renderProviderWall();
+      renderRowsAndCards();
+    };
+    card.addEventListener('click', selectProvider);
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        selectProvider();
+      }
+    });
+
+    const top = el('div', 'pw-top');
+    const nameWrap = el('div', 'pw-name-wrap');
+    const dot = el('span', `pw-dot${p.metrics.indexed_models > 0 ? '' : ' is-idle'}`);
+    dot.setAttribute('aria-hidden', 'true');
+    nameWrap.appendChild(dot);
+    if (p.id === 'malibu') {
+      nameWrap.appendChild(createMalibuMarkCircle());
+      const wm = el('span', 'malibu-wordmark pw-name-text');
+      wm.setAttribute('translate', 'no');
+      wm.appendChild(document.createTextNode('Malibu'));
+      const period = el('span', 'malibu-period');
+      period.setAttribute('aria-hidden', 'true');
+      wm.appendChild(period);
+      nameWrap.appendChild(wm);
+    } else {
+      nameWrap.appendChild(el('span', 'pw-name-text', p.label));
+    }
+    const countPill = el('span', 'pw-count', String(p.metrics.indexed_models));
+    top.append(nameWrap, countPill);
+
+    const bottom = el('div', 'pw-bottom');
+    const tags = el('div', 'pw-tags');
+    if (p.metrics.cheapest_output_usd_per_mtok != null) {
+      tags.appendChild(el('span', 'pw-tag', `Min ${fmtPrice(p.metrics.cheapest_output_usd_per_mtok)}`));
+    }
+    if (p.sla_profile.tee_attestation) tags.appendChild(el('span', 'pw-tag', 'TEE'));
+    if (p.sla_profile.kbf_supported) tags.appendChild(el('span', 'pw-tag', 'KBF'));
+    if (p.metrics.free_daily_models > 0) tags.appendChild(el('span', 'pw-tag', 'Free'));
+    else if (p.sla_profile.zdr_policy) tags.appendChild(el('span', 'pw-tag', 'ZDR'));
+    if (tags.children.length === 0) {
+      tags.appendChild(el('span', 'pw-tag', p.metrics.indexed_models ? 'API' : 'Deprecated'));
+    }
+
+    bottom.append(tags, createUpvoteControl(p.id, { showRatingText: false }));
+    card.append(top, bottom);
+    frag.appendChild(card);
   }
-  hero.appendChild(barsGrid);
 
-  const allTable = el('table', 'trust-all-table');
-  const thead = document.createElement('thead');
-  const hr = document.createElement('tr');
-  hr.append(
-    el('th', null, 'Provider'),
-    el('th', null, 'Tier'),
-    el('th', 'num', 'Pricing'),
-    el('th', 'num', 'Privacy'),
-    el('th', 'num', 'Provenance'),
-    el('th', 'num', 'Free Access'),
-    el('th', 'num', 'API'),
-    el('th', 'num', 'Total'),
-  );
-  thead.appendChild(hr);
-  allTable.appendChild(thead);
-
-  const tbody = document.createElement('tbody');
-  const sortedProviders = Object.values(PROVIDER_TRUST_SCORES).sort((a, b) => b.score - a.score);
-  for (const p of sortedProviders) {
-    const tr = document.createElement('tr');
-    if (p.id === providerId) tr.classList.add('is-active-provider');
-    tr.append(
-      el('td', null, p.label),
-      el('td', null, p.badge),
-      el('td', 'num', p.criteria.pricing.toFixed(1)),
-      el('td', 'num', p.criteria.privacy.toFixed(1)),
-      el('td', 'num', p.criteria.provenance.toFixed(1)),
-      el('td', 'num', p.criteria.onboarding.toFixed(1)),
-      el('td', 'num', p.criteria.api.toFixed(1)),
-      el('td', 'num', p.score.toFixed(1)),
-    );
-    tbody.appendChild(tr);
-  }
-  allTable.appendChild(tbody);
-
-  const disclosure = el(
-    'p',
-    'trust-disclosure',
-    'UncensoredIndex is MIT open-source and sponsored by Malibu. Scores reflect verifiable public pricing feeds, deposit fee clarity, hardware TEE attestation endpoints, open-weight provenance, and free API onboarding.',
-  );
-
-  body.replaceChildren(hero, allTable, disclosure);
-  if (typeof dialog.showModal === 'function') {
-    dialog.showModal();
-  }
+  grid.replaceChildren(frag);
 }
 
 function openKbfDialog(record) {
@@ -616,12 +740,125 @@ function renderPriceCell({ value, cap, isLowest, extraTag = null, subNote = null
   return td;
 }
 
+function renderGroupedModelsTable(enriched) {
+  const tbody = document.getElementById('grouped-tbody');
+  const byCanon = new Map();
+
+  for (const { record } of enriched) {
+    const slug = record.canonical_model || record.model_id;
+    let bucket = byCanon.get(slug);
+    if (!bucket) {
+      bucket = {
+        canonical_model: slug,
+        display_name: record.display_name || slug,
+        family: record.family || 'Other',
+        quality: record.quality || null,
+        records: [],
+      };
+      byCanon.set(slug, bucket);
+    }
+    if (!bucket.quality && record.quality) bucket.quality = record.quality;
+    bucket.records.push(record);
+  }
+
+  const groups = [...byCanon.values()].map((g) => {
+    const sorted = [...g.records].sort((a, b) => (a.output_usd_per_mtok ?? 1e9) - (b.output_usd_per_mtok ?? 1e9));
+    const priced = sorted.filter((r) => r.output_usd_per_mtok != null && r.output_usd_per_mtok > 0);
+    const minOut = priced.length ? priced[0].output_usd_per_mtok : null;
+    const maxOut = priced.length ? priced[priced.length - 1].output_usd_per_mtok : null;
+    const spreadPct = minOut && maxOut && maxOut > minOut ? Math.round(((maxOut - minOut) / minOut) * 100) : 0;
+    const providers = new Set(sorted.map((r) => r.provider));
+    return { ...g, sorted, minOut, spreadPct, providerCount: providers.size };
+  });
+
+  groups.sort((a, b) => {
+    if (b.providerCount !== a.providerCount) return b.providerCount - a.providerCount;
+    return (a.minOut ?? 1e9) - (b.minOut ?? 1e9);
+  });
+
+  if (!groups.length) {
+    const tr = document.createElement('tr');
+    const td = el('td', 'empty-cell', 'No matching canonical models for these filters.');
+    td.colSpan = 6;
+    tr.appendChild(td);
+    tbody.replaceChildren(tr);
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+  for (const g of groups) {
+    const tr = document.createElement('tr');
+
+    const modelTd = el('td', 'model-cell');
+    const titleRow = el('div', 'model-title-row');
+    titleRow.appendChild(el('span', 'model-name', g.display_name));
+    titleRow.appendChild(el('span', 'badge badge-quant', `${g.providerCount} provider${g.providerCount === 1 ? '' : 's'}`));
+    modelTd.appendChild(titleRow);
+    modelTd.appendChild(el('div', 'mono', g.canonical_model));
+    modelTd.lastChild.style.fontSize = '0.72rem';
+    modelTd.lastChild.style.color = 'var(--ink-muted)';
+    tr.appendChild(modelTd);
+
+    tr.appendChild(createQualityCell({ quality: g.quality }));
+    tr.appendChild(el('td', 'num mono tabular', fmtPrice(g.minOut)));
+    tr.appendChild(el('td', 'num mono tabular', g.spreadPct > 0 ? `+${g.spreadPct}%` : '--'));
+
+    const provsTd = document.createElement('td');
+    const pillsWrap = el('div', 'grouped-pills-wrap');
+    const seenProv = new Set();
+    for (const r of g.sorted) {
+      if (seenProv.has(r.provider)) continue;
+      seenProv.add(r.provider);
+      const isCheapest = g.minOut != null && r.output_usd_per_mtok === g.minOut;
+      const pill = el('button', `grouped-prov-pill${isCheapest ? ' is-cheapest' : ''}`);
+      pill.type = 'button';
+      pill.title = `Send ${r.provider_label} (${r.model_id}) to Client Config`;
+      pill.appendChild(el('span', null, r.provider_label));
+      pill.appendChild(el('span', 'grouped-prov-price', fmtPrice(r.output_usd_per_mtok)));
+      pill.addEventListener('click', () => sendRecordToConfig(r));
+      pillsWrap.appendChild(pill);
+    }
+    provsTd.appendChild(pillsWrap);
+    tr.appendChild(provsTd);
+
+    const actTd = document.createElement('td');
+    if (g.providerCount > 1) {
+      const cmpBtn = el('button', 'route-compare-btn', `Compare ${g.providerCount}`);
+      cmpBtn.type = 'button';
+      cmpBtn.addEventListener('click', () => compareCanonicalRoutes(g.canonical_model));
+      actTd.appendChild(cmpBtn);
+    } else {
+      const cfgBtn = el('button', 'row-action-btn', 'Config');
+      cfgBtn.type = 'button';
+      cfgBtn.addEventListener('click', () => sendRecordToConfig(g.sorted[0]));
+      actTd.appendChild(cfgBtn);
+    }
+    tr.appendChild(actTd);
+
+    frag.appendChild(tr);
+  }
+
+  tbody.replaceChildren(frag);
+}
+
 function renderRowsAndCards() {
   const workload = getEffectiveWorkload(uiState);
-  const enriched = filterAndSortRecords(allRecords, uiState, workload);
+  const votesMap = effectiveVotesMap();
+  const enriched = filterAndSortRecords(allRecords, uiState, workload, votesMap);
 
   const countEl = document.getElementById('match-count');
-  countEl.textContent = `${enriched.length} of ${allRecords.length} models`;
+  countEl.textContent = `${enriched.length} of ${allRecords.length} routes`;
+
+  const routesShell = document.getElementById('routes-table-shell');
+  const groupedShell = document.getElementById('grouped-table-shell');
+  if (uiState.mode === 'grouped') {
+    routesShell.hidden = true;
+    groupedShell.hidden = false;
+    renderGroupedModelsTable(enriched);
+  } else {
+    routesShell.hidden = false;
+    groupedShell.hidden = true;
+  }
 
   const tbody = document.getElementById('index-tbody');
   const mobileWrap = document.getElementById('mobile-cards');
@@ -665,7 +902,6 @@ function renderRowsAndCards() {
     const isLowestOut = minPaidOut != null && r.output_usd_per_mtok === minPaidOut;
 
     const tr = document.createElement('tr');
-    if (r.provider === 'malibu') tr.classList.add('is-malibu');
     if (isPinned) tr.classList.add('is-pinned');
 
     const pinTd = el('td', 'pin-cell');
@@ -712,12 +948,12 @@ function renderRowsAndCards() {
     tr.appendChild(modelTd);
 
     const provTd = el('td', 'provider-cell');
-    provTd.appendChild(createProviderLockup(r));
+    provTd.appendChild(createProviderLockup(r.provider, r.provider_label));
     tr.appendChild(provTd);
 
-    const trustTd = document.createElement('td');
-    trustTd.appendChild(createTrustPill(r.provider));
-    tr.appendChild(trustTd);
+    const voteTd = document.createElement('td');
+    voteTd.appendChild(createUpvoteControl(r.provider));
+    tr.appendChild(voteTd);
 
     tr.appendChild(createQualityCell(r));
     tr.appendChild(renderPriceCell({ value: r.input_usd_per_mtok, cap: inCap, isLowest: false }));
@@ -768,7 +1004,7 @@ function renderRowsAndCards() {
     frag.appendChild(tr);
 
     // Mobile card
-    const card = el('article', `mobile-card${r.provider === 'malibu' ? ' is-malibu' : ''}${isPinned ? ' is-pinned' : ''}`);
+    const card = el('article', `mobile-card${isPinned ? ' is-pinned' : ''}`);
     const cardHead = el('div', 'mobile-card-head');
     const headLeft = document.createElement('div');
     const mTitle = href ? el('a', 'model-name', r.display_name || r.model_id) : el('span', 'model-name', r.display_name || r.model_id);
@@ -779,8 +1015,8 @@ function renderRowsAndCards() {
     }
     headLeft.appendChild(mTitle);
     const mSub = el('div', 'model-sub-row');
-    mSub.appendChild(createProviderLockup(r));
-    mSub.appendChild(createTrustPill(r.provider));
+    mSub.appendChild(createProviderLockup(r.provider, r.provider_label));
+    mSub.appendChild(createUpvoteControl(r.provider));
     if (statusBadge) mSub.appendChild(statusBadge.cloneNode(true));
     headLeft.appendChild(mSub);
     headLeft.appendChild(el('div', 'mono', r.model_id));
@@ -838,7 +1074,11 @@ function renderRowsAndCards() {
 
 function renderProvidersDirectory() {
   if (!lastPayloadMeta) return;
-  const stats = buildProviderStats(lastPayloadMeta).sort((a, b) => b.trust.score - a.trust.score);
+  const votesMap = effectiveVotesMap();
+  const stats = buildProviderStats(lastPayloadMeta, votesMap).sort((a, b) => {
+    if (b.trust.upvotes !== a.trust.upvotes) return b.trust.upvotes - a.trust.upvotes;
+    return b.metrics.indexed_models - a.metrics.indexed_models;
+  });
   const tbody = document.getElementById('providers-tbody');
   const mobileWrap = document.getElementById('providers-mobile-cards');
   const countTab = document.getElementById('tab-count-providers');
@@ -849,20 +1089,20 @@ function renderProvidersDirectory() {
 
   for (const p of stats) {
     const tr = document.createElement('tr');
-    if (p.id === 'malibu') tr.classList.add('is-malibu');
 
     const nameTd = document.createElement('td');
-    const link = el('a', 'model-name', p.label);
+    const link = el('a', 'model-name');
     link.href = safeHref(p.website) || '#';
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
+    link.appendChild(createProviderLockup(p.id, p.label));
     nameTd.appendChild(link);
     nameTd.appendChild(el('span', 'provider-meta-sub mono', p.api_base_url));
     tr.appendChild(nameTd);
 
-    const trustTd = document.createElement('td');
-    trustTd.appendChild(createTrustPill(p.id));
-    tr.appendChild(trustTd);
+    const voteTd = document.createElement('td');
+    voteTd.appendChild(createUpvoteControl(p.id));
+    tr.appendChild(voteTd);
 
     const modelsCountTxt = p.metrics.indexed_models
       ? `${p.metrics.indexed_models}${p.sync.total_upstream_uncensored ? ` / ${p.sync.total_upstream_uncensored}` : ''}`
@@ -911,6 +1151,7 @@ function renderProvidersDirectory() {
       uiState.provider = p.id;
       updateControlsFromState();
       setActiveView('index');
+      renderProviderWall();
       renderRowsAndCards();
     });
     actTd.appendChild(viewBtn);
@@ -919,21 +1160,22 @@ function renderProvidersDirectory() {
     frag.appendChild(tr);
 
     // Mobile card for provider
-    const card = el('article', `mobile-card${p.id === 'malibu' ? ' is-malibu' : ''}`);
+    const card = el('article', 'mobile-card');
     const cHead = el('div', 'mobile-card-head');
     const left = document.createElement('div');
-    left.appendChild(el('span', 'model-name', p.label));
+    left.appendChild(createProviderLockup(p.id, p.label));
     const sub = el('div', 'model-sub-row');
-    sub.appendChild(createTrustPill(p.id));
-    sub.appendChild(el('span', 'mono', p.trust.badge));
+    sub.appendChild(createUpvoteControl(p.id));
     left.appendChild(sub);
-    cHead.append(left, viewBtn.cloneNode(true));
-    cHead.lastChild.addEventListener('click', () => {
+    const mViewBtn = viewBtn.cloneNode(true);
+    mViewBtn.addEventListener('click', () => {
       uiState.provider = p.id;
       updateControlsFromState();
       setActiveView('index');
+      renderProviderWall();
       renderRowsAndCards();
     });
+    cHead.append(left, mViewBtn);
     card.appendChild(cHead);
 
     const grid = el('div', 'mobile-metrics');
@@ -995,7 +1237,7 @@ function initApiPlayground() {
   };
 
   const syncSnippets = () => {
-    const raw = queryInput.value.trim() || '/api/v1/models';
+    const raw = queryInput.value.trim() || '/api/v1/providers';
     const norm = raw.startsWith('/api/v1') ? raw : `/api/v1/${raw.replace(/^\/+/, '')}`;
     snippetOut.textContent = buildSnippet(norm, currentLang);
     openRawLink.href = norm;
@@ -1025,7 +1267,7 @@ function initApiPlayground() {
   }
 
   async function runQuery() {
-    const raw = queryInput.value.trim() || '/api/v1/models';
+    const raw = queryInput.value.trim() || '/api/v1/providers';
     const norm = raw.startsWith('/api/v1') ? raw : `/api/v1/${raw.replace(/^\/+/, '')}`;
     syncSnippets();
     runBtn.disabled = true;
@@ -1115,6 +1357,7 @@ function renderCompareMatrix() {
     return;
   }
 
+  const votesMap = effectiveVotesMap();
   const workload = getEffectiveWorkload(uiState);
   const costs = rows.map((r) => computeWorkloadCost(r, workload)?.totalUsd ?? null);
   const validIn = rows.map((r) => r.input_usd_per_mtok).filter((v) => v != null);
@@ -1122,7 +1365,7 @@ function renderCompareMatrix() {
   const validCached = rows.map((r) => r.cached_usd_per_mtok).filter((v) => v != null);
   const validCost = costs.filter((v) => v != null);
   const validCtx = rows.map((r) => r.context_window).filter((v) => v != null);
-  const trustScores = rows.map((r) => getProviderTrust(r.provider).score);
+  const upvoteCounts = rows.map((r) => getProviderTrust(r.provider, votesMap).upvotes);
   const qualScores = rows.map((r) => getQualityScore(r));
   const validQual = qualScores.filter((v) => v != null);
 
@@ -1131,7 +1374,7 @@ function renderCompareMatrix() {
   const minCached = validCached.length ? Math.min(...validCached) : null;
   const minCost = validCost.length ? Math.min(...validCost) : null;
   const maxCtx = validCtx.length ? Math.max(...validCtx) : null;
-  const maxTrust = trustScores.length ? Math.max(...trustScores) : null;
+  const maxVotes = Math.max(...upvoteCounts);
   const maxQual = validQual.length ? Math.max(...validQual) : null;
 
   const specs = [
@@ -1140,10 +1383,13 @@ function renderCompareMatrix() {
       vals: rows.map((r) => r.provider_label),
     },
     {
-      label: 'Provider Trust Score',
-      vals: rows.map((r) => `${getProviderTrust(r.provider).score.toFixed(1)} / 5.0 (${getProviderTrust(r.provider).badge})`),
-      raw: trustScores,
-      bestVal: maxTrust,
+      label: 'Community UpVotes',
+      vals: rows.map((r) => {
+        const t = getProviderTrust(r.provider, votesMap);
+        return t.total_votes > 0 ? `▲ ${t.upvotes} (${t.score.toFixed(1)}★)` : '▲ 0 (Unrated)';
+      }),
+      raw: upvoteCounts,
+      bestVal: maxVotes > 0 ? maxVotes : null,
       mono: true,
     },
     {
@@ -1329,9 +1575,6 @@ function updateControlsFromState() {
   }
   sortSelect.value = sortKey;
 
-  const isMalibuFiltered = uiState.provider === 'malibu';
-  document.getElementById('pill-malibu').setAttribute('aria-pressed', isMalibuFiltered ? 'true' : 'false');
-  document.getElementById('spotlight-filter-btn').setAttribute('aria-pressed', isMalibuFiltered ? 'true' : 'false');
   document.getElementById('pill-kbf').setAttribute('aria-pressed', uiState.kbf ? 'true' : 'false');
   document.getElementById('pill-tee').setAttribute('aria-pressed', uiState.tee ? 'true' : 'false');
   document.getElementById('pill-zdr').setAttribute('aria-pressed', uiState.zdr ? 'true' : 'false');
@@ -1354,6 +1597,10 @@ function updateControlsFromState() {
   );
   document.getElementById('reset-filters-btn').hidden = !hasFilters;
 
+  for (const btn of document.querySelectorAll('#view-mode-segmented .seg-btn')) {
+    btn.classList.toggle('is-active', btn.dataset.mode === uiState.mode);
+  }
+
   for (const btn of document.querySelectorAll('#workload-segmented .seg-btn')) {
     btn.classList.toggle('is-active', btn.dataset.workload === uiState.workload);
   }
@@ -1369,7 +1616,6 @@ function updateControlsFromState() {
 function updateSummaryAndCounts(data) {
   document.getElementById('tab-count-models').textContent = String(allRecords.length);
 
-  const malibuCount = allRecords.filter((r) => r.provider === 'malibu').length;
   const kbfCount = allRecords.filter((r) => isKbfVerifiedOrPassing(r)).length;
   const teeCount = allRecords.filter((r) => r.tee_verified).length;
   const zdrCount = allRecords.filter((r) => r.zdr).length;
@@ -1378,7 +1624,6 @@ function updateSummaryAndCounts(data) {
   const ctx1mCount = allRecords.filter((r) => Number(r.context_window) >= 1_000_000).length;
   const cachedCount = allRecords.filter((r) => r.cached_usd_per_mtok != null).length;
 
-  document.getElementById('count-malibu').textContent = String(malibuCount);
   document.getElementById('count-kbf').textContent = String(kbfCount);
   document.getElementById('count-tee').textContent = String(teeCount);
   document.getElementById('count-zdr').textContent = String(zdrCount);
@@ -1392,8 +1637,13 @@ function updateSummaryAndCounts(data) {
   const paidOut = allRecords.map((r) => r.output_usd_per_mtok).filter((v) => v != null && v > 0);
   const minOut = paidOut.length ? fmtPrice(Math.min(...paidOut)) : '--';
 
+  document.getElementById('kpi-providers').textContent = String(okSources);
+  document.getElementById('kpi-routes').textContent = String(allRecords.length);
+  document.getElementById('kpi-models').textContent = String(uniqueModels);
+  document.getElementById('kpi-benchmarked').textContent = String(benchCount);
+
   document.getElementById('summary-line').textContent =
-    `${allRecords.length} model routes (${uniqueModels} canonical models) across ${okSources} synced feeds · ${benchCount} benchmarked · ${kbfCount} KBF passing · ${teeCount} TEE · lowest output ${minOut}/1M.`;
+    `${allRecords.length} live model routes across ${okSources} synced providers · ${uniqueModels} unique open-weight models · ${kbfCount} KBF passing · ${teeCount} TEE · lowest output ${minOut}/1M.`;
 
   const syncDot = document.getElementById('sync-dot');
   const syncPrimary = document.getElementById('sync-primary');
@@ -1402,12 +1652,12 @@ function updateSummaryAndCounts(data) {
   if (data.live_malibu) {
     syncDot.className = 'sync-dot is-live';
     const malibuTime = data.malibu_generated_at || data.malibu_synced_at || data.generated_at;
-    syncPrimary.textContent = `Malibu live · ${fmtTimestamp(malibuTime)}`;
-    syncSecondary.textContent = `Index snapshot · ${fmtTimestamp(data.snapshot_generated_at || data.generated_at)}`;
+    syncPrimary.textContent = `${okSources} feeds synced · ${fmtTimestamp(malibuTime)}`;
+    syncSecondary.textContent = `Snapshot · ${fmtTimestamp(data.snapshot_generated_at || data.generated_at)}`;
   } else {
     syncDot.className = 'sync-dot is-fallback';
     syncPrimary.textContent = `Snapshot · ${fmtTimestamp(data.generated_at)}`;
-    syncSecondary.textContent = data.malibu_fallback ? 'Malibu upstream fallback' : 'Static index snapshot';
+    syncSecondary.textContent = data.malibu_fallback ? 'Upstream snapshot fallback' : 'Static index snapshot';
   }
 }
 
@@ -1424,7 +1674,7 @@ function populateFilterDropdowns() {
   }
 
   const provSelect = document.getElementById('filter-provider');
-  provSelect.replaceChildren(el('option', null, `All providers (${allRecords.length})`));
+  provSelect.replaceChildren(el('option', null, `All ${provLabels.size} active providers (${allRecords.length})`));
   provSelect.firstChild.value = '';
   for (const [id, label] of [...provLabels.entries()].sort((a, b) => a[1].localeCompare(b[1]))) {
     const opt = document.createElement('option');
@@ -1736,17 +1986,20 @@ async function fetchCatalog({ forceRefresh = false } = {}) {
   refreshBtn.classList.add('is-spinning');
 
   try {
-    let res = await fetch(forceRefresh ? `/api/index?_t=${Date.now()}` : '/api/index', {
-      cache: forceRefresh ? 'no-store' : 'default',
-    });
-    if (!res.ok) {
-      res = await fetch('/data/index.json');
-    }
-    const contentType = res.headers.get('content-type') || '';
-    if (!contentType.includes('json')) {
-      res = await fetch('/data/index.json');
-    }
-    const data = await res.json();
+    const [, catalogRes] = await Promise.all([
+      fetchCommunityVotes(),
+      (async () => {
+        let res = await fetch(forceRefresh ? `/api/index?_t=${Date.now()}` : '/api/index', {
+          cache: forceRefresh ? 'no-store' : 'default',
+        });
+        if (!res.ok) res = await fetch('/data/index.json');
+        const ct = res.headers.get('content-type') || '';
+        if (!ct.includes('json')) res = await fetch('/data/index.json');
+        return res.json();
+      })(),
+    ]);
+
+    const data = catalogRes;
     lastPayloadMeta = data;
     allRecords = Array.isArray(data?.records) ? data.records : [];
     allByKey = new Map(allRecords.map((r) => [r.key, r]));
@@ -1755,6 +2008,7 @@ async function fetchCatalog({ forceRefresh = false } = {}) {
     updateSummaryAndCounts(data);
     populateFilterDropdowns();
     updateControlsFromState();
+    renderProviderWall();
     renderCompareTray();
     renderRowsAndCards();
     renderProvidersDirectory();
@@ -1779,9 +2033,35 @@ function bindEvents() {
     });
   });
 
-  document.getElementById('open-api-tab-btn').addEventListener('click', () => {
-    setActiveView('api');
+  document.getElementById('open-api-tab-btn').addEventListener('click', () => setActiveView('api'));
+  document.getElementById('wall-open-sla-btn').addEventListener('click', () => setActiveView('providers'));
+
+  document.getElementById('wall-show-all-btn').addEventListener('click', () => {
+    uiState.provider = '';
+    updateControlsFromState();
+    syncUrl();
+    renderProviderWall();
+    renderRowsAndCards();
   });
+
+  for (const btn of document.querySelectorAll('#wall-sort-segmented .seg-btn')) {
+    btn.addEventListener('click', () => {
+      wallSort = btn.dataset.wallSort;
+      for (const b of document.querySelectorAll('#wall-sort-segmented .seg-btn')) {
+        b.classList.toggle('is-active', b === btn);
+      }
+      renderProviderWall();
+    });
+  }
+
+  for (const btn of document.querySelectorAll('#view-mode-segmented .seg-btn')) {
+    btn.addEventListener('click', () => {
+      uiState.mode = btn.dataset.mode;
+      updateControlsFromState();
+      syncUrl();
+      renderRowsAndCards();
+    });
+  }
 
   const searchEl = document.getElementById('filter-search');
   searchEl.addEventListener('input', () => {
@@ -1814,6 +2094,7 @@ function bindEvents() {
     uiState.provider = e.target.value;
     updateControlsFromState();
     syncUrl();
+    renderProviderWall();
     renderRowsAndCards();
   });
 
@@ -1831,16 +2112,6 @@ function bindEvents() {
     syncUrl();
     renderRowsAndCards();
   });
-
-  const toggleMalibuFilter = () => {
-    uiState.provider = uiState.provider === 'malibu' ? '' : 'malibu';
-    updateControlsFromState();
-    syncUrl();
-    renderRowsAndCards();
-  };
-  document.getElementById('pill-malibu').addEventListener('click', toggleMalibuFilter);
-  document.getElementById('spotlight-filter-btn').addEventListener('click', toggleMalibuFilter);
-  document.getElementById('spotlight-trust-btn').addEventListener('click', () => openTrustDialog('malibu'));
 
   const pillMap = [
     ['pill-kbf', 'kbf'],
@@ -1873,6 +2144,7 @@ function bindEvents() {
     uiState.cached = false;
     updateControlsFromState();
     syncUrl();
+    renderProviderWall();
     renderRowsAndCards();
   });
 
@@ -1932,12 +2204,6 @@ function bindEvents() {
     if (e.target === dialog) dialog.close();
   });
 
-  const trustDialog = document.getElementById('trust-dialog');
-  document.getElementById('trust-close-btn').addEventListener('click', () => trustDialog.close());
-  trustDialog.addEventListener('click', (e) => {
-    if (e.target === trustDialog) trustDialog.close();
-  });
-
   const kbfDialog = document.getElementById('kbf-dialog');
   document.getElementById('kbf-close-btn').addEventListener('click', () => kbfDialog.close());
   kbfDialog.addEventListener('click', (e) => {
@@ -1952,6 +2218,7 @@ function bindEvents() {
     uiState = parseStateFromSearch(window.location.search);
     setActiveView(uiState.view, { skipUrl: true });
     updateControlsFromState();
+    renderProviderWall();
     renderCompareTray();
     renderRowsAndCards();
   });

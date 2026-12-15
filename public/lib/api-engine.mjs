@@ -53,11 +53,11 @@ function workloadFromQuery(query = {}) {
   });
 }
 
-function enrichRecord(r, workload) {
-  const trust = getProviderTrust(r.provider);
+function enrichRecord(r, workload, votesMap = null) {
+  const trust = getProviderTrust(r.provider, votesMap);
   const provMeta = getProviderMeta(r.provider);
   const wc = computeWorkloadCost(r, workload);
-  const bestValue = computeBestValueScore(r);
+  const bestValue = computeBestValueScore(r, votesMap);
   const qpd = computeQualityPerDollar(r);
   return {
     ...r,
@@ -65,6 +65,12 @@ function enrichRecord(r, workload) {
     trust_score: trust.score,
     trust_tier: trust.tier,
     trust_badge: trust.badge,
+    community_rating: {
+      score: trust.score,
+      upvotes: trust.upvotes,
+      downvotes: trust.downvotes,
+      total_votes: trust.total_votes,
+    },
     cache_savings_pct: computeCacheSavingsPct(r),
     workload_cost_usd: wc?.totalUsd ?? null,
     used_cache_discount: wc?.usedCacheDiscount ?? false,
@@ -84,7 +90,7 @@ function matchesKbfFilter(record, kbfFilter) {
   return st === mode;
 }
 
-export function queryModels(indexPayload, query = {}) {
+export function queryModels(indexPayload, query = {}, { votesMap = null } = {}) {
   const records = Array.isArray(indexPayload?.records) ? indexPayload.records : [];
   const workload = workloadFromQuery(query);
 
@@ -109,7 +115,7 @@ export function queryModels(indexPayload, query = {}) {
   const onlyVision = parseBool(query.vision);
   const onlyReasoning = parseBool(query.reasoning);
 
-  const enriched = records.map((r) => enrichRecord(r, workload)).filter((r) => {
+  const enriched = records.map((r) => enrichRecord(r, workload, votesMap)).filter((r) => {
     if (providers && !providers.has(String(r.provider || '').toLowerCase())) return false;
     if (families && !families.has(String(r.family || '').toLowerCase())) return false;
     if (modelFilter) {
@@ -125,7 +131,7 @@ export function queryModels(indexPayload, query = {}) {
       const qs = getQualityScore(r);
       if (qs == null || qs < minQuality) return false;
     }
-    if (minTrust != null && r.trust_score < minTrust) return false;
+    if (minTrust != null && (r.trust_score == null || r.trust_score < minTrust)) return false;
     if (minUptime != null) {
       const up = getUptimeScore(r);
       if (up == null || up < minUptime) return false;
@@ -167,9 +173,9 @@ export function queryModels(indexPayload, query = {}) {
     if (sort === 'recommended') {
       va = a.best_value_score;
       vb = b.best_value_score;
-    } else if (sort === 'trust') {
-      va = a.trust_score;
-      vb = b.trust_score;
+    } else if (sort === 'votes' || sort === 'trust') {
+      va = a.community_rating?.upvotes ?? 0;
+      vb = b.community_rating?.upvotes ?? 0;
     } else if (sort === 'quality') {
       va = getQualityScore(a);
       vb = getQualityScore(b);
@@ -240,7 +246,7 @@ export function queryModels(indexPayload, query = {}) {
   };
 }
 
-export function getModelBySlug(indexPayload, slug, query = {}) {
+export function getModelBySlug(indexPayload, slug, query = {}, { votesMap = null } = {}) {
   const clean = String(slug || '').trim().toLowerCase();
   if (!clean) return null;
   const canon = canonicalModelSlug(clean);
@@ -253,7 +259,7 @@ export function getModelBySlug(indexPayload, slug, query = {}) {
       const rm = String(r.model_id || '').toLowerCase();
       return rc === clean || rc === canon || rm === clean || r.key.toLowerCase() === clean;
     })
-    .map((r) => enrichRecord(r, workload));
+    .map((r) => enrichRecord(r, workload, votesMap));
 
   if (matched.length === 0) return null;
 
@@ -306,7 +312,7 @@ export function getModelBySlug(indexPayload, slug, query = {}) {
   };
 }
 
-export function buildProviderStats(indexPayload) {
+export function buildProviderStats(indexPayload, votesMap = null) {
   const records = Array.isArray(indexPayload?.records) ? indexPayload.records : [];
   const sourcesMap = new Map((indexPayload?.sources || []).map((s) => [s.id, s]));
 
@@ -319,6 +325,7 @@ export function buildProviderStats(indexPayload) {
     const uptimes24 = provRecords.map((r) => r.sla?.uptime_24h_pct).filter((v) => v != null);
     const ttfts = provRecords.map((r) => r.sla?.ttft_ms).filter((v) => v != null);
     const tpss = provRecords.map((r) => r.sla?.throughput_tps).filter((v) => v != null);
+    const communityTrust = getProviderTrust(p.id, votesMap);
 
     return {
       id: p.id,
@@ -332,7 +339,15 @@ export function buildProviderStats(indexPayload) {
       status_page_url: p.status_page_url,
       default_model: p.default_model,
       notes: p.notes,
-      trust: p.trust,
+      trust: {
+        score: communityTrust.score,
+        tier: communityTrust.tier,
+        badge: communityTrust.badge,
+        upvotes: communityTrust.upvotes,
+        downvotes: communityTrust.downvotes,
+        total_votes: communityTrust.total_votes,
+        notes: communityTrust.notes,
+      },
       sla_profile: p.sla_profile,
       sync: {
         ok: src?.ok ?? provRecords.length > 0,
@@ -360,8 +375,8 @@ export function buildProviderStats(indexPayload) {
   });
 }
 
-export function queryProviders(indexPayload, query = {}) {
-  let list = buildProviderStats(indexPayload);
+export function queryProviders(indexPayload, query = {}, { votesMap = null } = {}) {
+  let list = buildProviderStats(indexPayload, votesMap);
   const onlyTee = parseBool(query.tee);
   const onlyZdr = parseBool(query.zdr);
   const onlyKbf = parseBool(query.kbf);
@@ -377,20 +392,20 @@ export function queryProviders(indexPayload, query = {}) {
     if (onlyX402 && !p.sla_profile.x402_supported) return false;
     if (onlyAnthropic && !p.sla_profile.anthropic_compatible) return false;
     if (onlyFree && p.metrics.free_daily_models === 0) return false;
-    if (minTrust != null && p.trust.score < minTrust) return false;
+    if (minTrust != null && (p.trust.score == null || p.trust.score < minTrust)) return false;
     return true;
   });
 
-  const sort = String(query.sort || 'trust').toLowerCase();
+  const sort = String(query.sort || 'models').toLowerCase();
   const dir = query.dir ? (String(query.dir).toLowerCase() === 'asc' ? 1 : -1) : (['cheapest', 'rtt', 'name'].includes(sort) ? 1 : -1);
 
   list.sort((a, b) => {
     if (sort === 'name') return dir * a.label.localeCompare(b.label);
     let va = null;
     let vb = null;
-    if (sort === 'models') {
-      va = a.metrics.indexed_models;
-      vb = b.metrics.indexed_models;
+    if (sort === 'votes' || sort === 'trust') {
+      va = a.trust.upvotes;
+      vb = b.trust.upvotes;
     } else if (sort === 'cheapest') {
       va = a.metrics.cheapest_output_usd_per_mtok;
       vb = b.metrics.cheapest_output_usd_per_mtok;
@@ -401,16 +416,16 @@ export function queryProviders(indexPayload, query = {}) {
       va = a.metrics.measured_uptime_24h_pct ?? a.sla_profile.published_sla_pct;
       vb = b.metrics.measured_uptime_24h_pct ?? b.sla_profile.published_sla_pct;
     } else {
-      va = a.trust.score;
-      vb = b.trust.score;
+      va = a.metrics.indexed_models;
+      vb = b.metrics.indexed_models;
     }
     const aNull = va == null;
     const bNull = vb == null;
-    if (aNull && bNull) return b.trust.score - a.trust.score;
+    if (aNull && bNull) return b.metrics.indexed_models - a.metrics.indexed_models;
     if (aNull) return 1;
     if (bNull) return -1;
     if (va !== vb) return dir * (va - vb);
-    return b.trust.score - a.trust.score;
+    return b.metrics.indexed_models - a.metrics.indexed_models;
   });
 
   return {
@@ -421,12 +436,12 @@ export function queryProviders(indexPayload, query = {}) {
   };
 }
 
-export function getProviderById(indexPayload, providerId, query = {}) {
+export function getProviderById(indexPayload, providerId, query = {}, { votesMap = null } = {}) {
   const id = String(providerId || '').trim().toLowerCase();
-  const all = buildProviderStats(indexPayload);
+  const all = buildProviderStats(indexPayload, votesMap);
   const provider = all.find((p) => p.id === id);
   if (!provider) return null;
-  const models = queryModels(indexPayload, { ...query, provider: id, limit: query.limit || 200 });
+  const models = queryModels(indexPayload, { ...query, provider: id, limit: query.limit || 200 }, { votesMap });
   return {
     schema: 'uncensoredindex/provider-detail-v1',
     generated_at: indexPayload?.generated_at || new Date().toISOString(),
@@ -435,7 +450,7 @@ export function getProviderById(indexPayload, providerId, query = {}) {
   };
 }
 
-export function compareModels(indexPayload, query = {}) {
+export function compareModels(indexPayload, query = {}, { votesMap = null } = {}) {
   const records = Array.isArray(indexPayload?.records) ? indexPayload.records : [];
   const workload = workloadFromQuery(query);
   const limit = Math.max(2, Math.min(10, parseNum(query.limit) || 10));
@@ -448,9 +463,9 @@ export function compareModels(indexPayload, query = {}) {
       .filter(Boolean)
       .slice(0, limit);
     const byKey = new Map(records.map((r) => [r.key, r]));
-    chosen = keys.map((k) => byKey.get(k)).filter(Boolean).map((r) => enrichRecord(r, workload));
+    chosen = keys.map((k) => byKey.get(k)).filter(Boolean).map((r) => enrichRecord(r, workload, votesMap));
   } else if (query.model || query.canonical) {
-    const res = getModelBySlug(indexPayload, query.model || query.canonical, query);
+    const res = getModelBySlug(indexPayload, query.model || query.canonical, query, { votesMap });
     if (res) chosen = res.offerings.slice(0, limit);
   }
 
@@ -495,33 +510,37 @@ export function compareModels(indexPayload, query = {}) {
   };
 }
 
-export function recommendRoute(indexPayload, query = {}) {
+export function recommendRoute(indexPayload, query = {}, { votesMap = null } = {}) {
   const priority = String(query.priority || 'balanced').trim().toLowerCase();
   const client = String(query.client || 'openai-sdk').trim().toLowerCase();
-  const res = queryModels(indexPayload, {
-    q: query.q,
-    model: query.model || query.canonical,
-    provider: query.provider,
-    family: query.family,
-    min_context: query.min_context,
-    min_quality: query.min_quality,
-    min_trust: query.min_trust,
-    min_uptime: query.min_uptime,
-    max_output_price: query.max_output_price,
-    max_workload_cost: query.max_workload_cost,
-    tee: query.require_tee ?? query.tee,
-    kbf: parseBool(query.require_kbf) ? 'passing' : query.kbf,
-    zdr: query.require_zdr ?? query.zdr,
-    free: query.require_free ?? query.free,
-    tools: query.require_tools ?? query.tools,
-    vision: query.require_vision ?? query.vision,
-    reasoning: query.require_reasoning ?? query.reasoning,
-    workload: query.workload,
-    cin: query.cin,
-    ccache: query.ccache,
-    cout: query.cout,
-    limit: 500,
-  });
+  const res = queryModels(
+    indexPayload,
+    {
+      q: query.q,
+      model: query.model || query.canonical,
+      provider: query.provider,
+      family: query.family,
+      min_context: query.min_context,
+      min_quality: query.min_quality,
+      min_trust: query.min_trust,
+      min_uptime: query.min_uptime,
+      max_output_price: query.max_output_price,
+      max_workload_cost: query.max_workload_cost,
+      tee: query.require_tee ?? query.tee,
+      kbf: parseBool(query.require_kbf) ? 'passing' : query.kbf,
+      zdr: query.require_zdr ?? query.zdr,
+      free: query.require_free ?? query.free,
+      tools: query.require_tools ?? query.tools,
+      vision: query.require_vision ?? query.vision,
+      reasoning: query.require_reasoning ?? query.reasoning,
+      workload: query.workload,
+      cin: query.cin,
+      ccache: query.ccache,
+      cout: query.cout,
+      limit: 500,
+    },
+    { votesMap },
+  );
 
   const candidates = [...res.items];
   const kbfRank = (r) => {
@@ -549,8 +568,8 @@ export function recommendRoute(indexPayload, query = {}) {
       return b.best_value_score - a.best_value_score;
     }
     if (priority === 'privacy') {
-      const pa = (a.tee_verified ? 10 : 0) + (kbfRank(a) * 2) + (a.zdr ? 3 : 0) + a.trust_score;
-      const pb = (b.tee_verified ? 10 : 0) + (kbfRank(b) * 2) + (b.zdr ? 3 : 0) + b.trust_score;
+      const pa = (a.tee_verified ? 10 : 0) + kbfRank(a) * 2 + (a.zdr ? 3 : 0) + (a.trust_score ?? 0);
+      const pb = (b.tee_verified ? 10 : 0) + kbfRank(b) * 2 + (b.zdr ? 3 : 0) + (b.trust_score ?? 0);
       if (pa !== pb) return pb - pa;
       return b.best_value_score - a.best_value_score;
     }
@@ -561,16 +580,14 @@ export function recommendRoute(indexPayload, query = {}) {
       const ta = a.sla?.ttft_ms ?? 1e9;
       const tb = b.sla?.ttft_ms ?? 1e9;
       if (ta !== tb) return ta - tb;
-      return b.trust_score - a.trust_score;
+      return b.best_value_score - a.best_value_score;
     }
     if (priority === 'kbf') {
       const ka = kbfRank(a);
       const kb = kbfRank(b);
       if (ka !== kb) return kb - ka;
-      if (a.trust_score !== b.trust_score) return b.trust_score - a.trust_score;
       return b.best_value_score - a.best_value_score;
     }
-    // balanced default
     return b.best_value_score - a.best_value_score;
   });
 
@@ -691,8 +708,8 @@ export function queryKbf(indexPayload, liveVerifyBundle = null, query = {}) {
   };
 }
 
-export function querySla(indexPayload, query = {}) {
-  const providersData = queryProviders(indexPayload, query);
+export function querySla(indexPayload, query = {}, { votesMap = null } = {}) {
+  const providersData = queryProviders(indexPayload, query, { votesMap });
   const records = Array.isArray(indexPayload?.records) ? indexPayload.records : [];
   const provFilter = parseCsvSet(query.provider);
   const modelFilter = String(query.model || '').trim().toLowerCase();
@@ -756,7 +773,7 @@ export function querySla(indexPayload, query = {}) {
   };
 }
 
-export function queryQuality(indexPayload, query = {}) {
+export function queryQuality(indexPayload, query = {}, { votesMap = null } = {}) {
   const records = Array.isArray(indexPayload?.records) ? indexPayload.records : [];
   const workload = workloadFromQuery(query);
   const families = parseCsvSet(query.family);
@@ -772,7 +789,7 @@ export function queryQuality(indexPayload, query = {}) {
     if (onlyTee && !r.tee_verified) continue;
     if (onlyFree && !isFreeDailyApiRecord(r)) continue;
 
-    const enriched = enrichRecord(r, workload);
+    const enriched = enrichRecord(r, workload, votesMap);
     const slug = enriched.canonical_model;
     let bucket = byCanonical.get(slug);
     if (!bucket) {

@@ -1124,7 +1124,6 @@ export function toCsv(records) {
   ];
   const lines = [headers.join(',')];
   for (const rec of records) {
-    const trust = getProviderMeta(rec.provider)?.trust?.score ?? '';
     const row = {
       ...rec,
       zdr: rec.zdr ?? '',
@@ -1133,7 +1132,7 @@ export function toCsv(records) {
       uptime_24h_pct: rec.sla?.uptime_24h_pct ?? '',
       ttft_ms: rec.sla?.ttft_ms ?? '',
       throughput_tps: rec.sla?.throughput_tps ?? '',
-      trust_score: trust,
+      trust_score: rec.trust_score ?? '',
     };
     lines.push(headers.map((h) => escapeCsvCell(row[h])).join(','));
   }

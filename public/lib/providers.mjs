@@ -1,6 +1,7 @@
 /**
  * Canonical provider registry for UncensoredIndex: endpoints, client presets,
- * Trust Score criteria, and SLA / privacy / KBF profiles across all 17 providers.
+ * factual SLA / privacy / KBF profiles, and community-rated placeholder metadata
+ * across all 17 providers. All provider scores default to null until community-voted.
  */
 
 export const PROVIDERS = Object.freeze([
@@ -18,14 +19,14 @@ export const PROVIDERS = Object.freeze([
     default_model: 'deepseek-v4.1-flash-uncensored',
     free_pool_model: 'glm-5.3-flash-uncensored',
     notes:
-      '1,000,000 free daily tokens on eligible Apple Silicon pool models (no card), verifiable TEE routes at /verify/, and Malibu Plans (Starter Plan, Builder Plan, Pro Plan, Max Plan).',
+      '1,000,000 free daily tokens on eligible Apple Silicon pool models (no card), verifiable TEE routes at /verify/, Ed25519 KBF canary receipts, and Malibu Plans (Starter Plan, Builder Plan, Pro Plan, Max Plan).',
     trust: {
-      score: 4.9,
-      tier: 'high',
-      badge: 'Verified Partner',
-      criteria: { pricing: 1.0, privacy: 1.0, provenance: 1.0, onboarding: 1.0, api: 0.9 },
+      score: null,
+      tier: null,
+      badge: null,
+      criteria: null,
       notes:
-        'Live JSON rate card with cached prompt rates and 0% Base USDC fees; hardware TEE verification at /verify/ plus signed MLX catalog and Ed25519 KBF receipts; 1M free tokens/day on eligible Apple Silicon pool plus Malibu Plans (Starter Plan, Builder Plan, Pro Plan, Max Plan); OpenAI and Anthropic endpoints (-0.1 for no browser CORS on chat completions).',
+        'Live JSON rate card with cached prompt rates and 0% Base USDC fees; hardware TEE verification at /verify/ plus signed MLX catalog and Ed25519 KBF receipts; 1M free tokens/day on eligible Apple Silicon pool plus Malibu Plans; OpenAI and Anthropic endpoints.',
     },
     sla_profile: {
       published_sla_pct: 99.9,
@@ -56,12 +57,12 @@ export const PROVIDERS = Object.freeze([
     default_model: 'dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-TEE',
     free_pool_model: null,
     notes:
-      'Decentralized Bittensor Subnet 64 inference with confidential compute TEE routes, cache-read pricing, and transparent per-token USD and TAO rates.',
+      'Decentralized Bittensor Subnet 64 inference with confidential compute TEE routes, cache-read pricing, and per-token USD and TAO rates.',
     trust: {
-      score: 4.3,
-      tier: 'high',
-      badge: 'TEE Compute',
-      criteria: { pricing: 0.9, privacy: 1.0, provenance: 0.9, onboarding: 0.6, api: 0.9 },
+      score: null,
+      tier: null,
+      badge: null,
+      criteria: null,
       notes:
         'Public /v1/models feed with input, output, and cache-read USD rates; hardware confidential_compute TEE routes and quantization metadata; OpenAI-compatible API.',
     },
@@ -96,10 +97,10 @@ export const PROVIDERS = Object.freeze([
     notes:
       'Phala Network confidential AI gateway serving explicitly tagged uncensored open-weight checkpoints inside hardware TEE enclaves.',
     trust: {
-      score: 4.2,
-      tier: 'high',
-      badge: 'Phala TEE',
-      criteria: { pricing: 0.9, privacy: 1.0, provenance: 0.9, onboarding: 0.6, api: 0.8 },
+      score: null,
+      tier: null,
+      badge: null,
+      criteria: null,
       notes:
         'Public /v1/models feed with explicit uncensored and is_tee flags, cache-read pricing, and Hugging Face checkpoint IDs; hardware TEE execution via Phala Cloud.',
     },
@@ -133,12 +134,12 @@ export const PROVIDERS = Object.freeze([
     free_pool_model: null,
     notes: 'Hardware Intel TDX & NVIDIA TEE execution with verifiable attestation endpoints.',
     trust: {
-      score: 4.1,
-      tier: 'mid',
-      badge: 'TEE Verified',
-      criteria: { pricing: 0.9, privacy: 1.0, provenance: 0.9, onboarding: 0.5, api: 0.8 },
+      score: null,
+      tier: null,
+      badge: null,
+      criteria: null,
       notes:
-        'Public /v1/models pricing with cache-read discounts, Intel TDX & NVIDIA TEE hardware attestation, clean open-weight IDs, and prepaid PAYG billing.',
+        'Public /v1/models pricing with cache-read discounts, Intel TDX & NVIDIA TEE hardware attestation, open-weight IDs, and prepaid PAYG billing.',
     },
     sla_profile: {
       published_sla_pct: 99.9,
@@ -170,12 +171,12 @@ export const PROVIDERS = Object.freeze([
     free_pool_model: null,
     notes: '5.5% card credit-purchase fee (5% crypto). Live sub-provider uptime and throughput telemetry via /endpoints.',
     trust: {
-      score: 3.9,
-      tier: 'mid',
-      badge: 'Established',
-      criteria: { pricing: 0.7, privacy: 0.6, provenance: 0.9, onboarding: 0.7, api: 1.0 },
+      score: null,
+      tier: null,
+      badge: null,
+      criteria: null,
       notes:
-        'Broad multi-router compatibility with OpenAI/Anthropic APIs, live per-endpoint uptime/latency telemetry, and browser CORS; 5.5% card deposit fee (5% crypto) and policy-based privacy without hardware TEE attestation.',
+        'Multi-router compatibility with OpenAI/Anthropic APIs, live per-endpoint uptime/latency telemetry, and browser CORS; 5.5% card deposit fee (5% crypto) and policy-based privacy without hardware TEE attestation.',
     },
     sla_profile: {
       published_sla_pct: 99.9,
@@ -205,12 +206,12 @@ export const PROVIDERS = Object.freeze([
     models_probe_url: 'https://api.deepinfra.com/models/list',
     default_model: 'Sao10K/L3.3-70B-Euryale-v2.3',
     free_pool_model: null,
-    notes: 'High-throughput GPU hosting with ZDR flags, quantization metadata, and OpenAI/Anthropic APIs.',
+    notes: 'GPU hosting with ZDR flags, quantization metadata, and OpenAI/Anthropic APIs.',
     trust: {
-      score: 3.9,
-      tier: 'mid',
-      badge: 'ZDR Infra',
-      criteria: { pricing: 0.8, privacy: 0.7, provenance: 0.9, onboarding: 0.6, api: 0.9 },
+      score: null,
+      tier: null,
+      badge: null,
+      criteria: null,
       notes:
         'Public /models/list pricing with quantization and ZDR metadata, OpenAI and Anthropic compatibility; no hardware TEE attestation or free daily API tier.',
     },
@@ -244,10 +245,10 @@ export const PROVIDERS = Object.freeze([
     free_pool_model: null,
     notes: 'Unified HF Inference Providers router reporting live 24h uptime, TTFT, and throughput per downstream provider.',
     trust: {
-      score: 3.9,
-      tier: 'mid',
-      badge: 'Live Telemetry',
-      criteria: { pricing: 0.8, privacy: 0.6, provenance: 1.0, onboarding: 0.6, api: 0.9 },
+      score: null,
+      tier: null,
+      badge: null,
+      criteria: null,
       notes:
         'Direct Hugging Face checkpoint provenance with live measured TTFT, tok/s, and 24h uptime per provider route; small uncensored router subset and no hardware TEE.',
     },
@@ -281,10 +282,10 @@ export const PROVIDERS = Object.freeze([
     free_pool_model: null,
     notes: 'Multi-endpoint router publishing live availability, cache-read pricing, capabilities, and base-model benchmarks.',
     trust: {
-      score: 3.8,
-      tier: 'mid',
-      badge: 'Benchmark Feed',
-      criteria: { pricing: 0.8, privacy: 0.6, provenance: 0.8, onboarding: 0.7, api: 0.9 },
+      score: null,
+      tier: null,
+      badge: null,
+      criteria: null,
       notes:
         'Public /v1/models feed with per-million input/output/cache-read pricing, OpenAI/Anthropic/Responses endpoints, live availability flags, and Artificial Analysis benchmark metadata.',
     },
@@ -318,12 +319,12 @@ export const PROVIDERS = Object.freeze([
     free_pool_model: null,
     notes: 'Crypto PAYG from $0.10 min (29 coins including XMR/USDC, 0% deposit fee).',
     trust: {
-      score: 3.7,
-      tier: 'mid',
-      badge: 'Crypto PAYG',
-      criteria: { pricing: 0.8, privacy: 0.7, provenance: 0.8, onboarding: 0.6, api: 0.8 },
+      score: null,
+      tier: null,
+      badge: null,
+      criteria: null,
       notes:
-        '0% crypto deposit fee from $0.10 minimum and broad open-weight uncensored selection; most entries lack cached prompt pricing and verifiable enclave endpoints.',
+        '0% crypto deposit fee from $0.10 minimum and wide open-weight uncensored selection; most entries lack cached prompt pricing and verifiable enclave endpoints.',
     },
     sla_profile: {
       published_sla_pct: null,
@@ -355,10 +356,10 @@ export const PROVIDERS = Object.freeze([
     free_pool_model: null,
     notes: 'Anonymous-friendly PAYG API supporting Lightning/crypto top-ups, cache-read rates, and ZDR privacy tags.',
     trust: {
-      score: 3.7,
-      tier: 'mid',
-      badge: 'Crypto + ZDR',
-      criteria: { pricing: 0.8, privacy: 0.7, provenance: 0.8, onboarding: 0.6, api: 0.8 },
+      score: null,
+      tier: null,
+      badge: null,
+      criteria: null,
       notes:
         'Public /models JSON with per-1M input, output, cache-read, and cache-write rates plus explicit privacyLevel=zdr tags; no hardware TEE verification.',
     },
@@ -392,10 +393,10 @@ export const PROVIDERS = Object.freeze([
     free_pool_model: null,
     notes: 'Requires paid API credits or Pro/Max tier; zero data retention privacy policy.',
     trust: {
-      score: 3.6,
-      tier: 'mid',
-      badge: 'Privacy Focus',
-      criteria: { pricing: 0.7, privacy: 0.7, provenance: 0.8, onboarding: 0.6, api: 0.8 },
+      score: null,
+      tier: null,
+      badge: null,
+      criteria: null,
       notes:
         'Public model spec pricing with quantization metadata and limited web chat; API access requires prepaid credits or paid Pro/Max plans without public TEE verification.',
     },
@@ -429,12 +430,12 @@ export const PROVIDERS = Object.freeze([
     free_pool_model: null,
     notes: '1,000+ uncensored Hugging Face checkpoints via live API; concurrency subscriptions or PAYG ($5+).',
     trust: {
-      score: 3.5,
-      tier: 'mid',
-      badge: 'HF Catalog',
-      criteria: { pricing: 0.7, privacy: 0.5, provenance: 0.9, onboarding: 0.6, api: 0.8 },
+      score: null,
+      tier: null,
+      badge: null,
+      criteria: null,
       notes:
-        'Massive live catalog of open-weight Hugging Face uncensored/abliterated checkpoints with per-model PAYG pricing and flat concurrency plans; no hardware TEE verification.',
+        'Large live catalog of open-weight Hugging Face uncensored/abliterated checkpoints with per-model PAYG pricing and flat concurrency plans; no hardware TEE verification.',
     },
     sla_profile: {
       published_sla_pct: null,
@@ -466,10 +467,10 @@ export const PROVIDERS = Object.freeze([
     free_pool_model: 'mytholite',
     notes: 'Roleplay-focused open-weight inference host with prompt caching discounts and free MythoLite tier.',
     trust: {
-      score: 3.4,
-      tier: 'mid',
-      badge: 'RP Specialist',
-      criteria: { pricing: 0.8, privacy: 0.6, provenance: 0.7, onboarding: 0.6, api: 0.7 },
+      score: null,
+      tier: null,
+      badge: null,
+      criteria: null,
       notes:
         'Public /oai/v1/models feed with explicit cached, input, and output USD rates plus free MythoLite access; smaller curated catalog without hardware TEE.',
     },
@@ -503,12 +504,12 @@ export const PROVIDERS = Object.freeze([
     free_pool_model: 'gemma-4-26b-a4b-uncensored:free',
     notes: 'Multi-provider API offering free daily :free uncensored routes alongside OpenAI/Anthropic endpoints.',
     trust: {
-      score: 3.1,
-      tier: 'low',
-      badge: 'Free Routes',
-      criteria: { pricing: 0.5, privacy: 0.5, provenance: 0.6, onboarding: 0.8, api: 0.7 },
+      score: null,
+      tier: null,
+      badge: null,
+      criteria: null,
       notes:
-        'Offers :free uncensored routes with OpenAI and Anthropic compatibility; pricing uses per-request coefficients rather than transparent USD/1M token rates.',
+        'Offers :free uncensored routes with OpenAI and Anthropic compatibility; pricing uses per-request coefficients rather than USD/1M token rates.',
     },
     sla_profile: {
       published_sla_pct: null,
@@ -538,14 +539,14 @@ export const PROVIDERS = Object.freeze([
     models_probe_url: 'https://api.aimlapi.com/models',
     default_model: 'aimlapi/deepseek-v4.1-flash-1214-uncensored',
     free_pool_model: null,
-    notes: 'Broad multi-model API with uncensored builds and OpenAI/Anthropic endpoints; dynamic demand-based billing.',
+    notes: 'Multi-model API with uncensored builds and OpenAI/Anthropic endpoints; dynamic demand-based billing.',
     trust: {
-      score: 3.0,
-      tier: 'low',
-      badge: 'Multi-Model',
-      criteria: { pricing: 0.4, privacy: 0.5, provenance: 0.8, onboarding: 0.5, api: 0.8 },
+      score: null,
+      tier: null,
+      badge: null,
+      criteria: null,
       notes:
-        'Wide catalog of uncensored releases with OpenAI and Anthropic compatibility; public /models endpoint omits exact USD/1M token prices and applies dynamic peak billing.',
+        'Catalog of uncensored releases with OpenAI and Anthropic compatibility; public /models endpoint omits exact USD/1M token prices and applies dynamic peak billing.',
     },
     sla_profile: {
       published_sla_pct: 99.9,
@@ -577,10 +578,10 @@ export const PROVIDERS = Object.freeze([
     free_pool_model: null,
     notes: 'Decentralized peer-to-peer MOR compute network with on-chain blockchainID model routing.',
     trust: {
-      score: 2.9,
-      tier: 'low',
-      badge: 'Decentralized P2P',
-      criteria: { pricing: 0.4, privacy: 0.6, provenance: 0.7, onboarding: 0.5, api: 0.7 },
+      score: null,
+      tier: null,
+      badge: null,
+      criteria: null,
       notes:
         'Decentralized OpenAI-compatible compute network with blockchainID model tags; public /models feed omits per-token USD pricing and context windows.',
     },
@@ -614,10 +615,10 @@ export const PROVIDERS = Object.freeze([
     free_pool_model: null,
     notes: 'Prepaid PAYG balance ($3+ minimum); 10 free browser turns.',
     trust: {
-      score: 2.7,
-      tier: 'low',
-      badge: 'Prepaid Only',
-      criteria: { pricing: 0.6, privacy: 0.5, provenance: 0.5, onboarding: 0.5, api: 0.6 },
+      score: null,
+      tier: null,
+      badge: null,
+      criteria: null,
       notes:
         'Public pricing JSON with cache-read rates; catalog mixes closed-wrapper variants with open weights, requires prepaid credits ($3+ min) for API calls, and has no TEE verification.',
     },

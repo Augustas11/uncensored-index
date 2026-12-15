@@ -45,19 +45,11 @@ function makeMockRes() {
   };
 }
 
-test('all 17 providers are registered with valid trust scores and SLA profiles', () => {
+test('all 17 providers are registered with null default scores and valid SLA profiles', () => {
   assert.equal(PROVIDERS.length, 17);
   for (const p of PROVIDERS) {
-    const sum = Number(
-      (
-        p.trust.criteria.pricing +
-        p.trust.criteria.privacy +
-        p.trust.criteria.provenance +
-        p.trust.criteria.onboarding +
-        p.trust.criteria.api
-      ).toFixed(1),
-    );
-    assert.equal(p.trust.score, sum, `trust score mismatch for ${p.id}`);
+    assert.equal(p.trust.score, null, `expected null default score for ${p.id}`);
+    assert.equal(p.trust.criteria, null, `expected null default criteria for ${p.id}`);
     assert.ok(p.api_base_url.startsWith('https://'));
     assert.equal(typeof p.sla_profile.zdr_policy, 'boolean');
     assert.equal(typeof p.sla_profile.kbf_supported, 'boolean');
@@ -457,4 +449,58 @@ test('REST API v1 serves all endpoints, filters, comparisons, KBF, SLA, quality,
 
   const badMethod = await call('/api/v1/models', 'POST');
   assert.equal(badMethod.status, 405);
+});
+
+import { readFileSync } from 'node:fs';
+import { createVotesStore } from '../api/_votes-store.mjs';
+
+test('community upvote store and /api/v1/votes endpoint work end-to-end with null defaults', async () => {
+  const store = createVotesStore({ memoryStore: new Map() });
+  const initial = await store.getAll();
+  assert.equal(initial.storage, 'ephemeral');
+  assert.equal(initial.votes.malibu.score, null);
+  assert.equal(initial.votes.malibu.upvotes, 0);
+  assert.equal(initial.votes.chutes.score, null);
+
+  const handler = createV1Handler({
+    votesStore: store,
+    readFileFn: async () => JSON.stringify({ schema: 'uncensoredindex/v2', generated_at: TS, sources: [], records: [] }),
+    fetchFn: async () => {
+      throw new Error('offline');
+    },
+  });
+
+  const postVote = async (payload) => {
+    const res = makeMockRes();
+    await handler({ method: 'POST', url: '/api/v1/votes', body: payload }, res);
+    return { status: res.statusCode, body: JSON.parse(res.getBody()) };
+  };
+
+  const up1 = await postVote({ provider: 'chutes', action: 'upvote', previous: null });
+  assert.equal(up1.status, 200);
+  assert.equal(up1.body.rating.upvotes, 1);
+  assert.equal(up1.body.rating.score, 5.0);
+
+  const toggleOff = await postVote({ provider: 'chutes', action: 'remove', previous: 'upvote' });
+  assert.equal(toggleOff.status, 200);
+  assert.equal(toggleOff.body.rating.upvotes, 0);
+  assert.equal(toggleOff.body.rating.score, null);
+
+  const badProv = await postVote({ provider: 'nonexistent', action: 'upvote' });
+  assert.equal(badProv.status, 400);
+  assert.equal(badProv.body.error, 'unknown_provider');
+
+  const getRes = makeMockRes();
+  await handler({ method: 'GET', url: '/api/v1/votes' }, getRes);
+  assert.equal(getRes.statusCode, 200);
+  const votesJson = JSON.parse(getRes.getBody());
+  assert.equal(votesJson.votes.malibu.score, null);
+});
+
+test('public/index.html uses unclipped square Malibu logo and omits squashed white mark', () => {
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(html, /src="\/malibu-logo-mark\.png"/);
+  assert.doesNotMatch(html, /malibu-logo-mark-white\.png/);
+  assert.match(html, /id="provider-wall"/);
+  assert.match(html, /All 17 uncensored AI providers/);
 });

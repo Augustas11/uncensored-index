@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f5f6f8" />
-  <meta name="description" content="ALL providers and ALL uncensored AI models in one place. Live pricing, quality benchmarks, Knowledge Boundary as Fingerprint (KBF) verification, service SLA telemetry, REST API v1, client config generator, and browser latency tester." />
-  <title>UncensoredIndex · All Providers &amp; Uncensored AI Models in One Place</title>
+  <meta name="description" content="ALL 17 providers and ALL uncensored open-weight AI models in one place. Live token pricing, quality benchmarks, KBF verification, service SLA telemetry, community upvotes, and REST API v1." />
+  <title>UncensoredIndex · All 17 Providers &amp; Uncensored AI Models in One Place</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,17 +20,17 @@
       <span class="attribution-brand">
         MIT open-source catalog · Sponsored by
         <a href="https://malibu.tech/uncensored/?utm_source=uncensoredindex&utm_medium=topbar" class="malibu-inline-link" target="_blank" rel="noopener noreferrer">
-          <img src="/malibu-logo-mark.png" width="14" height="14" alt="" aria-hidden="true" />
+          <span class="malibu-mark-circle"><img src="/malibu-logo-mark.png" width="16" height="16" alt="" aria-hidden="true" /></span>
           <span class="malibu-wordmark" translate="no">Malibu<span class="malibu-period" aria-hidden="true"></span></span>
         </a>
         <span class="attr-extra"><span class="sep" aria-hidden="true">·</span><a href="https://malibu.tech/console/keys/?utm_source=uncensoredindex&utm_medium=topbar" target="_blank" rel="noopener noreferrer">Get Free API Key</a></span>
       </span>
       <span class="feed-links">
         <a href="/api/v1">api/v1</a>
+        <a href="/api/v1/providers">api/v1/providers</a>
+        <a href="/api/v1/votes">api/v1/votes</a>
         <a href="/api/v1/openapi.json">openapi.json</a>
-        <a href="/api/index">api/index</a>
         <a href="/data/index.json">index.json</a>
-        <a href="/data/index.csv">index.csv</a>
         <a href="/llms.txt">llms.txt</a>
       </span>
     </div>
@@ -50,12 +50,12 @@
 
       <nav class="workspace-tabs" role="tablist" aria-label="Workspace views">
         <button type="button" role="tab" id="tab-index" class="tab-btn is-active" aria-selected="true" aria-controls="panel-index" data-view="index">
-          <span class="tab-label-full">Live Model Index</span>
+          <span class="tab-label-full">All Providers &amp; Models</span>
           <span class="tab-label-compact">Index</span>
           <span class="tab-count" id="tab-count-models">--</span>
         </button>
         <button type="button" role="tab" id="tab-providers" class="tab-btn" aria-selected="false" aria-controls="panel-providers" data-view="providers">
-          <span class="tab-label-full">Providers &amp; SLA</span>
+          <span class="tab-label-full">17 Providers &amp; SLA</span>
           <span class="tab-label-compact">Providers</span>
           <span class="tab-count" id="tab-count-providers">17</span>
         </button>
@@ -79,7 +79,7 @@
           <span class="sync-primary" id="sync-primary">Loading live feeds…</span>
           <span class="sync-secondary" id="sync-secondary"></span>
         </div>
-        <button type="button" id="refresh-live-btn" class="icon-btn" aria-label="Refresh live Malibu pricing and KBF status" title="Refresh live Malibu pricing and KBF status">
+        <button type="button" id="refresh-live-btn" class="icon-btn" aria-label="Refresh live pricing and KBF status" title="Refresh live pricing and KBF status">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12a9 9 0 1 1-2.64-6.36" />
             <polyline points="21 3 21 9 15 9" />
@@ -90,50 +90,64 @@
   </header>
 
   <main id="main-content" class="wrap workspace-main">
-    <!-- VIEW 1: LIVE MODEL INDEX -->
+    <!-- VIEW 1: ALL PROVIDERS & LIVE MODEL INDEX -->
     <section id="panel-index" role="tabpanel" aria-labelledby="tab-index" class="workspace-panel is-active">
-      <div class="masthead">
-        <div class="masthead-left">
-          <h1>All providers &amp; uncensored AI models in one place</h1>
+      <div class="all-providers-hero" id="all-providers-hero">
+        <div class="hero-copy-col">
+          <div class="hero-eyebrow">LIVE MULTI-PROVIDER AGGREGATOR · ALL 17 PUBLIC FEEDS SYNCED</div>
+          <h1>All 17 uncensored AI providers. Every open-weight model. One API.</h1>
           <p class="masthead-sub" id="summary-line">
-            Loading catalog metrics across 17 provider feeds…
+            Loading live pricing, quality benchmarks, KBF integrity receipts, and SLA telemetry across 17 provider feeds…
           </p>
         </div>
-        <div class="masthead-actions">
-          <button type="button" class="btn-secondary" id="open-api-tab-btn">Query REST API</button>
-          <a href="/api/v1/models?format=csv&amp;limit=500" class="btn-secondary" download="uncensored-index-live.csv">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
-            <span>Export CSV</span>
-          </a>
-          <a href="/api/v1/models" class="btn-secondary" target="_blank" rel="noopener noreferrer">
-            <span>Live JSON</span>
-          </a>
+        <div class="hero-right-col">
+          <div class="hero-kpi-strip" id="hero-kpi-strip">
+            <div class="hero-kpi">
+              <span class="hero-kpi-val tabular" id="kpi-providers">17</span>
+              <span class="hero-kpi-lbl">Providers</span>
+            </div>
+            <div class="hero-kpi">
+              <span class="hero-kpi-val tabular" id="kpi-routes">--</span>
+              <span class="hero-kpi-lbl">Live Routes</span>
+            </div>
+            <div class="hero-kpi">
+              <span class="hero-kpi-val tabular" id="kpi-models">--</span>
+              <span class="hero-kpi-lbl">Unique Models</span>
+            </div>
+            <div class="hero-kpi">
+              <span class="hero-kpi-val tabular" id="kpi-benchmarked">--</span>
+              <span class="hero-kpi-lbl">Benchmarked</span>
+            </div>
+          </div>
+          <div class="masthead-actions">
+            <button type="button" class="btn-primary" id="open-api-tab-btn">Query REST API v1</button>
+            <a href="/api/v1/models?format=csv&amp;limit=500" class="btn-secondary" download="uncensored-index-live.csv">Export CSV</a>
+            <a href="/api/v1/models" class="btn-secondary" target="_blank" rel="noopener noreferrer">Live JSON</a>
+          </div>
         </div>
       </div>
 
-      <div class="malibu-spotlight" id="malibu-spotlight" aria-label="Featured Partner: Malibu">
-        <div class="spotlight-left">
-          <a href="https://malibu.tech/uncensored/?utm_source=uncensoredindex&utm_medium=spotlight" class="spotlight-brand" target="_blank" rel="noopener noreferrer">
-            <img src="/malibu-logo-mark-white.png" width="24" height="24" alt="" aria-hidden="true" />
-            <span class="malibu-wordmark malibu-wordmark--light" translate="no">Malibu<span class="malibu-period" aria-hidden="true"></span></span>
-          </a>
-          <button type="button" class="spotlight-trust-badge" id="spotlight-trust-btn" title="View Provider Trust Score breakdown">
-            <span aria-hidden="true">★</span>
-            <span>4.9 Trust</span>
-          </button>
-          <p class="spotlight-copy">
-            1M free tokens/day on eligible Apple Silicon models · Ed25519 KBF verified · Hardware TEE · 0% Base USDC fees · Malibu Plans from $9/mo.
-          </p>
+      <!-- ALL 17 LIVE PROVIDER WALL -->
+      <section class="provider-wall" id="provider-wall" aria-label="All 17 aggregated providers">
+        <div class="provider-wall-head">
+          <div class="provider-wall-title-group">
+            <h2 class="provider-wall-title">All 17 Aggregated Providers</h2>
+            <span class="provider-wall-hint">Click any provider to filter routes · UpVote (▲) to rate from community feedback</span>
+          </div>
+          <div class="provider-wall-controls">
+            <button type="button" class="btn-secondary btn-sm is-active" id="wall-show-all-btn">All Providers</button>
+            <div class="segmented" id="wall-sort-segmented" role="group" aria-label="Sort provider wall">
+              <button type="button" class="seg-btn is-active" data-wall-sort="models">Most Models</button>
+              <button type="button" class="seg-btn" data-wall-sort="cheapest">Cheapest</button>
+              <button type="button" class="seg-btn" data-wall-sort="votes">Most Upvoted</button>
+            </div>
+            <button type="button" class="btn-secondary btn-sm" id="wall-open-sla-btn">SLA Matrix →</button>
+          </div>
         </div>
-        <div class="spotlight-actions">
-          <button type="button" class="btn-ocean-ghost btn-sm" id="spotlight-filter-btn" aria-pressed="false">Malibu Only</button>
-          <a href="https://malibu.tech/console/keys/?utm_source=uncensoredindex&utm_medium=spotlight" class="btn-coral btn-sm" target="_blank" rel="noopener noreferrer">Get Free API Key</a>
+        <div class="provider-wall-grid" id="provider-wall-grid">
+          <div class="empty-inline">Loading all 17 providers…</div>
         </div>
-      </div>
+      </section>
 
       <div class="controls-dock" aria-label="Filter and workload controls">
         <div class="filter-row-main">
@@ -152,7 +166,7 @@
           </div>
 
           <select id="filter-provider" class="select-ctrl" aria-label="Filter by provider">
-            <option value="">All providers</option>
+            <option value="">All 17 providers</option>
           </select>
 
           <select id="filter-family" class="select-ctrl" aria-label="Filter by model family">
@@ -160,9 +174,9 @@
           </select>
 
           <select id="filter-sort" class="select-ctrl" aria-label="Sort models">
-            <option value="recommended:desc">Sort: Best Value (Trust + Price)</option>
+            <option value="recommended:desc">Sort: Best Value (Objective + Votes)</option>
+            <option value="votes:desc">Sort: Community Upvotes (high to low)</option>
             <option value="quality:desc">Sort: Model Quality (AA Index)</option>
-            <option value="trust:desc">Sort: Provider Trust (high to low)</option>
             <option value="uptime:desc">Sort: Uptime / SLA (high to low)</option>
             <option value="output:asc">Sort: Output $/1M (low to high)</option>
             <option value="input:asc">Sort: Input $/1M (low to high)</option>
@@ -175,12 +189,6 @@
 
         <div class="filter-row-facets">
           <div class="facet-pills" role="group" aria-label="Quick filters">
-            <button type="button" class="facet-pill facet-pill-malibu" id="pill-malibu" aria-pressed="false">
-              <img src="/malibu-logo-mark.png" width="14" height="14" alt="" aria-hidden="true" />
-              <span class="malibu-wordmark" translate="no">Malibu<span class="malibu-period" aria-hidden="true"></span></span>
-              <span class="pill-count" id="count-malibu">0</span>
-            </button>
-
             <button type="button" class="facet-pill" id="pill-kbf" aria-pressed="false">
               <span>KBF Verified</span>
               <span class="pill-count" id="count-kbf">0</span>
@@ -231,8 +239,12 @@
         </div>
 
         <div class="workload-bar">
-          <div class="workload-presets" role="group" aria-label="Workload cost estimator presets">
-            <span class="workload-label">Workload estimator</span>
+          <div class="workload-presets" role="group" aria-label="View mode and workload presets">
+            <div class="segmented" id="view-mode-segmented" role="group" aria-label="Table display mode">
+              <button type="button" class="seg-btn is-active" data-mode="routes">All Routes</button>
+              <button type="button" class="seg-btn" data-mode="grouped">Compare by Model</button>
+            </div>
+            <span class="workload-label">Workload</span>
             <div class="segmented" id="workload-segmented">
               <button type="button" class="seg-btn is-active" data-workload="coding">Coding Agent</button>
               <button type="button" class="seg-btn" data-workload="roleplay">Roleplay / Chat</button>
@@ -260,8 +272,8 @@
         </div>
       </div>
 
-      <!-- DESKTOP DATA TABLE -->
-      <div class="table-shell">
+      <!-- DESKTOP DATA TABLE (ROUTES MODE) -->
+      <div class="table-shell" id="routes-table-shell">
         <table class="data-table" id="index-table">
           <thead>
             <tr>
@@ -272,8 +284,8 @@
               <th scope="col" class="sortable" data-sort="provider" aria-sort="none">
                 <button type="button" class="th-sort-btn">Provider <span class="sort-arrow" aria-hidden="true"></span></button>
               </th>
-              <th scope="col" class="sortable" data-sort="trust" aria-sort="none">
-                <button type="button" class="th-sort-btn">Trust <span class="sort-arrow" aria-hidden="true"></span></button>
+              <th scope="col" class="sortable" data-sort="votes" aria-sort="none">
+                <button type="button" class="th-sort-btn">Community UpVote <span class="sort-arrow" aria-hidden="true"></span></button>
               </th>
               <th scope="col" class="num sortable" data-sort="quality" aria-sort="none">
                 <button type="button" class="th-sort-btn">Quality <span class="sort-arrow" aria-hidden="true"></span></button>
@@ -303,22 +315,40 @@
         </table>
       </div>
 
+      <!-- DESKTOP GROUPED-BY-MODEL COMPARISON TABLE -->
+      <div class="table-shell" id="grouped-table-shell" hidden>
+        <table class="data-table" id="grouped-table">
+          <thead>
+            <tr>
+              <th scope="col">Canonical Model</th>
+              <th scope="col" class="num">Quality</th>
+              <th scope="col" class="num">Min Out / 1M</th>
+              <th scope="col" class="num">Spread</th>
+              <th scope="col">All Providers Hosting This Model (Cheapest → Highest)</th>
+              <th scope="col" class="col-actions">Compare</th>
+            </tr>
+          </thead>
+          <tbody id="grouped-tbody"></tbody>
+        </table>
+      </div>
+
       <!-- MOBILE CARD LIST -->
       <div class="mobile-cards" id="mobile-cards" aria-live="polite"></div>
     </section>
 
-    <!-- VIEW 2: PROVIDERS & SLA DIRECTORY -->
+    <!-- VIEW 2: 17 PROVIDERS & SLA DIRECTORY -->
     <section id="panel-providers" role="tabpanel" aria-labelledby="tab-providers" class="workspace-panel" hidden>
       <div class="masthead masthead-compact">
         <div class="masthead-left">
           <h1>All 17 uncensored inference providers &amp; SLA matrix</h1>
           <p class="masthead-sub" id="providers-summary-line">
-            Live sync telemetry, Trust Score breakdown, KBF audit coverage, privacy posture, and fee structure across every indexed provider.
+            Live sync telemetry, community upvote ratings, KBF audit coverage, privacy posture, and fee structure across every indexed provider.
           </p>
         </div>
         <div class="masthead-actions">
           <a href="/api/v1/providers" class="btn-secondary" target="_blank" rel="noopener noreferrer">Providers JSON</a>
           <a href="/api/v1/sla" class="btn-secondary" target="_blank" rel="noopener noreferrer">SLA Telemetry JSON</a>
+          <a href="/api/v1/votes" class="btn-secondary" target="_blank" rel="noopener noreferrer">Votes JSON</a>
         </div>
       </div>
 
@@ -327,7 +357,7 @@
           <thead>
             <tr>
               <th scope="col">Provider</th>
-              <th scope="col" class="num">Trust</th>
+              <th scope="col">Community UpVote</th>
               <th scope="col" class="num">Models</th>
               <th scope="col" class="num">Min Out / 1M</th>
               <th scope="col" class="num">Catalog RTT</th>
@@ -351,7 +381,7 @@
       <div class="masthead masthead-compact">
         <div class="masthead-left">
           <h1>Public REST API v1 &amp; query playground</h1>
-          <p class="masthead-sub">Zero-auth JSON and CSV endpoints for prices, quality benchmarks, KBF integrity receipts, SLA telemetry, comparisons, and smart routing.</p>
+          <p class="masthead-sub">Zero-auth JSON and CSV endpoints for prices, quality benchmarks, KBF integrity receipts, SLA telemetry, community votes, and smart routing.</p>
         </div>
         <div class="masthead-actions">
           <a href="/api/v1/openapi.json" class="btn-secondary" target="_blank" rel="noopener noreferrer">OpenAPI 3.1 JSON</a>
@@ -365,14 +395,14 @@
         <div class="surface-card form-stack">
           <div class="api-url-bar">
             <span class="api-method-badge">GET</span>
-            <input id="api-query-input" type="text" class="input-ctrl mono" value="/api/v1/models?sort=recommended&amp;limit=10" aria-label="API endpoint path and query string" spellcheck="false" />
+            <input id="api-query-input" type="text" class="input-ctrl mono" value="/api/v1/providers" aria-label="API endpoint path and query string" spellcheck="false" />
             <button id="api-run-btn" type="button" class="btn-primary">Run Query</button>
           </div>
 
           <div class="api-meta-row" id="api-meta-row">
             <span class="api-status-pill" id="api-status-pill">Ready</span>
             <span class="api-latency mono tabular" id="api-latency-ms">-- ms</span>
-            <span class="api-endpoint-desc" id="api-endpoint-desc">Query uncensored models with price, quality, KBF, TEE, ZDR, and SLA filters.</span>
+            <span class="api-endpoint-desc" id="api-endpoint-desc">Query all 17 providers, models, quality benchmarks, KBF receipts, SLA telemetry, and community votes.</span>
           </div>
 
           <div class="code-head">
@@ -390,12 +420,13 @@
             <ul class="api-ref-list">
               <li><code>GET /api/v1/models</code> <span>Filter by price, quality, KBF, TEE, ZDR, context, tools, vision, reasoning</span></li>
               <li><code>GET /api/v1/models/{slug}</code> <span>Cross-provider offerings &amp; price spread for any canonical model</span></li>
-              <li><code>GET /api/v1/providers</code> <span>All 17 providers with Trust Score, SLA, KBF coverage, and catalog RTT</span></li>
+              <li><code>GET /api/v1/providers</code> <span>All 17 providers with community rating, SLA, KBF coverage, and catalog RTT</span></li>
               <li><code>GET /api/v1/compare</code> <span>Side-by-side winners &amp; savings vs most expensive route</span></li>
               <li><code>GET /api/v1/recommend</code> <span>Primary + multi-provider fallbacks + generated client config</span></li>
               <li><code>GET /api/v1/kbf</code> <span>Knowledge Boundary as Fingerprint status &amp; Ed25519 canary receipts</span></li>
               <li><code>GET /api/v1/sla</code> <span>Measured 24h uptime, TTFT, tok/s, catalog RTT, and published SLAs</span></li>
               <li><code>GET /api/v1/quality</code> <span>Artificial Analysis intelligence, coding, math &amp; quality-per-dollar rankings</span></li>
+              <li><code>GET / POST /api/v1/votes</code> <span>Read and submit community upvotes/downvotes per provider</span></li>
             </ul>
           </div>
         </div>
@@ -407,7 +438,7 @@
             </div>
             <div class="code-actions">
               <button id="api-copy-json" type="button" class="btn-secondary btn-sm">Copy JSON</button>
-              <a id="api-open-raw" href="/api/v1/models?sort=recommended&amp;limit=10" target="_blank" rel="noopener noreferrer" class="btn-secondary btn-sm">Open Raw</a>
+              <a id="api-open-raw" href="/api/v1/providers" target="_blank" rel="noopener noreferrer" class="btn-secondary btn-sm">Open Raw</a>
             </div>
           </div>
           <pre class="code-pre api-json-pre"><code id="api-response-output">Click "Run Query" to inspect live JSON output from /api/v1.</code></pre>
@@ -595,25 +626,6 @@
     <div class="dialog-body" id="compare-matrix-wrap"></div>
   </dialog>
 
-  <!-- PROVIDER TRUST SCORE DIALOG -->
-  <dialog id="trust-dialog" class="compare-dialog trust-dialog" aria-labelledby="trust-dialog-title">
-    <div class="dialog-head">
-      <div>
-        <h2 id="trust-dialog-title">Provider Trust Score breakdown</h2>
-        <p class="panel-desc" id="trust-dialog-sub">Scored across 5 verifiable catalog, privacy, fee, and API criteria (out of 5.0).</p>
-      </div>
-      <div class="dialog-controls">
-        <button type="button" id="trust-close-btn" class="icon-btn" aria-label="Close trust breakdown">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
-      </div>
-    </div>
-    <div class="dialog-body" id="trust-dialog-body"></div>
-  </dialog>
-
   <!-- KBF VERIFICATION RECEIPT DIALOG -->
   <dialog id="kbf-dialog" class="compare-dialog trust-dialog" aria-labelledby="kbf-dialog-title">
     <div class="dialog-head">
@@ -641,10 +653,10 @@
       </span>
       <span class="foot-links">
         <a href="/api/v1">REST API v1</a>
+        <a href="/api/v1/providers">Providers JSON</a>
+        <a href="/api/v1/votes">Votes API</a>
         <a href="/api/v1/openapi.json">OpenAPI 3.1</a>
-        <a href="/api/index">Legacy JSON</a>
         <a href="/data/index.json">Static JSON</a>
-        <a href="/data/index.csv">Static CSV</a>
       </span>
     </div>
   </footer>

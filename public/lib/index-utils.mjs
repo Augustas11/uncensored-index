@@ -1,52 +1,35 @@
 /**
- * Pure filtering, sorting, provider trust scoring, workload cost estimation,
+ * Pure filtering, sorting, community upvote ratings, workload cost estimation,
  * cross-provider grouping, and URL query state helpers for UncensoredIndex.
  */
 
-import { PROVIDER_TRUST_SCORES } from './providers.mjs';
+import { PROVIDERS_BY_ID, PROVIDER_TRUST_SCORES } from './providers.mjs';
 
 export { PROVIDER_TRUST_SCORES };
 
-export const TRUST_CRITERIA = Object.freeze([
-  {
-    key: 'pricing',
-    label: 'Pricing & Fee Clarity',
-    description: 'Live JSON rate card, prompt caching rates, and transparent deposit fees.',
-  },
-  {
-    key: 'privacy',
-    label: 'Hardware Privacy / TEE',
-    description: 'Verifiable confidential compute enclaves and public attestation endpoints.',
-  },
-  {
-    key: 'provenance',
-    label: 'Open-Weight Provenance',
-    description: 'Canonical open-weight model slugs without closed-model wrappers mixed in.',
-  },
-  {
-    key: 'onboarding',
-    label: 'Free Developer Access',
-    description: 'Recurring free daily API quota without a credit card vs. paid-only entry.',
-  },
-  {
-    key: 'api',
-    label: 'API & Telemetry',
-    description: 'OpenAI and Anthropic compatibility, live status telemetry, and endpoint reliability.',
-  },
-]);
+export const TRUST_CRITERIA = Object.freeze([]);
 
-export function getProviderTrust(providerId) {
-  return (
-    PROVIDER_TRUST_SCORES[providerId] || {
-      id: providerId || 'unknown',
-      label: providerId || 'Unknown',
-      score: 2.5,
-      tier: 'low',
-      badge: 'Unrated',
-      criteria: { pricing: 0.5, privacy: 0.5, provenance: 0.5, onboarding: 0.5, api: 0.5 },
-      notes: 'Provider has not been benchmarked against all five public catalog criteria.',
-    }
-  );
+export function getProviderTrust(providerId, votesMap = null) {
+  const meta = PROVIDERS_BY_ID[providerId];
+  const label = meta?.label || providerId || 'Unknown';
+  const v = votesMap && votesMap[providerId];
+  const upvotes = Number(v?.upvotes) || 0;
+  const downvotes = Number(v?.downvotes) || 0;
+  const totalVotes = upvotes + downvotes;
+  const computedScore = totalVotes > 0 ? Number((1 + 4 * (upvotes / totalVotes)).toFixed(1)) : null;
+
+  return {
+    id: providerId || 'unknown',
+    label,
+    score: computedScore,
+    upvotes,
+    downvotes,
+    total_votes: totalVotes,
+    tier: computedScore == null ? 'unrated' : computedScore >= 4.0 ? 'high' : computedScore >= 2.8 ? 'mid' : 'low',
+    badge: totalVotes > 0 ? `${upvotes} Upvotes` : 'Community Rated',
+    criteria: null,
+    notes: meta?.trust?.notes || 'Community-rated provider.',
+  };
 }
 
 export const WORKLOAD_PRESETS = Object.freeze([
@@ -94,6 +77,7 @@ export const WORKLOAD_PRESETS = Object.freeze([
 
 export const DEFAULT_UI_STATE = Object.freeze({
   view: 'index',
+  mode: 'routes',
   q: '',
   provider: '',
   family: '',
@@ -192,40 +176,46 @@ export function getUptimeScore(record) {
   return val != null && Number.isFinite(Number(val)) ? Number(val) : null;
 }
 
-export function computeBestValueScore(record) {
+export function computeBestValueScore(record, votesMap = null) {
   if (!record) return 0;
-  const trust = getProviderTrust(record.provider);
-  const base = trust.score * 20;
 
   let pricePts = 0;
   if (record.output_usd_per_mtok != null && Number.isFinite(Number(record.output_usd_per_mtok))) {
     const out = Number(record.output_usd_per_mtok);
     if (out >= 0) {
-      pricePts = Math.max(0, 18 - Math.log2(Math.max(0.1, out) / 0.1) * 3.5);
+      pricePts = Math.max(0, 26 - Math.log2(Math.max(0.08, out) / 0.08) * 3.5);
     }
   }
 
   let ctxPts = 0;
   const ctx = Number(record.context_window);
   if (Number.isFinite(ctx) && ctx > 0) {
-    if (ctx >= 1_000_000) ctxPts = 8;
-    else if (ctx >= 128_000) ctxPts = 4;
-    else if (ctx < 32_000) ctxPts = -10;
+    if (ctx >= 1_000_000) ctxPts = 10;
+    else if (ctx >= 128_000) ctxPts = 5;
+    else if (ctx < 32_000) ctxPts = -8;
   }
 
   let capPts = 0;
-  if (computeCacheSavingsPct(record) != null) capPts += 4;
-  if (record.tee_verified) capPts += 5;
-  if (isFreeDailyApiRecord(record)) capPts += 4;
-  if (isKbfVerifiedOrPassing(record)) capPts += 4;
+  if (computeCacheSavingsPct(record) != null) capPts += 5;
+  if (record.tee_verified) capPts += 6;
+  if (record.zdr) capPts += 3;
+  if (isFreeDailyApiRecord(record)) capPts += 5;
+  if (isKbfVerifiedOrPassing(record)) capPts += 6;
+
   const qScore = getQualityScore(record);
-  if (qScore != null && qScore > 0) capPts += Math.min(6, qScore / 10);
+  if (qScore != null && qScore > 0) capPts += Math.min(12, qScore / 5);
+
+  const up = getUptimeScore(record);
+  if (up != null && up >= 99) capPts += 3;
+
+  const trust = getProviderTrust(record.provider, votesMap);
+  const votePts = trust.upvotes > 0 ? Math.min(10, Math.log2(1 + trust.upvotes) * 2.5) : 0;
 
   let statusAdj = 0;
-  if (record.status === 'off') statusAdj = -8;
+  if (record.status === 'off') statusAdj = -10;
   else if (record.status === 'busy') statusAdj = -2;
 
-  return Number((base + pricePts + ctxPts + capPts + statusAdj).toFixed(4));
+  return Number((pricePts + ctxPts + capPts + votePts + statusAdj).toFixed(4));
 }
 
 export function buildCanonicalRouteIndex(records) {
@@ -244,7 +234,7 @@ export function buildCanonicalRouteIndex(records) {
   return bySlug;
 }
 
-export function filterAndSortRecords(records, state, workload) {
+export function filterAndSortRecords(records, state, workload, votesMap = null) {
   const q = String(state?.q || '').trim().toLowerCase();
   const provider = state?.provider || '';
   const family = state?.family || '';
@@ -289,7 +279,7 @@ export function filterAndSortRecords(records, state, workload) {
   const enriched = filtered.map((r) => ({
     record: r,
     workloadCost: computeWorkloadCost(r, workload),
-    bestValueScore: computeBestValueScore(r),
+    bestValueScore: computeBestValueScore(r, votesMap),
   }));
 
   enriched.sort((a, b) => {
@@ -303,10 +293,15 @@ export function filterAndSortRecords(records, state, workload) {
       return (ra.output_usd_per_mtok ?? 1e9) - (rb.output_usd_per_mtok ?? 1e9);
     }
 
-    if (sortKey === 'trust') {
-      const ta = getProviderTrust(ra.provider).score;
-      const tb = getProviderTrust(rb.provider).score;
-      if (ta !== tb) return sortDir * (ta - tb);
+    if (sortKey === 'votes' || sortKey === 'trust') {
+      const ta = getProviderTrust(ra.provider, votesMap);
+      const tb = getProviderTrust(rb.provider, votesMap);
+      if (ta.upvotes !== tb.upvotes) return sortDir * (ta.upvotes - tb.upvotes);
+      if (ta.score !== tb.score) {
+        if (ta.score == null) return 1;
+        if (tb.score == null) return -1;
+        return sortDir * (ta.score - tb.score);
+      }
       return (ra.output_usd_per_mtok ?? 1e9) - (rb.output_usd_per_mtok ?? 1e9);
     }
 
@@ -360,6 +355,7 @@ export function filterAndSortRecords(records, state, workload) {
 
 const VALID_SORTS = new Set([
   'recommended',
+  'votes',
   'trust',
   'quality',
   'uptime',
@@ -373,7 +369,7 @@ const VALID_SORTS = new Set([
 ]);
 
 export function defaultDirForSort(sort) {
-  return ['recommended', 'trust', 'context', 'quality', 'uptime'].includes(sort) ? 'desc' : 'asc';
+  return ['recommended', 'votes', 'trust', 'context', 'quality', 'uptime'].includes(sort) ? 'desc' : 'asc';
 }
 
 export function parseStateFromSearch(search = '') {
@@ -381,6 +377,7 @@ export function parseStateFromSearch(search = '') {
   const view = ['index', 'providers', 'api', 'config', 'latency'].includes(params.get('view'))
     ? params.get('view')
     : DEFAULT_UI_STATE.view;
+  const mode = ['routes', 'grouped'].includes(params.get('mode')) ? params.get('mode') : DEFAULT_UI_STATE.mode;
   const sort = VALID_SORTS.has(params.get('sort')) ? params.get('sort') : DEFAULT_UI_STATE.sort;
   const dir = params.has('dir')
     ? params.get('dir') === 'asc'
@@ -397,6 +394,7 @@ export function parseStateFromSearch(search = '') {
 
   return {
     view,
+    mode,
     q: params.get('q') || '',
     provider: params.get('provider') || '',
     family: params.get('family') || '',
@@ -420,6 +418,7 @@ export function parseStateFromSearch(search = '') {
 export function serializeStateToSearch(state) {
   const params = new URLSearchParams();
   if (state.view && state.view !== DEFAULT_UI_STATE.view) params.set('view', state.view);
+  if (state.mode && state.mode !== DEFAULT_UI_STATE.mode) params.set('mode', state.mode);
   if (state.q) params.set('q', state.q);
   if (state.provider) params.set('provider', state.provider);
   if (state.family) params.set('family', state.family);

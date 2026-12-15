@@ -485,24 +485,16 @@ test('workload estimator, filtering, and URL query state round-trip cleanly', ()
   assert.equal(roundTripped.compare.length, 2);
 });
 
-test('provider trust scores, Best Value ranking, and sort URL state work as specified', () => {
+test('provider scores default to null until community-voted and objective Best Value + URL state work cleanly', () => {
   const providers = Object.values(PROVIDER_TRUST_SCORES);
   assert.equal(providers.length, 17);
   for (const p of providers) {
-    const sum = Number(
-      (
-        p.criteria.pricing +
-        p.criteria.privacy +
-        p.criteria.provenance +
-        p.criteria.onboarding +
-        p.criteria.api
-      ).toFixed(1),
-    );
-    assert.equal(p.score, sum);
+    assert.equal(p.score, null, `expected null default score for ${p.id}`);
+    assert.equal(p.criteria, null);
   }
-  assert.equal(getProviderTrust('malibu').score, 4.9);
-  assert.ok(getProviderTrust('malibu').score > getProviderTrust('near-ai').score);
-  assert.ok(getProviderTrust('near-ai').score > getProviderTrust('unrestrictable').score);
+  assert.equal(getProviderTrust('malibu').score, null);
+  assert.equal(getProviderTrust('malibu', { malibu: { upvotes: 4, downvotes: 0 } }).score, 5.0);
+  assert.equal(getProviderTrust('openrouter', { openrouter: { upvotes: 3, downvotes: 1 } }).score, 4.0);
 
   const sample = [
     {
@@ -547,23 +539,25 @@ test('provider trust scores, Best Value ranking, and sort URL state work as spec
     },
   ];
 
+  // NEAR AI has 1M ctx + cache + TEE so scores higher than 8K ctx unrestrictable; Malibu has cache + 1M ctx + lower output price
   assert.ok(computeBestValueScore(sample[1]) > computeBestValueScore(sample[0]));
+  assert.ok(computeBestValueScore(sample[2]) > computeBestValueScore(sample[0]));
 
-  const defaultSorted = filterAndSortRecords(sample, parseStateFromSearch(''), {});
-  assert.equal(defaultSorted[0].record.provider, 'malibu');
-  assert.equal(defaultSorted[1].record.provider, 'near-ai');
-  assert.equal(defaultSorted[2].record.provider, 'unrestrictable');
+  // Community upvotes boost Best Value score deterministically
+  const baseScore = computeBestValueScore(sample[0]);
+  const upvotedScore = computeBestValueScore(sample[0], { unrestrictable: { upvotes: 10, downvotes: 0 } });
+  assert.ok(upvotedScore > baseScore);
 
   const cheapestSorted = filterAndSortRecords(sample, parseStateFromSearch('?sort=output'), {});
   assert.equal(cheapestSorted[0].record.provider, 'unrestrictable');
 
-  const trustSorted = filterAndSortRecords(sample, parseStateFromSearch('?sort=trust'), {});
-  assert.equal(trustSorted[0].record.provider, 'malibu');
-  assert.equal(trustSorted[1].record.provider, 'near-ai');
+  const votesSorted = filterAndSortRecords(sample, parseStateFromSearch('?sort=votes'), {}, { near_test: {}, 'near-ai': { upvotes: 5, downvotes: 0 } });
+  assert.equal(votesSorted[0].record.provider, 'near-ai');
 
   assert.equal(serializeStateToSearch(parseStateFromSearch('')), '');
-  assert.equal(serializeStateToSearch({ sort: 'trust', dir: 'desc' }), '?sort=trust');
+  assert.equal(serializeStateToSearch({ sort: 'votes', dir: 'desc' }), '?sort=votes');
   assert.equal(serializeStateToSearch({ sort: 'output', dir: 'asc' }), '?sort=output');
+  assert.equal(serializeStateToSearch({ mode: 'grouped' }), '?mode=grouped');
 });
 
 test('toCsv escapes RFC 4180 quotes and neutralizes spreadsheet formula prefixes', () => {

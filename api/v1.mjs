@@ -12,12 +12,14 @@ import {
   recommendRoute,
 } from '../public/lib/api-engine.mjs';
 import { toCsv } from '../public/lib/normalize.mjs';
+import { PROVIDERS_BY_ID } from '../public/lib/providers.mjs';
 import {
   buildLiveMergedIndex,
   CACHE_CONTROL_HEADER,
   fetchMalibuVerifyBundle,
   setStandardApiHeaders,
 } from './_live-malibu.mjs';
+import { defaultVotesStore } from './_votes-store.mjs';
 
 async function readOpenApiSpec(readFileFn = readFile) {
   const candidates = [
@@ -33,6 +35,26 @@ async function readOpenApiSpec(readFileFn = readFile) {
     }
   }
   return null;
+}
+
+async function readJsonBody(req, maxBytes = 4096) {
+  if (req.body && typeof req.body === 'object') {
+    return req.body;
+  }
+  if (typeof req.body === 'string') {
+    return JSON.parse(req.body || '{}');
+  }
+  const chunks = [];
+  let total = 0;
+  for await (const chunk of req) {
+    total += chunk.length;
+    if (total > maxBytes) {
+      throw new Error('Request body exceeds 4KB limit');
+    }
+    chunks.push(chunk);
+  }
+  const text = Buffer.concat(chunks).toString('utf8').trim();
+  return text ? JSON.parse(text) : {};
 }
 
 function parseRequestContext(req) {
@@ -59,9 +81,14 @@ function parseRequestContext(req) {
   return { route, segments, query };
 }
 
-function sendJson(res, status, payload, { head = false, cacheControl = CACHE_CONTROL_HEADER } = {}) {
+function sendJson(
+  res,
+  status,
+  payload,
+  { head = false, cacheControl = CACHE_CONTROL_HEADER, allowedMethods = 'GET, HEAD, OPTIONS' } = {},
+) {
   res.statusCode = status;
-  setStandardApiHeaders(res, 'application/json; charset=utf-8', cacheControl);
+  setStandardApiHeaders(res, 'application/json; charset=utf-8', cacheControl, allowedMethods);
   res.setHeader('X-API-Version', '2.0');
   res.end(head ? '' : JSON.stringify(payload));
 }
@@ -69,10 +96,15 @@ function sendJson(res, status, payload, { head = false, cacheControl = CACHE_CON
 export function createV1Handler(deps = {}) {
   const readFileFn = deps.readFileFn || readFile;
   const fetchFn = deps.fetchFn || fetch;
+  const votesStore = deps.votesStore || defaultVotesStore;
 
   return async function handler(req, res) {
+    const { route, segments, query } = parseRequestContext(req);
+    const isVotesRoute = segments[0] === 'votes' && segments.length === 1;
+    const allowedMethods = isVotesRoute ? 'GET, POST, HEAD, OPTIONS' : 'GET, HEAD, OPTIONS';
+
     if (req.method === 'OPTIONS') {
-      setStandardApiHeaders(res, 'application/json; charset=utf-8');
+      setStandardApiHeaders(res, 'application/json; charset=utf-8', 'no-store', allowedMethods);
       res.setHeader('X-API-Version', '2.0');
       res.statusCode = 204;
       res.end();
@@ -80,14 +112,86 @@ export function createV1Handler(deps = {}) {
     }
 
     const isHead = req.method === 'HEAD';
+    if (isVotesRoute && req.method === 'POST') {
+      try {
+        const body = await readJsonBody(req);
+        const provider = String(body?.provider || '').trim().toLowerCase();
+        const action = String(body?.action || 'upvote').trim().toLowerCase();
+        const previous = body?.previous ? String(body.previous).trim().toLowerCase() : null;
+
+        if (!PROVIDERS_BY_ID[provider]) {
+          sendJson(
+            res,
+            400,
+            { error: 'unknown_provider', provider },
+            { cacheControl: 'no-store', allowedMethods },
+          );
+          return;
+        }
+        if (!['upvote', 'downvote', 'remove'].includes(action)) {
+          sendJson(
+            res,
+            400,
+            { error: 'invalid_action', allowed: ['upvote', 'downvote', 'remove'] },
+            { cacheControl: 'no-store', allowedMethods },
+          );
+          return;
+        }
+        if (previous && !['upvote', 'downvote'].includes(previous)) {
+          sendJson(
+            res,
+            400,
+            { error: 'invalid_previous_vote' },
+            { cacheControl: 'no-store', allowedMethods },
+          );
+          return;
+        }
+
+        const state = await votesStore.applyVote({ provider, action, previous });
+        sendJson(
+          res,
+          200,
+          {
+            schema: 'uncensoredindex/votes-v1',
+            storage: state.storage,
+            provider,
+            rating: state.votes[provider],
+            votes: state.votes,
+          },
+          { cacheControl: 'no-store', allowedMethods },
+        );
+      } catch (err) {
+        sendJson(
+          res,
+          400,
+          { error: 'invalid_vote_request', message: err?.message || 'Bad request' },
+          { cacheControl: 'no-store', allowedMethods },
+        );
+      }
+      return;
+    }
+
     if (req.method !== 'GET' && !isHead) {
-      res.setHeader('Allow', 'GET, HEAD, OPTIONS');
-      sendJson(res, 405, { error: 'method_not_allowed' }, { cacheControl: 'no-store' });
+      res.setHeader('Allow', allowedMethods);
+      sendJson(res, 405, { error: 'method_not_allowed' }, { cacheControl: 'no-store', allowedMethods });
       return;
     }
 
     try {
-      const { route, segments, query } = parseRequestContext(req);
+      if (isVotesRoute) {
+        const state = await votesStore.getAll();
+        sendJson(
+          res,
+          200,
+          {
+            schema: 'uncensoredindex/votes-v1',
+            storage: state.storage,
+            votes: state.votes,
+          },
+          { head: isHead, cacheControl: 'no-store', allowedMethods },
+        );
+        return;
+      }
 
       if (route === 'openapi.json') {
         const spec = await readOpenApiSpec(readFileFn);
@@ -99,7 +203,11 @@ export function createV1Handler(deps = {}) {
         return;
       }
 
-      const indexPayload = await buildLiveMergedIndex(deps);
+      const [indexPayload, votesState] = await Promise.all([
+        buildLiveMergedIndex(deps),
+        votesStore.getAll().catch(() => ({ storage: 'ephemeral', votes: null })),
+      ]);
+      const votesMap = votesState?.votes || null;
 
       if (segments.length === 0) {
         sendJson(
@@ -125,6 +233,7 @@ export function createV1Handler(deps = {}) {
               kbf: '/api/v1/kbf',
               sla: '/api/v1/sla',
               quality: '/api/v1/quality',
+              votes: '/api/v1/votes',
               health: '/api/v1/health',
               openapi: '/api/v1/openapi.json',
             },
@@ -158,7 +267,7 @@ export function createV1Handler(deps = {}) {
 
       if (head === 'models') {
         if (segments.length === 1) {
-          const result = queryModels(indexPayload, query);
+          const result = queryModels(indexPayload, query, { votesMap });
           if (String(query.format || '').trim().toLowerCase() === 'csv') {
             res.statusCode = 200;
             setStandardApiHeaders(res, 'text/csv; charset=utf-8');
@@ -170,7 +279,7 @@ export function createV1Handler(deps = {}) {
           return;
         }
         const slug = segments.slice(1).join('/');
-        const detail = getModelBySlug(indexPayload, slug, query);
+        const detail = getModelBySlug(indexPayload, slug, query, { votesMap });
         if (!detail) {
           sendJson(res, 404, { error: 'model_not_found', model: slug }, { head: isHead, cacheControl: 'no-store' });
           return;
@@ -181,10 +290,10 @@ export function createV1Handler(deps = {}) {
 
       if (head === 'providers') {
         if (segments.length === 1) {
-          sendJson(res, 200, queryProviders(indexPayload, query), { head: isHead });
+          sendJson(res, 200, queryProviders(indexPayload, query, { votesMap }), { head: isHead });
           return;
         }
-        const detail = getProviderById(indexPayload, segments[1], query);
+        const detail = getProviderById(indexPayload, segments[1], query, { votesMap });
         if (!detail) {
           sendJson(res, 404, { error: 'provider_not_found', provider: segments[1] }, { head: isHead, cacheControl: 'no-store' });
           return;
@@ -203,12 +312,12 @@ export function createV1Handler(deps = {}) {
           );
           return;
         }
-        sendJson(res, 200, compareModels(indexPayload, query), { head: isHead });
+        sendJson(res, 200, compareModels(indexPayload, query, { votesMap }), { head: isHead });
         return;
       }
 
       if (head === 'recommend' && segments.length === 1) {
-        sendJson(res, 200, recommendRoute(indexPayload, query), { head: isHead });
+        sendJson(res, 200, recommendRoute(indexPayload, query, { votesMap }), { head: isHead });
         return;
       }
 
@@ -223,12 +332,12 @@ export function createV1Handler(deps = {}) {
       }
 
       if (head === 'sla' && segments.length === 1) {
-        sendJson(res, 200, querySla(indexPayload, query), { head: isHead });
+        sendJson(res, 200, querySla(indexPayload, query, { votesMap }), { head: isHead });
         return;
       }
 
       if (head === 'quality' && segments.length === 1) {
-        sendJson(res, 200, queryQuality(indexPayload, query), { head: isHead });
+        sendJson(res, 200, queryQuality(indexPayload, query, { votesMap }), { head: isHead });
         return;
       }
 

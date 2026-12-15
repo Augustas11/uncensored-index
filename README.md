@@ -12,13 +12,14 @@ Zero-auth JSON and CSV endpoints with CORS (`*`) and 5-minute edge caching (`s-m
 - `GET /api/v1/openapi.json` — OpenAPI 3.1.0 specification
 - `GET /api/v1/models` — Filter by `q`, `model`, `provider`, `family`, `max_output_price`, `max_workload_cost`, `min_context`, `min_quality`, `min_trust`, `min_uptime`, `tee`, `kbf`, `zdr`, `free`, `cached`, `tools`, `vision`, `reasoning`, `sort`, `limit`, `offset`, `format=csv`
 - `GET /api/v1/models/{canonical_slug}` — All provider offerings and price spread for a canonical model
-- `GET /api/v1/providers` — All 17 providers with Trust Score, SLA profile, KBF coverage, and catalog RTT
+- `GET /api/v1/providers` — All 17 providers with community ratings, SLA profile, KBF coverage, and catalog RTT
 - `GET /api/v1/providers/{id}` — Provider profile and indexed uncensored models
 - `GET /api/v1/compare?model={slug}` or `?keys=provider:model,...` — Side-by-side comparison with automatic winner detection
 - `GET /api/v1/recommend?priority=balanced|cheapest|quality|privacy|sla|kbf` — Primary route, multi-provider failovers, and generated client config
 - `GET /api/v1/kbf?include_receipts=true` — Knowledge Boundary as Fingerprint status and signed canary receipts
 - `GET /api/v1/sla` — Measured 24h uptime, TTFT, throughput, catalog RTT, and published SLA terms
 - `GET /api/v1/quality` — Artificial Analysis quality benchmarks and quality-per-dollar rankings
+- `GET / POST /api/v1/votes` — Read and submit community upvotes/downvotes per provider (provider scores default to `null` until voted)
 
 Legacy compatibility endpoints remain active at `/api/index`, `/api/malibu-prices`, `/data/index.json`, and `/data/index.csv`.
 

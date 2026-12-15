@@ -37,7 +37,7 @@
           { "name": "max_workload_cost", "in": "query", "schema": { "type": "number" }, "description": "Maximum estimated USD cost for the selected workload" },
           { "name": "min_context", "in": "query", "schema": { "type": "integer" }, "description": "Minimum context window in tokens" },
           { "name": "min_quality", "in": "query", "schema": { "type": "number" }, "description": "Minimum quality score (AA Intelligence Index or composite)" },
-          { "name": "min_trust", "in": "query", "schema": { "type": "number" }, "description": "Minimum Provider Trust Score (0-5.0)" },
+          { "name": "min_trust", "in": "query", "schema": { "type": "number" }, "description": "Minimum community rating score (1.0-5.0, null until voted)" },
           { "name": "min_uptime", "in": "query", "schema": { "type": "number" }, "description": "Minimum 24h uptime or published SLA percentage" },
           { "name": "tee", "in": "query", "schema": { "type": "boolean" }, "description": "Require hardware TEE attestation" },
           { "name": "kbf", "in": "query", "schema": { "type": "string", "enum": ["verified", "passing", "tracked", "degraded", "unverified"] }, "description": "Filter by Knowledge Boundary as Fingerprint verification status" },
@@ -48,7 +48,7 @@
           { "name": "vision", "in": "query", "schema": { "type": "boolean" }, "description": "Require image/vision input support" },
           { "name": "reasoning", "in": "query", "schema": { "type": "boolean" }, "description": "Require reasoning/thinking mode support" },
           { "name": "workload", "in": "query", "schema": { "type": "string", "enum": ["coding", "roleplay", "longctx", "baseline", "custom"] } },
-          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["recommended", "output", "input", "cached", "cost", "quality", "qpd", "trust", "context", "uptime", "ttft", "tps", "name", "provider"] } },
+          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["recommended", "votes", "output", "input", "cached", "cost", "quality", "qpd", "trust", "context", "uptime", "ttft", "tps", "name", "provider"] } },
           { "name": "dir", "in": "query", "schema": { "type": "string", "enum": ["asc", "desc"] } },
           { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 50, "maximum": 500 } },
           { "name": "offset", "in": "query", "schema": { "type": "integer", "default": 0 } },
@@ -74,7 +74,7 @@
     },
     "/api/v1/providers": {
       "get": {
-        "summary": "List all 17 providers with Trust Score, SLA, KBF, and catalog metrics",
+        "summary": "List all 17 providers with community ratings, SLA, KBF, and catalog metrics",
         "parameters": [
           { "name": "tee", "in": "query", "schema": { "type": "boolean" } },
           { "name": "zdr", "in": "query", "schema": { "type": "boolean" } },
@@ -83,10 +83,25 @@
           { "name": "anthropic", "in": "query", "schema": { "type": "boolean" } },
           { "name": "free", "in": "query", "schema": { "type": "boolean" } },
           { "name": "min_trust", "in": "query", "schema": { "type": "number" } },
-          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["trust", "models", "cheapest", "rtt", "uptime", "name"] } }
+          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["models", "votes", "trust", "cheapest", "rtt", "uptime", "name"] } }
         ],
         "responses": {
           "200": { "description": "Provider directory with live sync and SLA metrics" }
+        }
+      }
+    },
+    "/api/v1/votes": {
+      "get": {
+        "summary": "Get community upvote/downvote tallies and derived ratings (null until voted) for all 17 providers",
+        "responses": {
+          "200": { "description": "Community vote map keyed by provider ID" }
+        }
+      },
+      "post": {
+        "summary": "Submit or toggle a community upvote or downvote for a provider",
+        "responses": {
+          "200": { "description": "Updated vote tally and derived rating for the provider" },
+          "400": { "description": "Unknown provider or invalid vote action" }
         }
       }
     },
