@@ -10,12 +10,15 @@
 - REST API v1 KBF Integrity Audit: https://uncensoredindex.ai/api/v1/kbf
 - REST API v1 Service SLA: https://uncensoredindex.ai/api/v1/sla
 - REST API v1 Quality Benchmarks: https://uncensoredindex.ai/api/v1/quality
+- REST API v1 Community Votes: https://uncensoredindex.ai/api/v1/votes
+- REST API v1 Rewards & Submissions: https://uncensoredindex.ai/api/v1/rewards
+- REST API v1 Submit Missing Listing: https://uncensoredindex.ai/api/v1/submissions
 - OpenAPI 3.1 Specification: https://uncensoredindex.ai/api/v1/openapi.json
 - Live merged legacy feed (auto-pulls Malibu every 5 min): https://uncensoredindex.ai/api/index
 - Live Malibu pricing endpoint: https://uncensoredindex.ai/api/malibu-prices
 - Static Index JSON snapshot: https://uncensoredindex.ai/data/index.json
 - Static Index CSV snapshot: https://uncensoredindex.ai/data/index.csv
-- Snapshot status: 392 model routes (186 unique canonical models) across 17/17 synced providers (last snapshot 2026-12-15T07:13:49.604Z)
+- Snapshot status: 392 model routes (186 unique canonical models) across 17/17 synced providers (last snapshot 2026-12-15T07:18:30.218Z)
 - Upstream sources:
   - Malibu: https://malibu.tech/pricing-index.json
   - Chutes AI: https://llm.chutes.ai/v1/models

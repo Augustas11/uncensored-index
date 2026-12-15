@@ -105,6 +105,47 @@
         }
       }
     },
+    "/api/v1/rewards": {
+      "get": {
+        "summary": "Get reward rates, Coins leaderboard, recent submissions, and optional handle balance",
+        "parameters": [
+          { "name": "handle", "in": "query", "schema": { "type": "string" }, "description": "Optional submitter handle to inspect Coins balance" }
+        ],
+        "responses": {
+          "200": { "description": "Rewards schedule, leaderboard, recent submissions, and account balance" }
+        }
+      }
+    },
+    "/api/v1/submissions": {
+      "post": {
+        "summary": "Submit a missing uncensored provider, missing model, or price/SLA fix to earn Coins",
+        "responses": {
+          "201": { "description": "Pending submission created with GitHub backup link" },
+          "400": { "description": "Validation error" },
+          "409": { "description": "Provider or model is already indexed" }
+        }
+      }
+    },
+    "/api/v1/rewards/redeem": {
+      "post": {
+        "summary": "Exchange verified Coins for Malibu API credits (100 Coins = $1.00, 500 Coins minimum)",
+        "responses": {
+          "201": { "description": "Redemption voucher created" },
+          "400": { "description": "Invalid Coins amount or contact" },
+          "409": { "description": "Insufficient verified Coins" }
+        }
+      }
+    },
+    "/api/v1/rewards/approve": {
+      "post": {
+        "summary": "Maintainer-only endpoint (Bearer REWARDS_ADMIN_TOKEN) to verify a submission and credit Coins",
+        "responses": {
+          "200": { "description": "Submission reviewed and Coins credited" },
+          "401": { "description": "Unauthorized" },
+          "409": { "description": "Submission already reviewed" }
+        }
+      }
+    },
     "/api/v1/providers/{id}": {
       "get": {
         "summary": "Get detailed provider profile, SLA, and indexed uncensored models",

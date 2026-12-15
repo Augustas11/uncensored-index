@@ -28,9 +28,9 @@
       <span class="feed-links">
         <a href="/api/v1">api/v1</a>
         <a href="/api/v1/providers">api/v1/providers</a>
+        <a href="/api/v1/rewards">api/v1/rewards</a>
         <a href="/api/v1/votes">api/v1/votes</a>
         <a href="/api/v1/openapi.json">openapi.json</a>
-        <a href="/data/index.json">index.json</a>
         <a href="/llms.txt">llms.txt</a>
       </span>
     </div>
@@ -58,6 +58,11 @@
           <span class="tab-label-full">17 Providers &amp; SLA</span>
           <span class="tab-label-compact">Providers</span>
           <span class="tab-count" id="tab-count-providers">17</span>
+        </button>
+        <button type="button" role="tab" id="tab-rewards" class="tab-btn" aria-selected="false" aria-controls="panel-rewards" data-view="rewards">
+          <span class="tab-label-full">Submit &amp; Rewards</span>
+          <span class="tab-label-compact">Rewards</span>
+          <span class="tab-count" id="tab-count-rewards">+500</span>
         </button>
         <button type="button" role="tab" id="tab-api" class="tab-btn" aria-selected="false" aria-controls="panel-api" data-view="api">
           <span class="tab-label-full">API &amp; Playground</span>
@@ -148,6 +153,21 @@
           <div class="empty-inline">Loading all 17 providers…</div>
         </div>
       </section>
+
+      <!-- VISIBLE CALL TO ACTION: SUBMIT MISSING PROVIDER / MODEL & EARN COINS -->
+      <aside class="submit-cta-bar" id="submit-cta-bar" aria-label="Submit missing provider or model for Coin rewards">
+        <div class="submit-cta-copy">
+          <span class="submit-cta-badge">+50 to +500 COINS</span>
+          <div class="submit-cta-text">
+            <strong>Don’t see a provider or uncensored model?</strong>
+            <span>Submit it here and earn Coins once verified. Top submitters earn monthly bonuses and exchange Coins for Malibu API credits (100 Coins = $1.00).</span>
+          </div>
+        </div>
+        <div class="submit-cta-actions">
+          <button type="button" class="btn-secondary btn-sm" id="cta-open-rewards-btn">Leaderboard &amp; Redeem</button>
+          <button type="button" class="btn-coral btn-sm" id="cta-open-submit-btn">+ Submit Provider / Model</button>
+        </div>
+      </aside>
 
       <div class="controls-dock" aria-label="Filter and workload controls">
         <div class="filter-row-main">
@@ -376,7 +396,200 @@
       <div class="mobile-cards" id="providers-mobile-cards" aria-live="polite"></div>
     </section>
 
-    <!-- VIEW 3: REST API & PLAYGROUND -->
+    <!-- VIEW 3: SUBMIT & REWARDS (COINS -> MALIBU API CREDITS) -->
+    <section id="panel-rewards" role="tabpanel" aria-labelledby="tab-rewards" class="workspace-panel" hidden>
+      <div class="masthead masthead-compact">
+        <div class="masthead-left">
+          <h1>Submit missing providers or models &amp; earn Malibu API credits</h1>
+          <p class="masthead-sub">Every verified listing awards Coins. Top monthly submitters earn bonus Coins, and 100 Coins exchange for $1.00 in Malibu API credits.</p>
+        </div>
+        <div class="masthead-actions">
+          <a href="/api/v1/rewards" class="btn-secondary" target="_blank" rel="noopener noreferrer">Rewards JSON</a>
+          <a href="https://malibu.tech/console/keys/?utm_source=uncensoredindex&amp;utm_medium=rewards" class="btn-coral" target="_blank" rel="noopener noreferrer">Malibu Console</a>
+        </div>
+      </div>
+
+      <div class="rewards-tiers-grid" aria-label="Coin reward schedule">
+        <div class="surface-card rewards-tier-card">
+          <span class="rewards-tier-coins">+500 Coins ($5.00)</span>
+          <h2>New Provider</h2>
+          <p>Submit an uncensored inference host with a public <code>/v1/models</code> or pricing feed not yet in our 17-provider index.</p>
+        </div>
+        <div class="surface-card rewards-tier-card">
+          <span class="rewards-tier-coins">+100 Coins ($1.00)</span>
+          <h2>Missing Model</h2>
+          <p>Report an uncensored or abliterated model missing from any indexed provider catalog.</p>
+        </div>
+        <div class="surface-card rewards-tier-card">
+          <span class="rewards-tier-coins">+50 Coins ($0.50)</span>
+          <h2>Price / SLA / KBF Fix</h2>
+          <p>Report stale token pricing, broken URLs, or updated TEE and SLA verification details.</p>
+        </div>
+        <div class="surface-card rewards-tier-card">
+          <span class="rewards-tier-coins">+500 to +2,000 Coins</span>
+          <h2>Top-3 Monthly Bonus</h2>
+          <p>Rank #1 (+$20), #2 (+$10), or #3 (+$5) on the verified submitter leaderboard each month.</p>
+        </div>
+      </div>
+
+      <div class="config-layout rewards-workspace-grid">
+        <form id="rewards-submit-form" class="surface-card form-stack">
+          <div>
+            <h2>Submit Missing Provider or Model</h2>
+            <p class="panel-desc">Submissions enter the verification queue immediately. Coins credit to your handle once verified.</p>
+          </div>
+
+          <div class="split-2-tight">
+            <label class="field">
+              <span>Submission Type</span>
+              <select id="rw-type" class="select-ctrl">
+                <option value="new_provider">New Provider (+500 Coins)</option>
+                <option value="missing_model">Missing Model (+100 Coins)</option>
+                <option value="data_fix">Price / SLA / KBF Fix (+50 Coins)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Your Handle (GitHub / X)</span>
+              <input id="rw-handle" type="text" class="input-ctrl mono" placeholder="yourhandle" autocomplete="username" required />
+            </label>
+          </div>
+
+          <div class="split-2-tight">
+            <label class="field">
+              <span>Provider Name</span>
+              <input id="rw-provider" type="text" class="input-ctrl" placeholder="e.g. Tinfoil, Nebius, Featherless AI" required />
+            </label>
+            <label class="field">
+              <span>Model ID (required for Missing Model)</span>
+              <input id="rw-model" type="text" class="input-ctrl mono" placeholder="e.g. deepseek-v4.1-flash-uncensored" />
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Public HTTPS Pricing or Models API URL</span>
+            <input id="rw-url" type="url" class="input-ctrl mono" placeholder="https://api.example.ai/v1/models" required />
+          </label>
+
+          <label class="field">
+            <span>Notes (context window, TEE, pricing, or uncensored proof)</span>
+            <input id="rw-notes" type="text" class="input-ctrl" placeholder="Optional details for faster verification" />
+          </label>
+
+          <div class="bench-actions">
+            <button type="submit" id="rw-submit-btn" class="btn-primary">Submit &amp; Claim Pending Coins</button>
+          </div>
+          <div id="rw-submit-result" class="bench-result" hidden aria-live="polite"></div>
+        </form>
+
+        <div class="surface-card form-stack">
+          <div class="card-head-row">
+            <div>
+              <h2 class="redeem-heading">
+                <span class="malibu-mark-circle"><img src="/malibu-logo-mark.png" width="17" height="17" alt="" aria-hidden="true" /></span>
+                <span>Exchange Coins for Malibu API Credits</span>
+              </h2>
+              <p class="panel-desc">100 Coins = $1.00 Malibu API credit. Minimum exchange: 500 Coins ($5.00).</p>
+            </div>
+          </div>
+
+          <div class="api-url-bar">
+            <input id="rw-lookup-handle" type="text" class="input-ctrl mono" placeholder="Enter your handle to check Coins" aria-label="Handle to lookup Coins balance" />
+            <button id="rw-lookup-btn" type="button" class="btn-secondary">Check Balance</button>
+          </div>
+
+          <div class="rewards-balance-grid" id="rw-balance-grid">
+            <div class="hero-kpi">
+              <span class="hero-kpi-val tabular" id="rw-bal-available">0</span>
+              <span class="hero-kpi-lbl">Available Coins</span>
+            </div>
+            <div class="hero-kpi">
+              <span class="hero-kpi-val tabular" id="rw-bal-usd">$0.00</span>
+              <span class="hero-kpi-lbl">Malibu Credit Value</span>
+            </div>
+            <div class="hero-kpi">
+              <span class="hero-kpi-val tabular" id="rw-bal-pending">0</span>
+              <span class="hero-kpi-lbl">Pending Verification</span>
+            </div>
+            <div class="hero-kpi">
+              <span class="hero-kpi-val tabular" id="rw-bal-verified">0</span>
+              <span class="hero-kpi-lbl">Verified Lifetime</span>
+            </div>
+          </div>
+
+          <form id="rewards-redeem-form" class="form-stack">
+            <div class="split-2-tight">
+              <label class="field">
+                <span>Coins to Exchange (min 500, step 100)</span>
+                <input id="rw-redeem-coins" type="number" class="input-ctrl tabular" min="500" step="100" value="500" required />
+              </label>
+              <label class="field">
+                <span>Malibu Account Email</span>
+                <input id="rw-redeem-email" type="email" class="input-ctrl" placeholder="you@domain.com" required />
+              </label>
+            </div>
+            <div class="preset-note-row">
+              <button type="submit" id="rw-redeem-btn" class="btn-coral">Exchange Coins for Malibu Credits</button>
+              <a href="https://malibu.tech/console/keys/?utm_source=uncensoredindex&amp;utm_medium=rewards" class="btn-secondary btn-sm" target="_blank" rel="noopener noreferrer">Open Malibu Account</a>
+            </div>
+            <div id="rw-redeem-result" class="bench-result" hidden aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+
+      <div class="config-layout rewards-tables-grid">
+        <div class="surface-card">
+          <div class="card-head-row">
+            <div>
+              <h2>Top Submitters Leaderboard</h2>
+              <p class="panel-desc">Ranked strictly by verified submissions and earned Coins.</p>
+            </div>
+          </div>
+          <div class="table-shell">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Rank</th>
+                  <th scope="col">Handle</th>
+                  <th scope="col" class="num">Verified</th>
+                  <th scope="col" class="num">Coins</th>
+                  <th scope="col" class="num">Malibu Value</th>
+                </tr>
+              </thead>
+              <tbody id="rw-leaderboard-tbody">
+                <tr><td colspan="5" class="empty-cell">No verified submissions yet. Be the first to submit a missing provider or model.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="surface-card">
+          <div class="card-head-row">
+            <div>
+              <h2>Recent Submissions Queue</h2>
+              <p class="panel-desc">Live feed of pending and verified community submissions.</p>
+            </div>
+          </div>
+          <div class="table-shell">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Provider / Model</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Handle</th>
+                  <th scope="col">Status</th>
+                  <th scope="col" class="num">Coins</th>
+                </tr>
+              </thead>
+              <tbody id="rw-submissions-tbody">
+                <tr><td colspan="5" class="empty-cell">No submissions in queue yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: REST API & PLAYGROUND -->
     <section id="panel-api" role="tabpanel" aria-labelledby="tab-api" class="workspace-panel" hidden>
       <div class="masthead masthead-compact">
         <div class="masthead-left">
@@ -427,6 +640,9 @@
               <li><code>GET /api/v1/sla</code> <span>Measured 24h uptime, TTFT, tok/s, catalog RTT, and published SLAs</span></li>
               <li><code>GET /api/v1/quality</code> <span>Artificial Analysis intelligence, coding, math &amp; quality-per-dollar rankings</span></li>
               <li><code>GET / POST /api/v1/votes</code> <span>Read and submit community upvotes/downvotes per provider</span></li>
+              <li><code>GET /api/v1/rewards</code> <span>Reward schedule, leaderboard, submissions queue, and Coin balance</span></li>
+              <li><code>POST /api/v1/submissions</code> <span>Submit missing provider, missing model, or price/SLA fix</span></li>
+              <li><code>POST /api/v1/rewards/redeem</code> <span>Exchange verified Coins for Malibu API credits</span></li>
             </ul>
           </div>
         </div>
@@ -643,6 +859,65 @@
       </div>
     </div>
     <div class="dialog-body" id="kbf-dialog-body"></div>
+  </dialog>
+
+  <!-- QUICK-SUBMIT PROVIDER / MODEL DIALOG -->
+  <dialog id="submit-dialog" class="compare-dialog trust-dialog" aria-labelledby="submit-dialog-title">
+    <div class="dialog-head">
+      <div>
+        <h2 id="submit-dialog-title">Submit missing provider or model · Earn 50–500 Coins</h2>
+        <p class="panel-desc">100 Coins = $1.00 in Malibu API credits. Verified submissions also count toward the monthly Top-3 bonus.</p>
+      </div>
+      <div class="dialog-controls">
+        <button type="button" id="submit-dialog-close-btn" class="icon-btn" aria-label="Close submission dialog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="dialog-body">
+      <form id="modal-submit-form" class="form-stack">
+        <div class="split-2-tight">
+          <label class="field">
+            <span>Submission Type</span>
+            <select id="md-type" class="select-ctrl">
+              <option value="new_provider">New Provider (+500 Coins / $5)</option>
+              <option value="missing_model">Missing Model (+100 Coins / $1)</option>
+              <option value="data_fix">Price / SLA / KBF Fix (+50 Coins)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Your Handle</span>
+            <input id="md-handle" type="text" class="input-ctrl mono" placeholder="yourhandle" required />
+          </label>
+        </div>
+        <div class="split-2-tight">
+          <label class="field">
+            <span>Provider Name</span>
+            <input id="md-provider" type="text" class="input-ctrl" placeholder="e.g. Tinfoil, Nebius, Venice AI" required />
+          </label>
+          <label class="field">
+            <span>Model ID (if Missing Model)</span>
+            <input id="md-model" type="text" class="input-ctrl mono" placeholder="e.g. glm-5.3-flash-uncensored" />
+          </label>
+        </div>
+        <label class="field">
+          <span>Public HTTPS Pricing or Models API URL</span>
+          <input id="md-url" type="url" class="input-ctrl mono" placeholder="https://api.example.ai/v1/models" required />
+        </label>
+        <label class="field">
+          <span>Notes (optional)</span>
+          <input id="md-notes" type="text" class="input-ctrl" placeholder="Context length, pricing, or uncensored checkpoint link" />
+        </label>
+        <div class="preset-note-row">
+          <button type="submit" id="md-submit-btn" class="btn-coral">Submit &amp; Earn Pending Coins</button>
+          <button type="button" id="md-go-rewards-btn" class="btn-secondary btn-sm">Open Full Rewards &amp; Redeem Tab</button>
+        </div>
+        <div id="md-submit-result" class="bench-result" hidden aria-live="polite"></div>
+      </form>
+    </div>
   </dialog>
 
   <footer class="site-foot">

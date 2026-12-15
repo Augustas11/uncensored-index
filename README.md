@@ -20,6 +20,9 @@ Zero-auth JSON and CSV endpoints with CORS (`*`) and 5-minute edge caching (`s-m
 - `GET /api/v1/sla` — Measured 24h uptime, TTFT, throughput, catalog RTT, and published SLA terms
 - `GET /api/v1/quality` — Artificial Analysis quality benchmarks and quality-per-dollar rankings
 - `GET / POST /api/v1/votes` — Read and submit community upvotes/downvotes per provider (provider scores default to `null` until voted)
+- `GET /api/v1/rewards` — Reward rates (`100 Coins = $1.00` Malibu API credit), verified submitter leaderboard, and handle balance
+- `POST /api/v1/submissions` — Submit a missing provider (`+500 Coins`), missing model (`+100 Coins`), or price/SLA fix (`+50 Coins`)
+- `POST /api/v1/rewards/redeem` — Exchange verified Coins (`500` minimum) for Malibu API credits
 
 Legacy compatibility endpoints remain active at `/api/index`, `/api/malibu-prices`, `/data/index.json`, and `/data/index.csv`.
 

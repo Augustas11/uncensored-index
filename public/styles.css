@@ -2815,3 +2815,132 @@ button {
     display: none;
   }
 }
+
+/* Visible Submit & Reward CTA Bar */
+.submit-cta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 11px 14px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-lg);
+  background-color: var(--malibu-tint);
+  border: 1px solid var(--malibu-border);
+}
+
+.submit-cta-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+  flex: 1 1 380px;
+}
+
+.submit-cta-badge {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background-color: var(--malibu-ocean);
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.submit-cta-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 8px;
+  font-size: 0.84rem;
+  color: var(--ink);
+}
+
+.submit-cta-text span {
+  color: var(--ink-2);
+  font-size: 0.8rem;
+}
+
+.submit-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Rewards & Submit Workspace */
+.rewards-tiers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.rewards-tier-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rewards-tier-coins {
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--emerald);
+}
+
+.rewards-tier-card h2 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.rewards-tier-card p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+
+.rewards-workspace-grid,
+.rewards-tables-grid {
+  margin-bottom: 16px;
+}
+
+.redeem-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+}
+
+.rewards-balance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.empty-cta-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+}
+
+@media (max-width: 640px) {
+  .submit-cta-bar {
+    padding: 10px 12px;
+  }
+  .submit-cta-actions {
+    width: 100%;
+  }
+  .submit-cta-actions > * {
+    flex: 1 1 auto;
+  }
+}

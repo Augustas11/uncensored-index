@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
@@ -13,12 +14,15 @@ import {
 } from '../public/lib/api-engine.mjs';
 import { toCsv } from '../public/lib/normalize.mjs';
 import { PROVIDERS_BY_ID } from '../public/lib/providers.mjs';
+import { validateSubmissionPayload } from '../public/lib/rewards.mjs';
 import {
   buildLiveMergedIndex,
   CACHE_CONTROL_HEADER,
   fetchMalibuVerifyBundle,
+  readStaticSnapshot,
   setStandardApiHeaders,
 } from './_live-malibu.mjs';
+import { defaultRewardsStore } from './_rewards-store.mjs';
 import { defaultVotesStore } from './_votes-store.mjs';
 
 async function readOpenApiSpec(readFileFn = readFile) {
@@ -37,7 +41,7 @@ async function readOpenApiSpec(readFileFn = readFile) {
   return null;
 }
 
-async function readJsonBody(req, maxBytes = 4096) {
+async function readJsonBody(req, maxBytes = 8192) {
   if (req.body && typeof req.body === 'object') {
     return req.body;
   }
@@ -49,12 +53,21 @@ async function readJsonBody(req, maxBytes = 4096) {
   for await (const chunk of req) {
     total += chunk.length;
     if (total > maxBytes) {
-      throw new Error('Request body exceeds 4KB limit');
+      throw new Error('Request body exceeds 8KB limit');
     }
     chunks.push(chunk);
   }
   const text = Buffer.concat(chunks).toString('utf8').trim();
   return text ? JSON.parse(text) : {};
+}
+
+function verifyBearerToken(req, expectedToken) {
+  const header = String(req.headers?.authorization || '');
+  if (!header.startsWith('Bearer ')) return false;
+  const supplied = Buffer.from(header.slice(7).trim(), 'utf8');
+  const expected = Buffer.from(String(expectedToken || ''), 'utf8');
+  if (supplied.length === 0 || supplied.length !== expected.length) return false;
+  return timingSafeEqual(supplied, expected);
 }
 
 function parseRequestContext(req) {
@@ -97,11 +110,21 @@ export function createV1Handler(deps = {}) {
   const readFileFn = deps.readFileFn || readFile;
   const fetchFn = deps.fetchFn || fetch;
   const votesStore = deps.votesStore || defaultVotesStore;
+  const rewardsStore = deps.rewardsStore || defaultRewardsStore;
 
   return async function handler(req, res) {
     const { route, segments, query } = parseRequestContext(req);
-    const isVotesRoute = segments[0] === 'votes' && segments.length === 1;
-    const allowedMethods = isVotesRoute ? 'GET, POST, HEAD, OPTIONS' : 'GET, HEAD, OPTIONS';
+    const isVotesRoute = route === 'votes';
+    const isRewardsRead = route === 'rewards';
+    const isSubmissionsPost = route === 'submissions';
+    const isRedeemPost = route === 'rewards/redeem';
+    const isApprovePost = route === 'rewards/approve';
+
+    const allowedMethods = isVotesRoute
+      ? 'GET, POST, HEAD, OPTIONS'
+      : isSubmissionsPost || isRedeemPost || isApprovePost
+        ? 'POST, OPTIONS'
+        : 'GET, HEAD, OPTIONS';
 
     if (req.method === 'OPTIONS') {
       setStandardApiHeaders(res, 'application/json; charset=utf-8', 'no-store', allowedMethods);
@@ -112,20 +135,16 @@ export function createV1Handler(deps = {}) {
     }
 
     const isHead = req.method === 'HEAD';
+
     if (isVotesRoute && req.method === 'POST') {
       try {
-        const body = await readJsonBody(req);
+        const body = await readJsonBody(req, 4096);
         const provider = String(body?.provider || '').trim().toLowerCase();
         const action = String(body?.action || 'upvote').trim().toLowerCase();
         const previous = body?.previous ? String(body.previous).trim().toLowerCase() : null;
 
         if (!PROVIDERS_BY_ID[provider]) {
-          sendJson(
-            res,
-            400,
-            { error: 'unknown_provider', provider },
-            { cacheControl: 'no-store', allowedMethods },
-          );
+          sendJson(res, 400, { error: 'unknown_provider', provider }, { cacheControl: 'no-store', allowedMethods });
           return;
         }
         if (!['upvote', 'downvote', 'remove'].includes(action)) {
@@ -138,12 +157,7 @@ export function createV1Handler(deps = {}) {
           return;
         }
         if (previous && !['upvote', 'downvote'].includes(previous)) {
-          sendJson(
-            res,
-            400,
-            { error: 'invalid_previous_vote' },
-            { cacheControl: 'no-store', allowedMethods },
-          );
+          sendJson(res, 400, { error: 'invalid_previous_vote' }, { cacheControl: 'no-store', allowedMethods });
           return;
         }
 
@@ -171,6 +185,119 @@ export function createV1Handler(deps = {}) {
       return;
     }
 
+    if (isSubmissionsPost && req.method === 'POST') {
+      try {
+        const [body, snapshot] = await Promise.all([
+          readJsonBody(req, 8192),
+          readStaticSnapshot({ readFileFn }).catch(() => ({ records: [] })),
+        ]);
+        const check = validateSubmissionPayload(body, snapshot);
+        if (!check.ok) {
+          sendJson(
+            res,
+            check.status,
+            { error: check.error, message: check.message },
+            { cacheControl: 'no-store', allowedMethods },
+          );
+          return;
+        }
+        const created = await rewardsStore.createSubmission(check.value);
+        sendJson(
+          res,
+          201,
+          {
+            schema: 'uncensoredindex/submission-v1',
+            storage: created.storage,
+            submission: created.submission,
+            github_issue_url: created.github_issue_url,
+          },
+          { cacheControl: 'no-store', allowedMethods },
+        );
+      } catch (err) {
+        sendJson(
+          res,
+          400,
+          { error: 'invalid_submission', message: err?.message || 'Bad request' },
+          { cacheControl: 'no-store', allowedMethods },
+        );
+      }
+      return;
+    }
+
+    if (isRedeemPost && req.method === 'POST') {
+      try {
+        const body = await readJsonBody(req, 4096);
+        const result = await rewardsStore.requestRedemption({
+          handle: body?.handle,
+          coins: body?.coins,
+          malibuContact: body?.malibu_contact,
+        });
+        sendJson(
+          res,
+          201,
+          {
+            schema: 'uncensoredindex/redemption-v1',
+            storage: result.storage,
+            redemption: result.redemption,
+            account: result.account,
+          },
+          { cacheControl: 'no-store', allowedMethods },
+        );
+      } catch (err) {
+        sendJson(
+          res,
+          err?.status || 400,
+          { error: err?.code || 'redemption_failed', message: err?.message || 'Bad request' },
+          { cacheControl: 'no-store', allowedMethods },
+        );
+      }
+      return;
+    }
+
+    if (isApprovePost && req.method === 'POST') {
+      const adminToken = deps.adminToken ?? process.env.REWARDS_ADMIN_TOKEN ?? '';
+      if (!adminToken) {
+        sendJson(
+          res,
+          503,
+          { error: 'rewards_admin_not_configured', message: 'REWARDS_ADMIN_TOKEN is not configured.' },
+          { cacheControl: 'no-store', allowedMethods },
+        );
+        return;
+      }
+      if (!verifyBearerToken(req, adminToken)) {
+        sendJson(res, 401, { error: 'unauthorized' }, { cacheControl: 'no-store', allowedMethods });
+        return;
+      }
+      try {
+        const body = await readJsonBody(req, 4096);
+        const result = await rewardsStore.approveSubmission({
+          submissionId: body?.submission_id,
+          decision: body?.decision || 'verified',
+          customCoins: body?.custom_coins,
+        });
+        sendJson(
+          res,
+          200,
+          {
+            schema: 'uncensoredindex/approval-v1',
+            storage: result.storage,
+            submission: result.submission,
+            account: result.account,
+          },
+          { cacheControl: 'no-store', allowedMethods },
+        );
+      } catch (err) {
+        sendJson(
+          res,
+          err?.status || 400,
+          { error: err?.code || 'approval_failed', message: err?.message || 'Bad request' },
+          { cacheControl: 'no-store', allowedMethods },
+        );
+      }
+      return;
+    }
+
     if (req.method !== 'GET' && !isHead) {
       res.setHeader('Allow', allowedMethods);
       sendJson(res, 405, { error: 'method_not_allowed' }, { cacheControl: 'no-store', allowedMethods });
@@ -190,6 +317,12 @@ export function createV1Handler(deps = {}) {
           },
           { head: isHead, cacheControl: 'no-store', allowedMethods },
         );
+        return;
+      }
+
+      if (isRewardsRead) {
+        const overview = await rewardsStore.getOverview({ handle: query.handle || null });
+        sendJson(res, 200, overview, { head: isHead, cacheControl: 'no-store', allowedMethods });
         return;
       }
 
@@ -234,6 +367,9 @@ export function createV1Handler(deps = {}) {
               sla: '/api/v1/sla',
               quality: '/api/v1/quality',
               votes: '/api/v1/votes',
+              rewards: '/api/v1/rewards',
+              submissions: '/api/v1/submissions',
+              redeem: '/api/v1/rewards/redeem',
               health: '/api/v1/health',
               openapi: '/api/v1/openapi.json',
             },

@@ -71,6 +71,12 @@ const API_PRESETS = [
     desc: 'Live community upvote/downvote tallies and computed ratings across all 17 providers.',
   },
   {
+    id: 'rewards-api',
+    label: 'Rewards & Leaderboard',
+    path: '/api/v1/rewards',
+    desc: 'Reward rates, verified Coins leaderboard, pending submissions, and Malibu exchange balances.',
+  },
+  {
     id: 'model-compare-ds',
     label: 'DeepSeek V4.1 Flash Cross-Provider',
     path: '/api/v1/models/deepseek-v4.1-flash',
@@ -191,7 +197,7 @@ function syncUrl() {
 }
 
 function setActiveView(view, { skipUrl = false } = {}) {
-  const validView = ['index', 'providers', 'api', 'config', 'latency'].includes(view) ? view : 'index';
+  const validView = ['index', 'providers', 'rewards', 'api', 'config', 'latency'].includes(view) ? view : 'index';
   uiState.view = validView;
 
   for (const btn of document.querySelectorAll('.tab-btn')) {
@@ -200,7 +206,7 @@ function setActiveView(view, { skipUrl = false } = {}) {
     btn.setAttribute('aria-selected', active ? 'true' : 'false');
   }
 
-  for (const panelId of ['panel-index', 'panel-providers', 'panel-api', 'panel-config', 'panel-latency']) {
+  for (const panelId of ['panel-index', 'panel-providers', 'panel-rewards', 'panel-api', 'panel-config', 'panel-latency']) {
     const panel = document.getElementById(panelId);
     const matches = panelId === `panel-${validView}`;
     panel.hidden = !matches;
@@ -873,14 +879,34 @@ function renderRowsAndCards() {
 
   if (!enriched.length) {
     const tr = document.createElement('tr');
-    const td = el('td', 'empty-cell', 'No matching models for these filters. Try clearing one of the active pills or search text.');
+    const td = el('td', 'empty-cell');
     td.colSpan = 12;
+    const emptyWrap = el('div', 'empty-cta-wrap');
+    emptyWrap.appendChild(
+      el(
+        'span',
+        null,
+        uiState.q
+          ? `No indexed model matched "${uiState.q}".`
+          : 'No matching models for these filters. Try clearing one of the active pills or search text.',
+      ),
+    );
+    const subBtn = el(
+      'button',
+      'btn-coral btn-sm',
+      uiState.q ? `Submit "${uiState.q}" & Earn up to 500 Coins` : 'Submit Missing Provider / Model (+500 Coins)',
+    );
+    subBtn.type = 'button';
+    subBtn.addEventListener('click', () => openSubmitDialog({ prefill: uiState.q }));
+    emptyWrap.appendChild(subBtn);
+    td.appendChild(emptyWrap);
     tr.appendChild(td);
     tbody.replaceChildren(tr);
 
-    mobileWrap.replaceChildren(
-      el('div', 'empty-inline', 'No matching models for these filters.'),
-    );
+    const mEmpty = el('div', 'empty-inline');
+    mEmpty.appendChild(emptyWrap.cloneNode(true));
+    mEmpty.querySelector('button')?.addEventListener('click', () => openSubmitDialog({ prefill: uiState.q }));
+    mobileWrap.replaceChildren(mEmpty);
     return;
   }
 
@@ -2035,6 +2061,11 @@ function bindEvents() {
 
   document.getElementById('open-api-tab-btn').addEventListener('click', () => setActiveView('api'));
   document.getElementById('wall-open-sla-btn').addEventListener('click', () => setActiveView('providers'));
+  document.getElementById('cta-open-submit-btn').addEventListener('click', () => openSubmitDialog());
+  document.getElementById('cta-open-rewards-btn').addEventListener('click', () => {
+    setActiveView('rewards');
+    loadRewardsOverview();
+  });
 
   document.getElementById('wall-show-all-btn').addEventListener('click', () => {
     uiState.provider = '';
@@ -2210,6 +2241,17 @@ function bindEvents() {
     if (e.target === kbfDialog) kbfDialog.close();
   });
 
+  const submitDialog = document.getElementById('submit-dialog');
+  document.getElementById('submit-dialog-close-btn').addEventListener('click', () => submitDialog.close());
+  submitDialog.addEventListener('click', (e) => {
+    if (e.target === submitDialog) submitDialog.close();
+  });
+  document.getElementById('md-go-rewards-btn').addEventListener('click', () => {
+    submitDialog.close();
+    setActiveView('rewards');
+    loadRewardsOverview();
+  });
+
   document.getElementById('refresh-live-btn').addEventListener('click', () => {
     fetchCatalog({ forceRefresh: true });
   });
@@ -2224,13 +2266,286 @@ function bindEvents() {
   });
 }
 
+const HANDLE_STORAGE_KEY = 'uncensoredindex_handle_v1';
+
+function savedHandle() {
+  try {
+    return window.localStorage?.getItem(HANDLE_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+function persistHandle(handle) {
+  try {
+    if (handle) window.localStorage?.setItem(HANDLE_STORAGE_KEY, handle);
+  } catch {
+    // ignore
+  }
+}
+
+function openSubmitDialog({ prefill = '' } = {}) {
+  const dialog = document.getElementById('submit-dialog');
+  const handleEl = document.getElementById('md-handle');
+  const provEl = document.getElementById('md-provider');
+  const modelEl = document.getElementById('md-model');
+  const typeEl = document.getElementById('md-type');
+  const resEl = document.getElementById('md-submit-result');
+
+  if (!handleEl.value && savedHandle()) handleEl.value = savedHandle();
+  resEl.hidden = true;
+  if (prefill) {
+    if (prefill.includes('/') || prefill.includes('-')) {
+      typeEl.value = 'missing_model';
+      modelEl.value = prefill;
+    } else {
+      typeEl.value = 'new_provider';
+      provEl.value = prefill;
+    }
+  }
+  if (typeof dialog.showModal === 'function') {
+    dialog.showModal();
+  }
+}
+
+function renderRewardsOverview(data) {
+  const lbBody = document.getElementById('rw-leaderboard-tbody');
+  const subBody = document.getElementById('rw-submissions-tbody');
+
+  const lb = Array.isArray(data?.leaderboard) ? data.leaderboard : [];
+  if (!lb.length) {
+    const tr = document.createElement('tr');
+    const td = el('td', 'empty-cell', 'No verified submissions yet. Be the first to submit a missing provider or model.');
+    td.colSpan = 5;
+    tr.appendChild(td);
+    lbBody.replaceChildren(tr);
+  } else {
+    const frag = document.createDocumentFragment();
+    for (const row of lb) {
+      const tr = document.createElement('tr');
+      tr.append(
+        el('td', 'mono tabular', `#${row.rank}`),
+        el('td', 'mono', `@${row.handle}`),
+        el('td', 'num mono tabular', String(row.verified_submissions)),
+        el('td', 'num mono tabular', String(row.verified_coins)),
+        el('td', 'num mono tabular', `$${Number(row.usd_value || 0).toFixed(2)}`),
+      );
+      frag.appendChild(tr);
+    }
+    lbBody.replaceChildren(frag);
+  }
+
+  const subs = Array.isArray(data?.recent_submissions) ? data.recent_submissions : [];
+  if (!subs.length) {
+    const tr = document.createElement('tr');
+    const td = el('td', 'empty-cell', 'No submissions in queue yet.');
+    td.colSpan = 5;
+    tr.appendChild(td);
+    subBody.replaceChildren(tr);
+  } else {
+    const frag = document.createDocumentFragment();
+    for (const s of subs) {
+      const tr = document.createElement('tr');
+      const nameTd = document.createElement('td');
+      const href = safeHref(s.source_url);
+      const label = s.model_id ? `${s.provider_name} · ${s.model_id}` : s.provider_name;
+      if (href) {
+        const a = el('a', 'model-name', label);
+        a.href = href;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        nameTd.appendChild(a);
+      } else {
+        nameTd.appendChild(el('span', 'model-name', label));
+      }
+
+      const statusBadge = el(
+        'span',
+        `badge ${s.status === 'verified' ? 'badge-free' : s.status === 'rejected' ? 'badge-quant' : 'badge-trial'}`,
+        s.status,
+      );
+      const stTd = document.createElement('td');
+      stTd.appendChild(statusBadge);
+
+      tr.append(
+        nameTd,
+        el('td', 'mono', s.type),
+        el('td', 'mono', `@${s.handle}`),
+        stTd,
+        el('td', 'num mono tabular', `+${s.status === 'verified' ? s.awarded_coins : s.potential_coins}`),
+      );
+      frag.appendChild(tr);
+    }
+    subBody.replaceChildren(frag);
+  }
+
+  if (data?.account) {
+    document.getElementById('rw-bal-available').textContent = String(data.account.available_coins ?? 0);
+    document.getElementById('rw-bal-usd').textContent = `$${Number(data.account.usd_credit_value || 0).toFixed(2)}`;
+    document.getElementById('rw-bal-pending').textContent = String(data.account.pending_coins ?? 0);
+    document.getElementById('rw-bal-verified').textContent = String(data.account.verified_coins ?? 0);
+  }
+}
+
+async function loadRewardsOverview(handle = null) {
+  const targetHandle = handle || document.getElementById('rw-lookup-handle')?.value?.trim() || savedHandle();
+  const qs = targetHandle ? `?handle=${encodeURIComponent(targetHandle)}` : '';
+  try {
+    const res = await fetch(`/api/v1/rewards${qs}`, { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    renderRewardsOverview(data);
+  } catch {
+    // ignore offline errors
+  }
+}
+
+async function handleSubmissionForm({ typeEl, handleEl, provEl, modelEl, urlEl, notesEl, btnEl, resEl }) {
+  btnEl.disabled = true;
+  resEl.hidden = false;
+  resEl.className = 'bench-result';
+  resEl.textContent = 'Submitting listing…';
+
+  try {
+    const res = await fetch('/api/v1/submissions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: typeEl.value,
+        handle: handleEl.value,
+        provider_name: provEl.value,
+        model_id: modelEl.value,
+        source_url: urlEl.value,
+        notes: notesEl.value,
+      }),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      resEl.className = 'bench-result is-error';
+      resEl.textContent = json?.message || `Error (${res.status})`;
+      return;
+    }
+
+    const handle = json.submission.handle;
+    persistHandle(handle);
+    document.getElementById('rw-lookup-handle').value = handle;
+    document.getElementById('rw-handle').value = handle;
+
+    resEl.className = 'bench-result is-ok';
+    resEl.replaceChildren(
+      document.createTextNode(
+        `Submitted ${json.submission.id} (+${json.submission.potential_coins} pending Coins for @${handle}). `,
+      ),
+    );
+    const ghHref = safeHref(json.github_issue_url);
+    if (ghHref) {
+      const a = el('a', null, 'Track on GitHub Issues →');
+      a.href = ghHref;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      resEl.appendChild(a);
+    }
+
+    provEl.value = '';
+    modelEl.value = '';
+    urlEl.value = '';
+    notesEl.value = '';
+    await loadRewardsOverview(handle);
+  } catch (err) {
+    resEl.className = 'bench-result is-error';
+    resEl.textContent = `Submission failed: ${err.message}`;
+  } finally {
+    btnEl.disabled = false;
+  }
+}
+
+function initRewardsSystem() {
+  const initialHandle = savedHandle();
+  if (initialHandle) {
+    document.getElementById('rw-handle').value = initialHandle;
+    document.getElementById('rw-lookup-handle').value = initialHandle;
+    document.getElementById('md-handle').value = initialHandle;
+  }
+
+  document.getElementById('rewards-submit-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    handleSubmissionForm({
+      typeEl: document.getElementById('rw-type'),
+      handleEl: document.getElementById('rw-handle'),
+      provEl: document.getElementById('rw-provider'),
+      modelEl: document.getElementById('rw-model'),
+      urlEl: document.getElementById('rw-url'),
+      notesEl: document.getElementById('rw-notes'),
+      btnEl: document.getElementById('rw-submit-btn'),
+      resEl: document.getElementById('rw-submit-result'),
+    });
+  });
+
+  document.getElementById('modal-submit-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    handleSubmissionForm({
+      typeEl: document.getElementById('md-type'),
+      handleEl: document.getElementById('md-handle'),
+      provEl: document.getElementById('md-provider'),
+      modelEl: document.getElementById('md-model'),
+      urlEl: document.getElementById('md-url'),
+      notesEl: document.getElementById('md-notes'),
+      btnEl: document.getElementById('md-submit-btn'),
+      resEl: document.getElementById('md-submit-result'),
+    });
+  });
+
+  document.getElementById('rw-lookup-btn').addEventListener('click', () => {
+    const h = document.getElementById('rw-lookup-handle').value.trim();
+    if (h) persistHandle(h);
+    loadRewardsOverview(h);
+  });
+
+  document.getElementById('rewards-redeem-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const resEl = document.getElementById('rw-redeem-result');
+    const btnEl = document.getElementById('rw-redeem-btn');
+    const handle = document.getElementById('rw-lookup-handle').value.trim() || document.getElementById('rw-handle').value.trim();
+    const coins = Number(document.getElementById('rw-redeem-coins').value);
+    const contact = document.getElementById('rw-redeem-email').value.trim();
+
+    btnEl.disabled = true;
+    resEl.hidden = false;
+    resEl.className = 'bench-result';
+    resEl.textContent = 'Processing Coins exchange…';
+
+    try {
+      const res = await fetch('/api/v1/rewards/redeem', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ handle, coins, malibu_contact: contact }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        resEl.className = 'bench-result is-error';
+        resEl.textContent = json?.message || `Exchange failed (${res.status})`;
+        return;
+      }
+      resEl.className = 'bench-result is-ok';
+      resEl.textContent = `Voucher ${json.redemption.id} created: ${json.redemption.coins} Coins -> $${Number(json.redemption.usd_value).toFixed(2)} Malibu API credit (${json.redemption.status}).`;
+      await loadRewardsOverview(handle);
+    } catch (err) {
+      resEl.className = 'bench-result is-error';
+      resEl.textContent = `Exchange failed: ${err.message}`;
+    } finally {
+      btnEl.disabled = false;
+    }
+  });
+}
+
 async function init() {
   initConfigGenerator();
   initLatencyTools();
   initApiPlayground();
+  initRewardsSystem();
   bindEvents();
   setActiveView(uiState.view, { skipUrl: true });
-  await fetchCatalog();
+  await Promise.all([fetchCatalog(), loadRewardsOverview()]);
   if (lastPayloadMeta && uiState.compare.length >= 2 && uiState.view === 'index') {
     renderCompareTray();
   }

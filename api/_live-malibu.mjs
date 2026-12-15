@@ -167,7 +167,7 @@ export function setStandardApiHeaders(
   res.setHeader('Content-Type', contentType);
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', allowedMethods);
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   res.setHeader('Cache-Control', cacheControl);
   res.setHeader('Vercel-CDN-Cache-Control', cacheControl);
   res.setHeader('X-Content-Type-Options', 'nosniff');

@@ -374,7 +374,7 @@ export function defaultDirForSort(sort) {
 
 export function parseStateFromSearch(search = '') {
   const params = new URLSearchParams(search);
-  const view = ['index', 'providers', 'api', 'config', 'latency'].includes(params.get('view'))
+  const view = ['index', 'providers', 'rewards', 'api', 'config', 'latency'].includes(params.get('view'))
     ? params.get('view')
     : DEFAULT_UI_STATE.view;
   const mode = ['routes', 'grouped'].includes(params.get('mode')) ? params.get('mode') : DEFAULT_UI_STATE.mode;
