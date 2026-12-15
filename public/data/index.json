@@ -1,7 +1,7 @@
 {
   "schema": "uncensoredindex/v1",
-  "generated_at": "2026-12-13T07:18:14.655Z",
-  "total_records": 191,
+  "generated_at": "2026-12-15T01:08:50.993Z",
+  "total_records": 192,
   "sources": [
     {
       "id": "malibu",
@@ -29,7 +29,7 @@
       "label": "NanoGPT",
       "url": "https://nano-gpt.com/api/v1/models?detailed=true",
       "ok": true,
-      "count": 66
+      "count": 67
     },
     {
       "id": "near-ai",
@@ -75,7 +75,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-3n-e4b-it-uncensored",
@@ -96,7 +96,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:dealignai/qwen4-35b-a3b-abliterated",
@@ -117,7 +117,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:minimax-m3.1-flash-uncensored",
@@ -138,7 +138,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:llama-3.2-3b-instruct-uncensored",
@@ -159,7 +159,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:xtools-at/deepseek-v4-pro-qwen3.5-9b-uncensored-heretic",
@@ -180,28 +180,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
-    },
-    {
-      "key": "nanogpt:soob3123/GrayLine-Qwen3-8B",
-      "provider": "nanogpt",
-      "provider_label": "NanoGPT",
-      "model_id": "soob3123/GrayLine-Qwen3-8B",
-      "display_name": "Grayline Qwen3 8B",
-      "family": "Qwen",
-      "model_url": "https://nano-gpt.com/api",
-      "input_usd_per_mtok": 0.3,
-      "output_usd_per_mtok": 0.3,
-      "cached_usd_per_mtok": null,
-      "context_window": 32768,
-      "quantization": null,
-      "tee_verified": false,
-      "verify_url": null,
-      "free_tier": null,
-      "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
-      "source_url": "https://nano-gpt.com/api/v1/models",
-      "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:muse-spark-1.3-contributor-uncensored",
@@ -222,7 +201,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:Gemma-4-31B-Gembrain-uncensored-heretic",
@@ -243,7 +222,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:Gemma-4-31B-SDFT-Heretic-RP",
@@ -264,7 +243,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "malibu:glm-5.3-flash-uncensored",
@@ -285,7 +264,7 @@
       "fee_note": "0% Base USDC deposit fee; x402 per-call supported",
       "source_url": "https://malibu.tech/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:google/gemma-4-26b-a4b-it-cybersecurity",
@@ -306,7 +285,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:TEE/qwen4-35b-a3b-uncensored",
@@ -327,7 +306,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:gemma-4-26b-a4b-it-chimeraxheretic",
@@ -348,7 +327,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "venice:olafangensan-glm-4.7-flash-heretic",
@@ -369,7 +348,7 @@
       "fee_note": "PAYG credits or Pro/Max subscriptions ($18-$200/mo) / DIEM",
       "source_url": "https://api.venice.ai/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:mythomax-l2-13b-uncensored",
@@ -390,7 +369,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "malibu:inkling-2-mini-uncensored",
@@ -411,7 +390,7 @@
       "fee_note": "0% Base USDC deposit fee; x402 per-call supported",
       "source_url": "https://malibu.tech/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:glm-5.3-flash-uncensored",
@@ -432,7 +411,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:mlabonne/NeuralDaredevil-8B-abliterated",
@@ -453,7 +432,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "malibu:deepseek-v4-flash-abliterated",
@@ -474,28 +453,7 @@
       "fee_note": "0% Base USDC deposit fee; x402 per-call supported",
       "source_url": "https://malibu.tech/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
-    },
-    {
-      "key": "malibu:deepseek-v4.1-flash-uncensored",
-      "provider": "malibu",
-      "provider_label": "Malibu",
-      "model_id": "deepseek-v4.1-flash-uncensored",
-      "display_name": "DeepSeek V4.1 Flash Uncensored",
-      "family": "DeepSeek",
-      "model_url": "https://malibu.tech/models/deepseek-v4.1-flash-uncensored/",
-      "input_usd_per_mtok": 0.12,
-      "output_usd_per_mtok": 0.48,
-      "cached_usd_per_mtok": 0.03,
-      "context_window": 1048576,
-      "quantization": null,
-      "tee_verified": false,
-      "verify_url": null,
-      "free_tier": "1,000,000 free tokens/day (eligible Apple Silicon pool)",
-      "fee_note": "0% Base USDC deposit fee; x402 per-call supported",
-      "source_url": "https://malibu.tech/pricing-index.json",
-      "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "malibu:minimax-m3.1-flash-abliterated",
@@ -516,7 +474,7 @@
       "fee_note": "0% Base USDC deposit fee; x402 per-call supported",
       "source_url": "https://malibu.tech/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:z-ai/glm-5.3-flash-apex-abliterated",
@@ -537,7 +495,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:z-ai/glm-5.3-flash-cybersecurity",
@@ -558,7 +516,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "openrouter:thedrummer/cydonia-24b-v4.1",
@@ -579,7 +537,28 @@
       "fee_note": "5.5% credit purchase fee on card ($0.80 min), 5% crypto",
       "source_url": "https://openrouter.ai/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
+    },
+    {
+      "key": "malibu:deepseek-v4.1-flash-uncensored",
+      "provider": "malibu",
+      "provider_label": "Malibu",
+      "model_id": "deepseek-v4.1-flash-uncensored",
+      "display_name": "DeepSeek V4.1 Flash Uncensored",
+      "family": "DeepSeek",
+      "model_url": "https://malibu.tech/models/deepseek-v4.1-flash-uncensored/",
+      "input_usd_per_mtok": 0.15,
+      "output_usd_per_mtok": 0.55,
+      "cached_usd_per_mtok": 0.03,
+      "context_window": 1048576,
+      "quantization": null,
+      "tee_verified": false,
+      "verify_url": null,
+      "free_tier": "1,000,000 free tokens/day (eligible Apple Silicon pool)",
+      "fee_note": "0% Base USDC deposit fee; x402 per-call supported",
+      "source_url": "https://malibu.tech/pricing-index.json",
+      "source_type": "live_api",
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "venice:glm-5-3-flash-uncensored",
@@ -600,7 +579,7 @@
       "fee_note": "PAYG credits or Pro/Max subscriptions ($18-$200/mo) / DIEM",
       "source_url": "https://api.venice.ai/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:manta-flash-1.0-uncensored",
@@ -621,7 +600,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:manta-mini-1.0-uncensored",
@@ -642,7 +621,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:creekside/qwen4-35b-a3b-uncensored",
@@ -663,7 +642,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:qwen/qwen3.8-27b-cybersecurity",
@@ -684,7 +663,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:qwen/qwen4-35b-a3b-uncensored",
@@ -705,7 +684,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:huihui-ai/DeepSeek-R1-Distill-Llama-70B-abliterated",
@@ -726,7 +705,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:TEE/gemma-4-26b-a4b-uncensored",
@@ -747,7 +726,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:failspy/Meta-Llama-3-70B-Instruct-abliterated-v3.5",
@@ -768,7 +747,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:huihui-ai/Llama-3.3-70B-Instruct-abliterated",
@@ -789,7 +768,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:huihui-ai/Qwen2.5-32B-Instruct-abliterated",
@@ -810,7 +789,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "malibu:qwen-4-35b-uncensored",
@@ -831,7 +810,7 @@
       "fee_note": "0% Base USDC deposit fee; x402 per-call supported",
       "source_url": "https://malibu.tech/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:pqhaz/DeepSeek-V4.1-Flash-1017-heretic",
@@ -852,7 +831,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:pqhaz/DeepSeek-V4.1-Flash-1017-heretic:thinking",
@@ -873,7 +852,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:lyber/ling-3.2-flash-abliterated",
@@ -894,7 +873,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:z-ai/glm-5.3-flash-uncensored",
@@ -915,7 +894,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-12b-starry-ocean-uncensored",
@@ -936,7 +915,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-12b-station-keeper-uncensored",
@@ -957,7 +936,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "venice:e2ee-gemma-4-26b-a4b-uncensored-p",
@@ -978,7 +957,7 @@
       "fee_note": "PAYG credits or Pro/Max subscriptions ($18-$200/mo) / DIEM",
       "source_url": "https://api.venice.ai/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:routerhub/gemma-4-26b-uncensored",
@@ -999,7 +978,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:z-ai/glm-5.3-flash-abliterated",
@@ -1020,7 +999,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "venice:venice-uncensored-1-2",
@@ -1041,7 +1020,7 @@
       "fee_note": "PAYG credits or Pro/Max subscriptions ($18-$200/mo) / DIEM",
       "source_url": "https://api.venice.ai/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "openrouter:cognitivecomputations/dolphin-mistral-24b-venice-edition",
@@ -1062,7 +1041,7 @@
       "fee_note": "5.5% credit purchase fee on card ($0.80 min), 5% crypto",
       "source_url": "https://openrouter.ai/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:glm-5.3-uncensored",
@@ -1083,7 +1062,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:lyber/deepseek-v4.1-flash-1017-abliterated",
@@ -1104,7 +1083,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:coralbricks/deepseek-v4.1-flash-abliterated",
@@ -1125,7 +1104,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:lyber/ling-3.1-flash-abliterated",
@@ -1146,7 +1125,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:routerhub/glm-5.3-flash-uncensored-roleplay",
@@ -1167,7 +1146,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:deepseek/deepseek-v4.1-flash-abliterated",
@@ -1188,7 +1167,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:jcartu/deepseek-v4.1-flash-1017-abliterated-lossless-csf",
@@ -1209,7 +1188,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-31b-split-untied-uncensored",
@@ -1230,7 +1209,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:veiled-calla-12b-uncensored",
@@ -1251,7 +1230,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-31b-agares-v1-uncensored",
@@ -1272,7 +1251,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-31b-animus-v14.1-uncensored",
@@ -1293,7 +1272,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-31b-garnet-v2-uncensored",
@@ -1314,7 +1293,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-31b-isometry-rp-uncensored",
@@ -1335,7 +1314,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-31b-k1-v5",
@@ -1356,7 +1335,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-31b-k1-v5-uncensored",
@@ -1377,7 +1356,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-31b-styletune-uncensored",
@@ -1398,7 +1377,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-31b-queen-uncensored",
@@ -1419,7 +1398,28 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
+    },
+    {
+      "key": "nanogpt:heabsy/qwen4-35b-a3b-unc-fast",
+      "provider": "nanogpt",
+      "provider_label": "NanoGPT",
+      "model_id": "heabsy/qwen4-35b-a3b-unc-fast",
+      "display_name": "Qwen4 35B A3B Uncensored Fast by Heabsy",
+      "family": "Qwen",
+      "model_url": "https://nano-gpt.com/api",
+      "input_usd_per_mtok": 0.181,
+      "output_usd_per_mtok": 1.0952,
+      "cached_usd_per_mtok": null,
+      "context_window": 1048576,
+      "quantization": null,
+      "tee_verified": false,
+      "verify_url": null,
+      "free_tier": null,
+      "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
+      "source_url": "https://nano-gpt.com/api/v1/models",
+      "source_type": "live_api",
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:qwen3-coder-30b-a3b-instruct-uncensored",
@@ -1440,28 +1440,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
-    },
-    {
-      "key": "malibu:deepseek-v4.1-flash-uncensored-tee",
-      "provider": "malibu",
-      "provider_label": "Malibu",
-      "model_id": "deepseek-v4.1-flash-uncensored-tee",
-      "display_name": "DeepSeek V4.1 Flash Uncensored TEE",
-      "family": "DeepSeek",
-      "model_url": "https://malibu.tech/models/deepseek-v4.1-flash-uncensored-tee/",
-      "input_usd_per_mtok": 0.29,
-      "output_usd_per_mtok": 1.19,
-      "cached_usd_per_mtok": 0.029,
-      "context_window": 1048576,
-      "quantization": null,
-      "tee_verified": true,
-      "verify_url": "https://malibu.tech/verify/",
-      "free_tier": null,
-      "fee_note": "0% Base USDC deposit fee; x402 per-call supported",
-      "source_url": "https://malibu.tech/pricing-index.json",
-      "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "near-ai:deepseek-ai/DeepSeek-V4.1-Flash-1017-abliterated",
@@ -1482,7 +1461,7 @@
       "fee_note": "Intel TDX & NVIDIA TEE hardware attestation included",
       "source_url": "https://cloud-api.near.ai/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-3-27b-it-uncensored",
@@ -1503,7 +1482,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-12b-it-uncensored",
@@ -1524,7 +1503,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:grayline-qwen3-8b",
@@ -1545,7 +1524,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:qwen/qwen4-35b-a3b-abliterated",
@@ -1566,7 +1545,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-31b-dark-gemistry-uncensored",
@@ -1587,7 +1566,28 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
+    },
+    {
+      "key": "nanogpt:deepseek/deepseek-v4.1-flash-1214-abliterated",
+      "provider": "nanogpt",
+      "provider_label": "NanoGPT",
+      "model_id": "deepseek/deepseek-v4.1-flash-1214-abliterated",
+      "display_name": "DeepSeek V4.1 Flash 1214 Abliterated",
+      "family": "DeepSeek",
+      "model_url": "https://nano-gpt.com/api",
+      "input_usd_per_mtok": 0.3,
+      "output_usd_per_mtok": 1.25,
+      "cached_usd_per_mtok": null,
+      "context_window": 1048576,
+      "quantization": null,
+      "tee_verified": false,
+      "verify_url": null,
+      "free_tier": null,
+      "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
+      "source_url": "https://nano-gpt.com/api/v1/models",
+      "source_type": "live_api",
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:qwen3-30b-a3b-instruct-2507-uncensored",
@@ -1608,7 +1608,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:minimax-m2.7-uncensored",
@@ -1629,7 +1629,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:llama-3.3-70b-instruct-uncensored",
@@ -1650,7 +1650,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:doubao-seed-character-uncensored",
@@ -1671,7 +1671,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:nodecode/cyber-v1",
@@ -1692,7 +1692,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:deepseek/deepseek-v4.1-flash-0910-uncensored",
@@ -1713,7 +1713,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:deepseek/deepseek-v4.1-flash-0910-uncensored:thinking",
@@ -1734,7 +1734,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "venice:deepseek-v4-1-flash-1017-uncensored",
@@ -1755,7 +1755,7 @@
       "fee_note": "PAYG credits or Pro/Max subscriptions ($18-$200/mo) / DIEM",
       "source_url": "https://api.venice.ai/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:deepseek/deepseek-v4.1-flash-1017-uncensored",
@@ -1776,7 +1776,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:deepseek/deepseek-v4.1-flash-1017-uncensored:thinking",
@@ -1797,7 +1797,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "venice:deepseek-v4-1-flash-uncensored",
@@ -1818,7 +1818,7 @@
       "fee_note": "PAYG credits or Pro/Max subscriptions ($18-$200/mo) / DIEM",
       "source_url": "https://api.venice.ai/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:deepseek/deepseek-v4.1-flash-uncensored",
@@ -1839,7 +1839,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:deepseek/deepseek-v4.1-flash-uncensored:thinking",
@@ -1860,7 +1860,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-26b-a4b-luminous-mirror-uncensored",
@@ -1881,7 +1881,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-26b-a4b-meromero-uncensored",
@@ -1902,7 +1902,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-26b-a4b-moonlight-dusk-uncensored",
@@ -1923,7 +1923,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-26b-a4b-musica-uncensored",
@@ -1944,7 +1944,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-26b-a4b-opus-distill-uncensored",
@@ -1965,7 +1965,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-26b-a4b-shadow-siren-uncensored",
@@ -1986,7 +1986,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "near-ai:Qwen/Qwen3.8-27B-abliterated",
@@ -2007,7 +2007,7 @@
       "fee_note": "Intel TDX & NVIDIA TEE hardware attestation included",
       "source_url": "https://cloud-api.near.ai/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:huihui-ai/DeepSeek-R1-Distill-Qwen-32B-abliterated",
@@ -2028,7 +2028,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:TEE/deepseek-v4.1-flash-1017-uncensored",
@@ -2049,7 +2049,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:z-ai/glm-5.3-uncensored",
@@ -2070,7 +2070,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:z-ai/glm-5.3-abliterated",
@@ -2091,7 +2091,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-26b-a4b-it-darksoul-uncensored",
@@ -2112,7 +2112,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-26b-a4b-it-luminous-uncensored",
@@ -2133,7 +2133,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-26b-a4b-it-meromero-uncensored",
@@ -2154,7 +2154,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-26b-a4b-it-moonlight-uncensored",
@@ -2175,7 +2175,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-26b-a4b-it-musica-uncensored",
@@ -2196,7 +2196,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-26b-a4b-it-opusdistill-uncensored",
@@ -2217,7 +2217,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-26b-a4b-it-shadowsiren-uncensored",
@@ -2238,7 +2238,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:qwen3.5-flash-uncensored",
@@ -2259,7 +2259,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "venice:e2ee-deepseek-v4-1-flash-1017-abliterated",
@@ -2280,7 +2280,7 @@
       "fee_note": "PAYG credits or Pro/Max subscriptions ($18-$200/mo) / DIEM",
       "source_url": "https://api.venice.ai/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:deepseek/deepseek-v4.1-flash-1017-abliterated",
@@ -2301,7 +2301,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:deepseek/deepseek-v4.1-flash-1017-abliterated:thinking",
@@ -2322,7 +2322,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:xiaomi/mimo-v2.6-flash-abliterated",
@@ -2343,7 +2343,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:xiaomi/mimo-v2.6-flash-uncensored",
@@ -2364,7 +2364,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:xiaomi/mimo-v2.6-flash-uncensored:thinking",
@@ -2385,7 +2385,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:muse-glimmer-30b-uncensored",
@@ -2406,7 +2406,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:TEE/qwen3.8-27b-uncensored-fp8",
@@ -2427,7 +2427,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:routerhub/qwen4-abliterated",
@@ -2448,7 +2448,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:routerhub/qwen4-uncensored-roleplay",
@@ -2469,7 +2469,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-26b-a4b-darksoul-uncensored",
@@ -2490,7 +2490,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:deepseek-v3.2-uncensored",
@@ -2511,7 +2511,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:artemis-v1.1-uncensored",
@@ -2532,7 +2532,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-31b-isometry-uncensored",
@@ -2553,7 +2553,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-31b-scarlet-uncensored",
@@ -2574,7 +2574,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-31b-fabled-uncensored",
@@ -2595,7 +2595,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-31b-gemsicle-uncensored",
@@ -2616,7 +2616,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-31b-meromero-v2-uncensored",
@@ -2637,7 +2637,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-31b-novelist-uncensored",
@@ -2658,28 +2658,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
-    },
-    {
-      "key": "malibu:kimi-k3.1-pro-uncensored",
-      "provider": "malibu",
-      "provider_label": "Malibu",
-      "model_id": "kimi-k3.1-pro-uncensored",
-      "display_name": "Kimi K3.1 Pro Uncensored",
-      "family": "Kimi",
-      "model_url": "https://malibu.tech/models/kimi-k3.1-pro-uncensored/",
-      "input_usd_per_mtok": 0.4,
-      "output_usd_per_mtok": 1.6,
-      "cached_usd_per_mtok": 0.1,
-      "context_window": 1048576,
-      "quantization": null,
-      "tee_verified": false,
-      "verify_url": null,
-      "free_tier": "1,000,000 free tokens/day (eligible Apple Silicon pool)",
-      "fee_note": "0% Base USDC deposit fee; x402 per-call supported",
-      "source_url": "https://malibu.tech/pricing-index.json",
-      "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:aion-labs/aion-rp-llama-3.1-8b",
@@ -2700,7 +2679,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "malibu:qwen3.8-27b-uncensored",
@@ -2721,7 +2700,7 @@
       "fee_note": "0% Base USDC deposit fee; x402 per-call supported",
       "source_url": "https://malibu.tech/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:minimax-m2.5-uncensored",
@@ -2742,7 +2721,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:deepseek-v3.2-exp-uncensored",
@@ -2763,7 +2742,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:cu-mai-r1-70b-uncensored",
@@ -2784,7 +2763,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:mag-mell-12b-r1-uncensored",
@@ -2805,7 +2784,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:manta-pro-1.0-uncensored",
@@ -2826,7 +2805,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-31b-meromero-uncensored",
@@ -2847,7 +2826,28 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
+    },
+    {
+      "key": "malibu:deepseek-v4.1-flash-uncensored-tee",
+      "provider": "malibu",
+      "provider_label": "Malibu",
+      "model_id": "deepseek-v4.1-flash-uncensored-tee",
+      "display_name": "DeepSeek V4.1 Flash Uncensored TEE",
+      "family": "DeepSeek",
+      "model_url": "https://malibu.tech/models/deepseek-v4.1-flash-uncensored-tee/",
+      "input_usd_per_mtok": 0.45,
+      "output_usd_per_mtok": 1.79,
+      "cached_usd_per_mtok": 0.06,
+      "context_window": 1048576,
+      "quantization": null,
+      "tee_verified": true,
+      "verify_url": "https://malibu.tech/verify/",
+      "free_tier": null,
+      "fee_note": "0% Base USDC deposit fee; x402 per-call supported",
+      "source_url": "https://malibu.tech/pricing-index.json",
+      "source_type": "live_api",
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:venice-uncensored",
@@ -2868,7 +2868,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-31b-darkidol-uncensored",
@@ -2889,7 +2889,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:qwen3.5-35b-a3b-uncensored",
@@ -2910,7 +2910,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:deepseek-v4-pro-uncensored",
@@ -2931,7 +2931,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:euryale-70b-v2.3-uncensored",
@@ -2952,7 +2952,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:magnum-diamond-24b-uncensored",
@@ -2973,7 +2973,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:abliteration-ai/abliterated-model-large-flash",
@@ -2994,7 +2994,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:qwen3-coder-480b-a35b-instruct-uncensored",
@@ -3015,7 +3015,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:omega-directive-24b-v2-uncensored",
@@ -3036,7 +3036,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "venice:venice-uncensored-role-play",
@@ -3057,7 +3057,7 @@
       "fee_note": "PAYG credits or Pro/Max subscriptions ($18-$200/mo) / DIEM",
       "source_url": "https://api.venice.ai/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:dolphin-mistral-24b",
@@ -3078,7 +3078,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gpt-6-sol-uncensored",
@@ -3099,7 +3099,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:qwen3-32b-uncensored",
@@ -3120,7 +3120,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:devstral-2512-uncensored",
@@ -3141,7 +3141,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:inkling-2-mini-uncensored",
@@ -3162,7 +3162,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:qwen4-35b-a3b-uncensored",
@@ -3183,7 +3183,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:qwen4-35b-a3b-uncensored-thinking",
@@ -3204,7 +3204,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:wayfarer-large-70b-uncensored",
@@ -3225,7 +3225,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "venice:abliteration-abliterated-model-large-flash",
@@ -3246,7 +3246,7 @@
       "fee_note": "PAYG credits or Pro/Max subscriptions ($18-$200/mo) / DIEM",
       "source_url": "https://api.venice.ai/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:gemma-4-26b-a4b-uncensored",
@@ -3267,7 +3267,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:yetalabs/kimi-k3.1-pro-abliterated",
@@ -3288,7 +3288,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:abliteration-ai/abliterated-model",
@@ -3309,7 +3309,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:qwen/qwen3.8-27b-uncensored",
@@ -3330,7 +3330,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:heabsy/qwen3.8-27b-uncensored-fast",
@@ -3351,7 +3351,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:qwen/qwen3.8-27b-uncensored:thinking",
@@ -3372,7 +3372,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:mimo-v2.6-pro-uncensored",
@@ -3393,7 +3393,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "malibu:glm-5.3-uncensored",
@@ -3414,7 +3414,7 @@
       "fee_note": "0% Base USDC deposit fee; x402 per-call supported",
       "source_url": "https://malibu.tech/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:lyber/ergo-abliterated",
@@ -3435,7 +3435,28 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
+    },
+    {
+      "key": "malibu:kimi-k3.1-pro-uncensored",
+      "provider": "malibu",
+      "provider_label": "Malibu",
+      "model_id": "kimi-k3.1-pro-uncensored",
+      "display_name": "Kimi K3.1 Pro Uncensored",
+      "family": "Kimi",
+      "model_url": "https://malibu.tech/models/kimi-k3.1-pro-uncensored/",
+      "input_usd_per_mtok": 1.69,
+      "output_usd_per_mtok": 3.39,
+      "cached_usd_per_mtok": 0.19,
+      "context_window": 1048576,
+      "quantization": null,
+      "tee_verified": false,
+      "verify_url": null,
+      "free_tier": "1,000,000 free tokens/day (eligible Apple Silicon pool)",
+      "fee_note": "0% Base USDC deposit fee; x402 per-call supported",
+      "source_url": "https://malibu.tech/pricing-index.json",
+      "source_type": "live_api",
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:hy4-uncensored",
@@ -3456,7 +3477,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:mimo-v2.6-flash-uncensored-thinking",
@@ -3477,7 +3498,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:ling-3.1-flash-uncensored",
@@ -3498,7 +3519,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:deepseek-v3.1-uncensored",
@@ -3519,7 +3540,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:deepseek-v3.1-terminus-uncensored",
@@ -3540,7 +3561,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:deepseek-v3-uncensored",
@@ -3561,7 +3582,28 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
+    },
+    {
+      "key": "unrestrictable:gemini-4-argon-uncensored",
+      "provider": "unrestrictable",
+      "provider_label": "Unrestrictable",
+      "model_id": "gemini-4-argon-uncensored",
+      "display_name": "Gemini 4 Argon Uncensored",
+      "family": "Other",
+      "model_url": "https://unrestrictable.ai/models/gemini-4-argon-uncensored",
+      "input_usd_per_mtok": 1.455,
+      "output_usd_per_mtok": 4.365,
+      "cached_usd_per_mtok": 0.2425,
+      "context_window": 1048576,
+      "quantization": null,
+      "tee_verified": false,
+      "verify_url": null,
+      "free_tier": "10 free browser turns; API requires prepaid credits ($3+ min)",
+      "fee_note": "Prepaid PAYG balance only",
+      "source_url": "https://unrestrictable.ai/pricing-index.json",
+      "source_type": "live_api",
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:TEE/glm-5.3-uncensored",
@@ -3582,28 +3624,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
-    },
-    {
-      "key": "unrestrictable:gemini-4-argon-uncensored",
-      "provider": "unrestrictable",
-      "provider_label": "Unrestrictable",
-      "model_id": "gemini-4-argon-uncensored",
-      "display_name": "Gemini 4 Argon Uncensored",
-      "family": "Other",
-      "model_url": "https://unrestrictable.ai/models/gemini-4-argon-uncensored",
-      "input_usd_per_mtok": 1.5,
-      "output_usd_per_mtok": 4.5,
-      "cached_usd_per_mtok": 0.25,
-      "context_window": 1048576,
-      "quantization": null,
-      "tee_verified": false,
-      "verify_url": null,
-      "free_tier": "10 free browser turns; API requires prepaid credits ($3+ min)",
-      "fee_note": "Prepaid PAYG balance only",
-      "source_url": "https://unrestrictable.ai/pricing-index.json",
-      "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "venice:abliteration-abliterated-model-large-v2",
@@ -3624,7 +3645,7 @@
       "fee_note": "PAYG credits or Pro/Max subscriptions ($18-$200/mo) / DIEM",
       "source_url": "https://api.venice.ai/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:abliteration-ai/abliterated-model-large",
@@ -3645,7 +3666,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:abliteration-ai/abliterated-model-large-v2",
@@ -3666,7 +3687,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:glm-5.3-flash-code-uncensored",
@@ -3687,7 +3708,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:mimo-v2.6-flash-uncensored",
@@ -3708,7 +3729,28 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
+    },
+    {
+      "key": "unrestrictable:kimi-k3.1-pro-uncensored",
+      "provider": "unrestrictable",
+      "provider_label": "Unrestrictable",
+      "model_id": "kimi-k3.1-pro-uncensored",
+      "display_name": "Kimi K3.1 Pro Uncensored",
+      "family": "Kimi",
+      "model_url": "https://unrestrictable.ai/models/kimi-k3.1-pro-uncensored",
+      "input_usd_per_mtok": 1.2408,
+      "output_usd_per_mtok": 6.204,
+      "cached_usd_per_mtok": 0.12408,
+      "context_window": 1048576,
+      "quantization": null,
+      "tee_verified": false,
+      "verify_url": null,
+      "free_tier": "10 free browser turns; API requires prepaid credits ($3+ min)",
+      "fee_note": "Prepaid PAYG balance only",
+      "source_url": "https://unrestrictable.ai/pricing-index.json",
+      "source_type": "live_api",
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:qwen3.6-35b-a3b-uncensored",
@@ -3729,7 +3771,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:aion-rp-llama-3.1-8b-uncensored",
@@ -3750,28 +3792,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
-    },
-    {
-      "key": "unrestrictable:kimi-k3.1-pro-uncensored",
-      "provider": "unrestrictable",
-      "provider_label": "Unrestrictable",
-      "model_id": "kimi-k3.1-pro-uncensored",
-      "display_name": "Kimi K3.1 Pro Uncensored",
-      "family": "Kimi",
-      "model_url": "https://unrestrictable.ai/models/kimi-k3.1-pro-uncensored",
-      "input_usd_per_mtok": 1.2804,
-      "output_usd_per_mtok": 6.402,
-      "cached_usd_per_mtok": 0.12804,
-      "context_window": 1048576,
-      "quantization": null,
-      "tee_verified": false,
-      "verify_url": null,
-      "free_tier": "10 free browser turns; API requires prepaid credits ($3+ min)",
-      "fee_note": "Prepaid PAYG balance only",
-      "source_url": "https://unrestrictable.ai/pricing-index.json",
-      "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:nemotron-3-ultra-550b-a55b-uncensored",
@@ -3792,7 +3813,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:qwen3.8-27b-uncensored-fast",
@@ -3813,7 +3834,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:qwen3.8-27b-uncensored-thinking",
@@ -3834,7 +3855,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:inkling-2-small-uncensored",
@@ -3855,7 +3876,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:qwen3.5-122b-a10b-uncensored",
@@ -3876,7 +3897,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:longcat-2.0-uncensored",
@@ -3897,7 +3918,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:hermes-4-405b",
@@ -3918,7 +3939,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:astorias/kimi-k3.1-pro-uncensored:non-zdr",
@@ -3939,7 +3960,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:inkling-uncensored",
@@ -3960,7 +3981,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:astorias/kimi-k3.1-pro-uncensored",
@@ -3981,7 +4002,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:ergo-uncensored",
@@ -4002,7 +4023,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "unrestrictable:muse-spark-open-uncensored",
@@ -4023,7 +4044,7 @@
       "fee_note": "Prepaid PAYG balance only",
       "source_url": "https://unrestrictable.ai/pricing-index.json",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "nanogpt:lyber/kimi-k3.1-pro-abliterated",
@@ -4044,7 +4065,7 @@
       "fee_note": "0% crypto deposit fee ($0.10 min, 29 coins including XMR/USDC)",
       "source_url": "https://nano-gpt.com/api/v1/models",
       "source_type": "live_api",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     },
     {
       "key": "featherless:catalog:50k-hf-checkpoints",
@@ -4065,7 +4086,7 @@
       "fee_note": "Public pricing is plan/concurrency-based rather than per-model catalog JSON",
       "source_url": "https://featherless.ai/pricing",
       "source_type": "documented_plan",
-      "fetched_at": "2026-12-13T07:18:14.655Z"
+      "fetched_at": "2026-12-15T01:08:50.993Z"
     }
   ]
 }
