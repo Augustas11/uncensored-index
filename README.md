@@ -1,32 +1,41 @@
 # UncensoredIndex (`uncensoredindex.ai`)
 
-Open-source live model index, client config generator, and browser latency tester for open-weight uncensored and abliterated AI models across hosted inference providers.
+All providers and uncensored open-weight AI models in one place. Live pricing, quality benchmarks, Knowledge Boundary as Fingerprint (KBF) integrity receipts, service SLA telemetry, REST API v1, client config generator, and browser latency tester.
 
-**Disclosure:** This project is open-source (MIT) and sponsored by [Malibu](https://malibu.tech) (`https://malibu.tech/pricing-index.json`). Every provider entry is pulled unmodified from public upstream APIs via [`api/index.mjs`](./api/index.mjs) and [`scripts/sync-index.mjs`](./scripts/sync-index.mjs). See [`METHODOLOGY.md`](./METHODOLOGY.md) for exact normalization rules.
+**Disclosure:** This project is open-source (MIT) and sponsored by [Malibu](https://malibu.tech) (`https://malibu.tech/pricing-index.json`). Every provider entry is pulled from public upstream APIs via [`scripts/sync-index.mjs`](./scripts/sync-index.mjs), [`api/v1.mjs`](./api/v1.mjs), and [`api/index.mjs`](./api/index.mjs). See [`METHODOLOGY.md`](./METHODOLOGY.md) for normalization rules.
 
-## What Is Included
+## Public REST API v1 (`/api/v1/*`)
 
-1. **Live Model & Price Index (`/api/index`, `/api/malibu-prices`, `public/data/index.json` + `.csv`):**
-   - Pulls public catalogs from Malibu, OpenRouter, Venice AI, NanoGPT, NEAR AI Cloud, and Unrestrictable, plus documented plan metadata for Featherless AI.
-   - `/api/index` merges fresh Malibu catalog rates (`https://malibu.tech/pricing-index.json`) on top of the static snapshot with a 5-minute edge cache (`s-maxage=300, stale-while-revalidate=600`) and automatic static fallback.
-   - Normalizes USD per 1M input, cached input, and output tokens, context window, quantization/tier, PAYG vs. free daily API quotas, and hardware TEE attestation availability.
-2. **Client Config Generator (`public/lib/config-generator.mjs`):**
-   - Generates ready-to-paste configs for Claude Code, OpenCode, Cursor, SillyTavern, Janitor AI, LibreChat (`librechat.yaml`), Open WebUI, cURL, and the OpenAI JS SDK.
-   - Preloaded presets for Malibu (`https://api.malibu.tech/v1`), OpenRouter, Venice AI, Unrestrictable, NanoGPT, NEAR AI Cloud, Featherless AI, and custom URLs.
-3. **Browser Endpoint Latency & TTFT Tester (`public/lib/latency-tester.mjs`):**
-   - **Zero-key catalog ping:** Measures browser RTT to public `/v1/models` or `/pricing-index.json` feeds.
-   - **BYOK streaming benchmark:** Accepts a temporary key strictly in browser memory (never saved or sent to our backend), streams `max_tokens: 64`, and measures TTFT (ms) and decode speed (tok/s), paired with a copyable terminal `curl` fallback command.
+Zero-auth JSON and CSV endpoints with CORS (`*`) and 5-minute edge caching (`s-maxage=300`):
+
+- `GET /api/v1` — API discovery and live index summary
+- `GET /api/v1/openapi.json` — OpenAPI 3.1.0 specification
+- `GET /api/v1/models` — Filter by `q`, `model`, `provider`, `family`, `max_output_price`, `max_workload_cost`, `min_context`, `min_quality`, `min_trust`, `min_uptime`, `tee`, `kbf`, `zdr`, `free`, `cached`, `tools`, `vision`, `reasoning`, `sort`, `limit`, `offset`, `format=csv`
+- `GET /api/v1/models/{canonical_slug}` — All provider offerings and price spread for a canonical model
+- `GET /api/v1/providers` — All 17 providers with community ratings, SLA profile, KBF coverage, and catalog RTT
+- `GET /api/v1/providers/{id}` — Provider profile and indexed uncensored models
+- `GET /api/v1/compare?model={slug}` or `?keys=provider:model,...` — Side-by-side comparison with automatic winner detection
+- `GET /api/v1/recommend?priority=balanced|cheapest|quality|privacy|sla|kbf` — Primary route, multi-provider failovers, and generated client config
+- `GET /api/v1/kbf?include_receipts=true` — Knowledge Boundary as Fingerprint status and signed canary receipts
+- `GET /api/v1/sla` — Measured 24h uptime, TTFT, throughput, catalog RTT, and published SLA terms
+- `GET /api/v1/quality` — Artificial Analysis quality benchmarks and quality-per-dollar rankings
+- `GET / POST /api/v1/votes` — Read and submit community upvotes/downvotes per provider (provider scores default to `null` until voted)
+- `GET /api/v1/rewards` — Reward rates (`100 Coins = $1.00` Malibu API credit), verified submitter leaderboard, and handle balance
+- `POST /api/v1/submissions` — Submit a missing provider (`+500 Coins`), missing model (`+100 Coins`), or price/SLA fix (`+50 Coins`)
+- `POST /api/v1/rewards/redeem` — Exchange verified Coins (`500` minimum) for Malibu API credits
+
+Legacy compatibility endpoints remain active at `/api/index`, `/api/malibu-prices`, `/data/index.json`, and `/data/index.csv`.
 
 ## Local Development
 
 ```bash
-# Refresh static snapshot data (public/data/index.{json,csv} and public/llms.txt)
+# Refresh static snapshot data across all 17 provider feeds
 npm run sync
 
-# Run unit tests (normalizers, live merge API handlers, workload estimator, config generator, SSE parser)
+# Run unit tests (normalizers, API v1 routes, KBF, quality, workload estimator, config generator)
 npm test
 
-# Serve public/ plus live /api/index and /api/malibu-prices locally on http://127.0.0.1:4173
+# Serve public/ plus live /api/v1/* and /api/index locally on http://127.0.0.1:4173
 npm run dev
 ```
 

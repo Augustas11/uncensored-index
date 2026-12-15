@@ -1,4 +1,7 @@
 import {
+  buildProviderStats,
+} from '/lib/api-engine.mjs';
+import {
   CLIENT_TARGETS,
   generateClientConfig,
   getPreset,
@@ -12,11 +15,12 @@ import {
   filterAndSortRecords,
   getEffectiveWorkload,
   getProviderTrust,
+  getQualityScore,
+  getUptimeScore,
   isFreeDailyApiRecord,
+  isKbfVerifiedOrPassing,
   parseStateFromSearch,
-  PROVIDER_TRUST_SCORES,
   serializeStateToSearch,
-  TRUST_CRITERIA,
 } from '/lib/index-utils.mjs';
 import {
   buildCurlBenchmarkCommand,
@@ -28,7 +32,87 @@ let allRecords = [];
 let allByKey = new Map();
 let routeIndex = new Map();
 let lastPayloadMeta = null;
+let serverVotes = {};
+let userVotes = loadUserVotes();
+let wallSort = 'models';
 let uiState = parseStateFromSearch(window.location.search);
+
+const USER_VOTES_STORAGE_KEY = 'uncensoredindex_votes_v1';
+
+function loadUserVotes() {
+  try {
+    const raw = window.localStorage?.getItem(USER_VOTES_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveUserVotes() {
+  try {
+    window.localStorage?.setItem(USER_VOTES_STORAGE_KEY, JSON.stringify(userVotes));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+const API_PRESETS = [
+  {
+    id: 'providers-all',
+    label: 'All 17 Providers',
+    path: '/api/v1/providers?sort=models',
+    desc: 'All 17 providers with community upvote ratings, SLA, KBF coverage, and catalog RTT.',
+  },
+  {
+    id: 'votes-api',
+    label: 'Community UpVotes',
+    path: '/api/v1/votes',
+    desc: 'Live community upvote/downvote tallies and computed ratings across all 17 providers.',
+  },
+  {
+    id: 'rewards-api',
+    label: 'Rewards & Leaderboard',
+    path: '/api/v1/rewards',
+    desc: 'Reward rates, verified Coins leaderboard, pending submissions, and Malibu exchange balances.',
+  },
+  {
+    id: 'model-compare-ds',
+    label: 'DeepSeek V4.1 Flash Cross-Provider',
+    path: '/api/v1/models/deepseek-v4.1-flash',
+    desc: 'Compare every provider offering DeepSeek V4.1 Flash with price spread and workload costs.',
+  },
+  {
+    id: 'models-kbf',
+    label: 'KBF Verified Models',
+    path: '/api/v1/models?kbf=passing&sort=recommended',
+    desc: 'Models passing live Knowledge Boundary as Fingerprint (KBF) integrity audits.',
+  },
+  {
+    id: 'recommend-balanced',
+    label: 'Smart Route Optimizer',
+    path: '/api/v1/recommend?model=glm-5.3-flash&priority=balanced&client=claude-code',
+    desc: 'Returns primary route, multi-provider failovers, and ready-to-paste client config.',
+  },
+  {
+    id: 'quality-rank',
+    label: 'Quality & Price/Perf',
+    path: '/api/v1/quality?metric=intelligence&limit=15',
+    desc: 'Canonical uncensored models ranked by Artificial Analysis Intelligence Index.',
+  },
+  {
+    id: 'kbf-receipts',
+    label: 'KBF Audit & Receipts',
+    path: '/api/v1/kbf?include_receipts=true',
+    desc: 'Ed25519 signed KBF canary receipts and provider audit coverage.',
+  },
+  {
+    id: 'sla-telemetry',
+    label: 'Live SLA Telemetry',
+    path: '/api/v1/sla?zdr=true',
+    desc: 'Measured 24h uptime, TTFT, throughput, catalog RTT, and ZDR guarantees.',
+  },
+];
 
 function safeHref(url) {
   try {
@@ -113,7 +197,7 @@ function syncUrl() {
 }
 
 function setActiveView(view, { skipUrl = false } = {}) {
-  const validView = ['index', 'config', 'latency'].includes(view) ? view : 'index';
+  const validView = ['index', 'providers', 'rewards', 'api', 'config', 'latency'].includes(view) ? view : 'index';
   uiState.view = validView;
 
   for (const btn of document.querySelectorAll('.tab-btn')) {
@@ -122,7 +206,7 @@ function setActiveView(view, { skipUrl = false } = {}) {
     btn.setAttribute('aria-selected', active ? 'true' : 'false');
   }
 
-  for (const panelId of ['panel-index', 'panel-config', 'panel-latency']) {
+  for (const panelId of ['panel-index', 'panel-providers', 'panel-rewards', 'panel-api', 'panel-config', 'panel-latency']) {
     const panel = document.getElementById(panelId);
     const matches = panelId === `panel-${validView}`;
     panel.hidden = !matches;
@@ -132,122 +216,297 @@ function setActiveView(view, { skipUrl = false } = {}) {
   if (!skipUrl) syncUrl();
 }
 
-function createProviderLockup(record) {
-  if (record.provider === 'malibu') {
+function createMalibuMarkCircle() {
+  const circle = el('span', 'malibu-mark-circle');
+  const img = document.createElement('img');
+  img.src = '/malibu-logo-mark.png';
+  img.width = 17;
+  img.height = 17;
+  img.alt = '';
+  img.setAttribute('aria-hidden', 'true');
+  circle.appendChild(img);
+  return circle;
+}
+
+function createProviderLockup(providerId, label) {
+  if (providerId === 'malibu') {
     const wrap = el('span', 'provider-malibu-lockup');
-    const img = document.createElement('img');
-    img.src = '/malibu-logo-mark.png';
-    img.width = 15;
-    img.height = 15;
-    img.alt = '';
-    img.setAttribute('aria-hidden', 'true');
     const wordmark = el('span', 'malibu-wordmark');
     wordmark.setAttribute('translate', 'no');
     wordmark.appendChild(document.createTextNode('Malibu'));
     const dot = el('span', 'malibu-period');
     dot.setAttribute('aria-hidden', 'true');
     wordmark.appendChild(dot);
-    wrap.append(img, wordmark);
+    wrap.append(createMalibuMarkCircle(), wordmark);
     return wrap;
   }
-  return el('span', 'provider-name', record.provider_label);
+  return el('span', 'provider-name', label);
 }
 
-function createTrustPill(providerId) {
-  const trust = getProviderTrust(providerId);
-  const tierClass = trust.tier === 'high' ? 'trust-high' : trust.tier === 'mid' ? 'trust-mid' : 'trust-low';
-  const btn = el('button', `trust-pill ${tierClass}`);
+function effectiveVotesMap() {
+  const merged = {};
+  const keys = new Set([...Object.keys(serverVotes || {}), ...Object.keys(userVotes || {})]);
+  for (const id of keys) {
+    const sv = serverVotes?.[id] || { upvotes: 0, downvotes: 0 };
+    const uv = userVotes?.[id] || null;
+    const up = Math.max(0, Number(sv.upvotes) || 0, uv === 'upvote' ? 1 : 0);
+    const down = Math.max(0, Number(sv.downvotes) || 0, uv === 'downvote' ? 1 : 0);
+    const total = up + down;
+    merged[id] = {
+      upvotes: up,
+      downvotes: down,
+      total_votes: total,
+      score: total > 0 ? Number((1 + 4 * (up / total)).toFixed(1)) : null,
+    };
+  }
+  return merged;
+}
+
+async function fetchCommunityVotes() {
+  try {
+    const res = await fetch('/api/v1/votes', { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data?.votes && typeof data.votes === 'object') {
+      serverVotes = data.votes;
+    }
+  } catch {
+    // non-fatal when offline
+  }
+}
+
+async function toggleProviderUpvote(providerId) {
+  const prev = userVotes[providerId] || null;
+  const action = prev === 'upvote' ? 'remove' : 'upvote';
+
+  // Optimistic local state update
+  const cur = serverVotes[providerId] || { upvotes: 0, downvotes: 0, total_votes: 0, score: null };
+  let nextUp = cur.upvotes || 0;
+  if (prev === 'upvote') nextUp = Math.max(0, nextUp - 1);
+  if (action === 'upvote') nextUp += 1;
+
+  if (action === 'remove') delete userVotes[providerId];
+  else userVotes[providerId] = action;
+  saveUserVotes();
+
+  const nextTotal = nextUp + (cur.downvotes || 0);
+  serverVotes[providerId] = {
+    upvotes: nextUp,
+    downvotes: cur.downvotes || 0,
+    total_votes: nextTotal,
+    score: nextTotal > 0 ? Number((1 + 4 * (nextUp / nextTotal)).toFixed(1)) : null,
+  };
+
+  renderProviderWall();
+  renderRowsAndCards();
+  renderProvidersDirectory();
+
+  try {
+    const res = await fetch('/api/v1/votes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ provider: providerId, action, previous: prev }),
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (json?.votes) {
+        serverVotes = json.votes;
+        renderProviderWall();
+        renderRowsAndCards();
+        renderProvidersDirectory();
+      }
+    }
+  } catch {
+    // keep optimistic local state
+  }
+}
+
+function createUpvoteControl(providerId, { showRatingText = true } = {}) {
+  const votesMap = effectiveVotesMap();
+  const trust = getProviderTrust(providerId, votesMap);
+  const isVoted = userVotes[providerId] === 'upvote';
+
+  const wrap = el('span', 'upvote-wrap');
+  const btn = el('button', `upvote-btn${isVoted ? ' is-voted' : ''}`);
   btn.type = 'button';
-  btn.title = `${trust.label} trust score: ${trust.score.toFixed(1)}/5.0 (${trust.badge}) — click for breakdown`;
-  btn.setAttribute('aria-label', `${trust.label} trust score ${trust.score.toFixed(1)} out of 5, view breakdown`);
-  const star = el('span', null, '★');
-  star.setAttribute('aria-hidden', 'true');
-  const val = el('span', null, trust.score.toFixed(1));
-  btn.append(star, val);
-  btn.addEventListener('click', () => openTrustDialog(providerId));
-  return btn;
+  btn.setAttribute('aria-pressed', isVoted ? 'true' : 'false');
+  btn.setAttribute('aria-label', `${isVoted ? 'Remove upvote from' : 'Upvote'} ${trust.label} (${trust.upvotes} upvotes)`);
+  btn.title = isVoted ? 'Click to remove your upvote' : 'Upvote this provider';
+  btn.textContent = `▲ ${trust.upvotes}`;
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleProviderUpvote(providerId);
+  });
+  wrap.appendChild(btn);
+
+  if (showRatingText && trust.score != null) {
+    wrap.appendChild(el('span', 'upvote-rating-txt', `${trust.score.toFixed(1)}★`));
+  }
+  return wrap;
 }
 
-function openTrustDialog(providerId = 'malibu') {
-  const dialog = document.getElementById('trust-dialog');
-  const body = document.getElementById('trust-dialog-body');
-  const trust = getProviderTrust(providerId);
+function renderProviderWall() {
+  const grid = document.getElementById('provider-wall-grid');
+  const showAllBtn = document.getElementById('wall-show-all-btn');
+  if (!grid || !lastPayloadMeta) return;
 
-  const hero = el('div', `trust-hero-card${providerId === 'malibu' ? ' is-malibu' : ''}`);
+  const votesMap = effectiveVotesMap();
+  const stats = buildProviderStats(lastPayloadMeta, votesMap);
+
+  stats.sort((a, b) => {
+    if (wallSort === 'cheapest') {
+      const pa = a.metrics.cheapest_output_usd_per_mtok ?? 1e9;
+      const pb = b.metrics.cheapest_output_usd_per_mtok ?? 1e9;
+      if (pa !== pb) return pa - pb;
+      return b.metrics.indexed_models - a.metrics.indexed_models;
+    }
+    if (wallSort === 'votes') {
+      if (b.trust.upvotes !== a.trust.upvotes) return b.trust.upvotes - a.trust.upvotes;
+      return b.metrics.indexed_models - a.metrics.indexed_models;
+    }
+    if (b.metrics.indexed_models !== a.metrics.indexed_models) {
+      return b.metrics.indexed_models - a.metrics.indexed_models;
+    }
+    return a.label.localeCompare(b.label);
+  });
+
+  if (showAllBtn) {
+    showAllBtn.classList.toggle('is-active', !uiState.provider);
+    showAllBtn.textContent = `All Providers (${allRecords.length})`;
+  }
+
+  const frag = document.createDocumentFragment();
+  for (const p of stats) {
+    const isSelected = uiState.provider === p.id;
+    const card = el('article', `provider-wall-card${isSelected ? ' is-selected' : ''}`);
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+    card.title = `Filter models to ${p.label} (${p.metrics.indexed_models} routes)`;
+
+    const selectProvider = () => {
+      uiState.provider = uiState.provider === p.id ? '' : p.id;
+      updateControlsFromState();
+      syncUrl();
+      renderProviderWall();
+      renderRowsAndCards();
+    };
+    card.addEventListener('click', selectProvider);
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        selectProvider();
+      }
+    });
+
+    const top = el('div', 'pw-top');
+    const nameWrap = el('div', 'pw-name-wrap');
+    const dot = el('span', `pw-dot${p.metrics.indexed_models > 0 ? '' : ' is-idle'}`);
+    dot.setAttribute('aria-hidden', 'true');
+    nameWrap.appendChild(dot);
+    if (p.id === 'malibu') {
+      nameWrap.appendChild(createMalibuMarkCircle());
+      const wm = el('span', 'malibu-wordmark pw-name-text');
+      wm.setAttribute('translate', 'no');
+      wm.appendChild(document.createTextNode('Malibu'));
+      const period = el('span', 'malibu-period');
+      period.setAttribute('aria-hidden', 'true');
+      wm.appendChild(period);
+      nameWrap.appendChild(wm);
+    } else {
+      nameWrap.appendChild(el('span', 'pw-name-text', p.label));
+    }
+    const countPill = el('span', 'pw-count', String(p.metrics.indexed_models));
+    top.append(nameWrap, countPill);
+
+    const bottom = el('div', 'pw-bottom');
+    const tags = el('div', 'pw-tags');
+    if (p.metrics.cheapest_output_usd_per_mtok != null) {
+      tags.appendChild(el('span', 'pw-tag', `Min ${fmtPrice(p.metrics.cheapest_output_usd_per_mtok)}`));
+    }
+    if (p.sla_profile.tee_attestation) tags.appendChild(el('span', 'pw-tag', 'TEE'));
+    if (p.sla_profile.kbf_supported) tags.appendChild(el('span', 'pw-tag', 'KBF'));
+    if (p.metrics.free_daily_models > 0) tags.appendChild(el('span', 'pw-tag', 'Free'));
+    else if (p.sla_profile.zdr_policy) tags.appendChild(el('span', 'pw-tag', 'ZDR'));
+    if (tags.children.length === 0) {
+      tags.appendChild(el('span', 'pw-tag', p.metrics.indexed_models ? 'API' : 'Deprecated'));
+    }
+
+    bottom.append(tags, createUpvoteControl(p.id, { showRatingText: false }));
+    card.append(top, bottom);
+    frag.appendChild(card);
+  }
+
+  grid.replaceChildren(frag);
+}
+
+function openKbfDialog(record) {
+  const dialog = document.getElementById('kbf-dialog');
+  const body = document.getElementById('kbf-dialog-body');
+  const kbf = record?.kbf || {};
+  const checks = kbf.checks || {};
+
+  const hero = el('div', `trust-hero-card${record.provider === 'malibu' ? ' is-malibu' : ''}`);
   const head = el('div', 'trust-hero-head');
   const titleWrap = el('div', 'trust-hero-title');
-  if (providerId === 'malibu') {
-    const img = document.createElement('img');
-    img.src = '/malibu-logo-mark.png';
-    img.width = 20;
-    img.height = 20;
-    img.alt = '';
-    img.setAttribute('aria-hidden', 'true');
-    titleWrap.appendChild(img);
-  }
-  titleWrap.appendChild(el('span', null, `${trust.label} · ${trust.badge}`));
-  const scoreBadge = el('span', 'trust-hero-score', `${trust.score.toFixed(1)} / 5.0`);
+  titleWrap.appendChild(el('span', null, `${record.display_name || record.model_id} (${record.provider_label})`));
+  const statusTxt = String(kbf.status || 'not_audited').toUpperCase();
+  const scoreBadge = el('span', 'trust-hero-score', `${statusTxt}${kbf.verdict ? ` · ${kbf.verdict}` : ''}`);
   head.append(titleWrap, scoreBadge);
   hero.appendChild(head);
-  hero.appendChild(el('p', 'trust-hero-notes', trust.notes));
 
-  const barsGrid = el('div', 'trust-bars');
-  for (const c of TRUST_CRITERIA) {
-    const val = trust.criteria?.[c.key] ?? 0.5;
-    const item = el('div', 'trust-bar-item');
-    const row = el('div', 'trust-bar-label-row');
-    row.append(el('span', null, c.label), el('span', 'mono tabular', `${val.toFixed(1)} / 1.0`));
-    const track = el('div', 'trust-bar-track');
-    const fill = el('div', `trust-bar-fill${val >= 0.9 ? ' is-high' : ''}`);
-    fill.style.width = `${Math.round(val * 100)}%`;
-    track.appendChild(fill);
-    item.append(row, track);
-    barsGrid.appendChild(item);
-  }
-  hero.appendChild(barsGrid);
-
-  const allTable = el('table', 'trust-all-table');
-  const thead = document.createElement('thead');
-  const hr = document.createElement('tr');
-  hr.append(
-    el('th', null, 'Provider'),
-    el('th', null, 'Tier'),
-    el('th', 'num', 'Pricing'),
-    el('th', 'num', 'Privacy'),
-    el('th', 'num', 'Provenance'),
-    el('th', 'num', 'Free Access'),
-    el('th', 'num', 'API'),
-    el('th', 'num', 'Total'),
-  );
-  thead.appendChild(hr);
-  allTable.appendChild(thead);
-
-  const tbody = document.createElement('tbody');
-  const sortedProviders = Object.values(PROVIDER_TRUST_SCORES).sort((a, b) => b.score - a.score);
-  for (const p of sortedProviders) {
-    const tr = document.createElement('tr');
-    if (p.id === providerId) tr.classList.add('is-active-provider');
-    tr.append(
-      el('td', null, p.label),
-      el('td', null, p.badge),
-      el('td', 'num', p.criteria.pricing.toFixed(1)),
-      el('td', 'num', p.criteria.privacy.toFixed(1)),
-      el('td', 'num', p.criteria.provenance.toFixed(1)),
-      el('td', 'num', p.criteria.onboarding.toFixed(1)),
-      el('td', 'num', p.criteria.api.toFixed(1)),
-      el('td', 'num', p.score.toFixed(1)),
-    );
-    tbody.appendChild(tr);
-  }
-  allTable.appendChild(tbody);
-
-  const disclosure = el(
-    'p',
-    'trust-disclosure',
-    'UncensoredIndex is MIT open-source and sponsored by Malibu. Scores reflect verifiable public pricing feeds, deposit fee clarity, hardware TEE attestation endpoints, open-weight provenance, and free API onboarding.',
+  const metaLine = [
+    kbf.verified_routes != null ? `Verified routes: ${kbf.verified_routes}` : null,
+    kbf.failing_routes != null ? `Failing routes: ${kbf.failing_routes}` : null,
+    kbf.checked_at ? `Checked: ${fmtTimestamp(kbf.checked_at)}` : null,
+    kbf.expires_at ? `Expires: ${fmtTimestamp(kbf.expires_at)}` : null,
+    kbf.signer_pinned ? 'Ed25519 signer pinned' : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  hero.appendChild(
+    el(
+      'p',
+      'trust-hero-notes',
+      metaLine ||
+        'Knowledge Boundary as Fingerprint probes renewable boundary queries with statistical binomial bounds to detect silent model substitution.',
+    ),
   );
 
-  body.replaceChildren(hero, allTable, disclosure);
+  const grid = el('div', 'kbf-checks-grid');
+  const checkItems = [
+    ['KBF Fingerprint', checks.kbf_verdict || (kbf.passed ? 'SAME' : '--'), checks.kbf_passed !== false],
+    ['Assay Purity', checks.assay_purity || '--', checks.assay_passed !== false],
+    ['Prompt Bloat', checks.prompt_bloat_passed == null ? '--' : checks.prompt_bloat_passed ? 'PASS' : 'FAIL', checks.prompt_bloat_passed !== false],
+    ['Stream Integrity', checks.stream_integrity_passed == null ? '--' : checks.stream_integrity_passed ? 'PASS' : 'FAIL', checks.stream_integrity_passed !== false],
+    ['Tool Calls', checks.tool_call_integrity_passed == null ? '--' : checks.tool_call_integrity_passed ? 'PASS' : 'FAIL', checks.tool_call_integrity_passed !== false],
+    ['Billing Integrity', checks.completion_billing_passed == null ? '--' : checks.completion_billing_passed ? 'PASS' : 'FAIL', checks.completion_billing_passed !== false],
+  ];
+
+  for (const [label, stateText, ok] of checkItems) {
+    const card = el('div', 'kbf-check-card');
+    card.append(el('span', null, label), el('span', `kbf-check-state${ok ? '' : ' is-fail'}`, stateText));
+    grid.appendChild(card);
+  }
+  hero.appendChild(grid);
+
+  const actions = el('div', 'preset-note-row');
+  actions.style.marginTop = '14px';
+  const verifyHref = safeHref(kbf.verify_url);
+  if (verifyHref) {
+    const link = el('a', 'btn-primary btn-sm', 'Inspect Live Receipts on Malibu Verify');
+    link.href = verifyHref;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    actions.appendChild(link);
+  }
+  const apiLink = el('a', 'btn-secondary btn-sm', 'Query /api/v1/kbf');
+  apiLink.href = `/api/v1/kbf?model=${encodeURIComponent(record.model_id)}&include_receipts=true`;
+  apiLink.target = '_blank';
+  apiLink.rel = 'noopener noreferrer';
+  actions.appendChild(apiLink);
+
+  body.replaceChildren(hero, actions);
   if (typeof dialog.showModal === 'function') {
     dialog.showModal();
   }
@@ -261,8 +520,35 @@ function createStatusBadge(record) {
   return null;
 }
 
+function createKbfBadge(record) {
+  const status = record?.kbf?.status;
+  if (!status || status === 'not_audited' || status === 'not_tracked') return null;
+  let label = 'KBF';
+  let cls = 'badge-kbf';
+  if (status === 'verified') {
+    label = 'KBF Verified';
+  } else if (status === 'degraded' && record.kbf?.passed) {
+    label = 'KBF Pass (Degraded)';
+    cls += ' is-degraded';
+  } else if (status === 'unverified') {
+    label = 'KBF Unverified';
+    cls += ' is-degraded';
+  } else {
+    label = `KBF ${status}`;
+    cls += ' is-fail';
+  }
+  const btn = el('button', cls, label);
+  btn.type = 'button';
+  btn.title = 'Inspect Knowledge Boundary as Fingerprint (KBF) receipt checks';
+  btn.addEventListener('click', () => openKbfDialog(record));
+  return btn;
+}
+
 function createAccessBadges(record) {
   const wrap = el('div', 'badges-wrap');
+
+  const kbfBadge = createKbfBadge(record);
+  if (kbfBadge) wrap.appendChild(kbfBadge);
 
   if (record.tee_verified) {
     const href = safeHref(record.verify_url);
@@ -276,6 +562,19 @@ function createAccessBadges(record) {
     } else {
       wrap.appendChild(el('span', 'badge badge-tee', 'TEE Verified'));
     }
+  }
+
+  if (record.zdr) {
+    const z = el('span', 'badge badge-zdr', 'ZDR');
+    z.title = 'Zero Data Retention policy';
+    wrap.appendChild(z);
+  }
+
+  const uptime = getUptimeScore(record);
+  if (uptime != null) {
+    const u = el('span', 'badge badge-sla', `${uptime.toFixed(uptime >= 99.95 ? 2 : 1)}% SLA`);
+    u.title = record.sla?.uptime_24h_pct != null ? 'Measured 24h uptime' : 'Published provider SLA';
+    wrap.appendChild(u);
   }
 
   if (isFreeDailyApiRecord(record)) {
@@ -307,6 +606,37 @@ function createAccessBadges(record) {
   }
 
   return wrap;
+}
+
+function createQualityCell(record) {
+  const td = el('td', 'num quality-cell');
+  const q = record.quality;
+  if (!q) {
+    td.appendChild(el('span', 'price-val is-muted', '--'));
+    return td;
+  }
+  const aa = q.intelligence_index;
+  const comp = q.composite_score;
+  const val = aa != null ? aa : comp;
+  if (val == null) {
+    td.appendChild(el('span', 'price-val is-muted', '--'));
+    return td;
+  }
+  const isAa = aa != null;
+  const pill = el('span', `quality-pill${isAa ? '' : ' is-composite'}`, `${isAa ? 'AA' : 'Q'} ${Number(val).toFixed(1)}`);
+  const parts = [];
+  if (q.matched_model) parts.push(`Matched: ${q.matched_model}`);
+  if (q.coding_index != null) parts.push(`Coding: ${q.coding_index}`);
+  if (q.math_index != null) parts.push(`Math: ${q.math_index}`);
+  if (q.hle != null) parts.push(`HLE: ${(q.hle * 100).toFixed(1)}%`);
+  if (q.gpqa != null) parts.push(`GPQA: ${(q.gpqa * 100).toFixed(1)}%`);
+  if (q.note) parts.push(q.note);
+  pill.title = parts.join(' · ');
+  td.appendChild(pill);
+  if (q.basis) {
+    td.appendChild(el('span', 'quality-sub', q.basis === 'direct' ? 'direct' : 'base ckpt'));
+  }
+  return td;
 }
 
 function copyTextWithFeedback(text, btn, defaultLabel, copiedLabel = 'Copied') {
@@ -347,7 +677,6 @@ function togglePin(key) {
 function compareCanonicalRoutes(canonicalSlug) {
   const bucket = routeIndex.get(canonicalSlug);
   if (!bucket || bucket.records.length < 2) return;
-  // Pick cheapest record per provider first (up to 4)
   const byProvider = new Map();
   const sorted = [...bucket.records].sort(
     (a, b) => (a.output_usd_per_mtok ?? 1e9) - (b.output_usd_per_mtok ?? 1e9),
@@ -417,17 +746,129 @@ function renderPriceCell({ value, cap, isLowest, extraTag = null, subNote = null
   return td;
 }
 
+function renderGroupedModelsTable(enriched) {
+  const tbody = document.getElementById('grouped-tbody');
+  const byCanon = new Map();
+
+  for (const { record } of enriched) {
+    const slug = record.canonical_model || record.model_id;
+    let bucket = byCanon.get(slug);
+    if (!bucket) {
+      bucket = {
+        canonical_model: slug,
+        display_name: record.display_name || slug,
+        family: record.family || 'Other',
+        quality: record.quality || null,
+        records: [],
+      };
+      byCanon.set(slug, bucket);
+    }
+    if (!bucket.quality && record.quality) bucket.quality = record.quality;
+    bucket.records.push(record);
+  }
+
+  const groups = [...byCanon.values()].map((g) => {
+    const sorted = [...g.records].sort((a, b) => (a.output_usd_per_mtok ?? 1e9) - (b.output_usd_per_mtok ?? 1e9));
+    const priced = sorted.filter((r) => r.output_usd_per_mtok != null && r.output_usd_per_mtok > 0);
+    const minOut = priced.length ? priced[0].output_usd_per_mtok : null;
+    const maxOut = priced.length ? priced[priced.length - 1].output_usd_per_mtok : null;
+    const spreadPct = minOut && maxOut && maxOut > minOut ? Math.round(((maxOut - minOut) / minOut) * 100) : 0;
+    const providers = new Set(sorted.map((r) => r.provider));
+    return { ...g, sorted, minOut, spreadPct, providerCount: providers.size };
+  });
+
+  groups.sort((a, b) => {
+    if (b.providerCount !== a.providerCount) return b.providerCount - a.providerCount;
+    return (a.minOut ?? 1e9) - (b.minOut ?? 1e9);
+  });
+
+  if (!groups.length) {
+    const tr = document.createElement('tr');
+    const td = el('td', 'empty-cell', 'No matching canonical models for these filters.');
+    td.colSpan = 6;
+    tr.appendChild(td);
+    tbody.replaceChildren(tr);
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+  for (const g of groups) {
+    const tr = document.createElement('tr');
+
+    const modelTd = el('td', 'model-cell');
+    const titleRow = el('div', 'model-title-row');
+    titleRow.appendChild(el('span', 'model-name', g.display_name));
+    titleRow.appendChild(el('span', 'badge badge-quant', `${g.providerCount} provider${g.providerCount === 1 ? '' : 's'}`));
+    modelTd.appendChild(titleRow);
+    modelTd.appendChild(el('div', 'mono', g.canonical_model));
+    modelTd.lastChild.style.fontSize = '0.72rem';
+    modelTd.lastChild.style.color = 'var(--ink-muted)';
+    tr.appendChild(modelTd);
+
+    tr.appendChild(createQualityCell({ quality: g.quality }));
+    tr.appendChild(el('td', 'num mono tabular', fmtPrice(g.minOut)));
+    tr.appendChild(el('td', 'num mono tabular', g.spreadPct > 0 ? `+${g.spreadPct}%` : '--'));
+
+    const provsTd = document.createElement('td');
+    const pillsWrap = el('div', 'grouped-pills-wrap');
+    const seenProv = new Set();
+    for (const r of g.sorted) {
+      if (seenProv.has(r.provider)) continue;
+      seenProv.add(r.provider);
+      const isCheapest = g.minOut != null && r.output_usd_per_mtok === g.minOut;
+      const pill = el('button', `grouped-prov-pill${isCheapest ? ' is-cheapest' : ''}`);
+      pill.type = 'button';
+      pill.title = `Send ${r.provider_label} (${r.model_id}) to Client Config`;
+      pill.appendChild(el('span', null, r.provider_label));
+      pill.appendChild(el('span', 'grouped-prov-price', fmtPrice(r.output_usd_per_mtok)));
+      pill.addEventListener('click', () => sendRecordToConfig(r));
+      pillsWrap.appendChild(pill);
+    }
+    provsTd.appendChild(pillsWrap);
+    tr.appendChild(provsTd);
+
+    const actTd = document.createElement('td');
+    if (g.providerCount > 1) {
+      const cmpBtn = el('button', 'route-compare-btn', `Compare ${g.providerCount}`);
+      cmpBtn.type = 'button';
+      cmpBtn.addEventListener('click', () => compareCanonicalRoutes(g.canonical_model));
+      actTd.appendChild(cmpBtn);
+    } else {
+      const cfgBtn = el('button', 'row-action-btn', 'Config');
+      cfgBtn.type = 'button';
+      cfgBtn.addEventListener('click', () => sendRecordToConfig(g.sorted[0]));
+      actTd.appendChild(cfgBtn);
+    }
+    tr.appendChild(actTd);
+
+    frag.appendChild(tr);
+  }
+
+  tbody.replaceChildren(frag);
+}
+
 function renderRowsAndCards() {
   const workload = getEffectiveWorkload(uiState);
-  const enriched = filterAndSortRecords(allRecords, uiState, workload);
+  const votesMap = effectiveVotesMap();
+  const enriched = filterAndSortRecords(allRecords, uiState, workload, votesMap);
 
   const countEl = document.getElementById('match-count');
-  countEl.textContent = `${enriched.length} of ${allRecords.length} models`;
+  countEl.textContent = `${enriched.length} of ${allRecords.length} routes`;
+
+  const routesShell = document.getElementById('routes-table-shell');
+  const groupedShell = document.getElementById('grouped-table-shell');
+  if (uiState.mode === 'grouped') {
+    routesShell.hidden = true;
+    groupedShell.hidden = false;
+    renderGroupedModelsTable(enriched);
+  } else {
+    routesShell.hidden = false;
+    groupedShell.hidden = true;
+  }
 
   const tbody = document.getElementById('index-tbody');
   const mobileWrap = document.getElementById('mobile-cards');
 
-  // Update sort indicators on headers & select
   for (const th of document.querySelectorAll('#index-table thead th.sortable')) {
     const key = th.dataset.sort;
     const isSorted = uiState.sort === key;
@@ -438,14 +879,34 @@ function renderRowsAndCards() {
 
   if (!enriched.length) {
     const tr = document.createElement('tr');
-    const td = el('td', 'empty-cell', 'No matching models for these filters. Try clearing one of the active pills or search text.');
-    td.colSpan = 11;
+    const td = el('td', 'empty-cell');
+    td.colSpan = 12;
+    const emptyWrap = el('div', 'empty-cta-wrap');
+    emptyWrap.appendChild(
+      el(
+        'span',
+        null,
+        uiState.q
+          ? `No indexed model matched "${uiState.q}".`
+          : 'No matching models for these filters. Try clearing one of the active pills or search text.',
+      ),
+    );
+    const subBtn = el(
+      'button',
+      'btn-coral btn-sm',
+      uiState.q ? `Submit "${uiState.q}" & Earn up to 500 Coins` : 'Submit Missing Provider / Model (+500 Coins)',
+    );
+    subBtn.type = 'button';
+    subBtn.addEventListener('click', () => openSubmitDialog({ prefill: uiState.q }));
+    emptyWrap.appendChild(subBtn);
+    td.appendChild(emptyWrap);
     tr.appendChild(td);
     tbody.replaceChildren(tr);
 
-    mobileWrap.replaceChildren(
-      el('div', 'empty-inline', 'No matching models for these filters.'),
-    );
+    const mEmpty = el('div', 'empty-inline');
+    mEmpty.appendChild(emptyWrap.cloneNode(true));
+    mEmpty.querySelector('button')?.addEventListener('click', () => openSubmitDialog({ prefill: uiState.q }));
+    mobileWrap.replaceChildren(mEmpty);
     return;
   }
 
@@ -466,9 +927,7 @@ function renderRowsAndCards() {
     const cachePct = computeCacheSavingsPct(r);
     const isLowestOut = minPaidOut != null && r.output_usd_per_mtok === minPaidOut;
 
-    // Desktop row
     const tr = document.createElement('tr');
-    if (r.provider === 'malibu') tr.classList.add('is-malibu');
     if (isPinned) tr.classList.add('is-pinned');
 
     const pinTd = el('td', 'pin-cell');
@@ -515,13 +974,14 @@ function renderRowsAndCards() {
     tr.appendChild(modelTd);
 
     const provTd = el('td', 'provider-cell');
-    provTd.appendChild(createProviderLockup(r));
+    provTd.appendChild(createProviderLockup(r.provider, r.provider_label));
     tr.appendChild(provTd);
 
-    const trustTd = document.createElement('td');
-    trustTd.appendChild(createTrustPill(r.provider));
-    tr.appendChild(trustTd);
+    const voteTd = document.createElement('td');
+    voteTd.appendChild(createUpvoteControl(r.provider));
+    tr.appendChild(voteTd);
 
+    tr.appendChild(createQualityCell(r));
     tr.appendChild(renderPriceCell({ value: r.input_usd_per_mtok, cap: inCap, isLowest: false }));
 
     const cachedTag = cachePct ? el('span', 'discount-tag', `-${cachePct}%`) : null;
@@ -540,7 +1000,7 @@ function renderRowsAndCards() {
     if (workloadCost) {
       costTd.appendChild(el('span', 'price-val', fmtCost(workloadCost.totalUsd)));
       if (isFreeDailyApiRecord(r)) {
-        costTd.appendChild(el('span', 'cost-sub', '1M/day free pool'));
+        costTd.appendChild(el('span', 'cost-sub', r.provider === 'malibu' ? '1M/day free pool' : 'free tier'));
       } else if (!workloadCost.usedCacheDiscount && workload.cachedShare > 0 && r.cached_usd_per_mtok == null) {
         costTd.appendChild(el('span', 'cost-sub', 'no cache rate'));
       }
@@ -570,7 +1030,7 @@ function renderRowsAndCards() {
     frag.appendChild(tr);
 
     // Mobile card
-    const card = el('article', `mobile-card${r.provider === 'malibu' ? ' is-malibu' : ''}${isPinned ? ' is-pinned' : ''}`);
+    const card = el('article', `mobile-card${isPinned ? ' is-pinned' : ''}`);
     const cardHead = el('div', 'mobile-card-head');
     const headLeft = document.createElement('div');
     const mTitle = href ? el('a', 'model-name', r.display_name || r.model_id) : el('span', 'model-name', r.display_name || r.model_id);
@@ -581,8 +1041,8 @@ function renderRowsAndCards() {
     }
     headLeft.appendChild(mTitle);
     const mSub = el('div', 'model-sub-row');
-    mSub.appendChild(createProviderLockup(r));
-    mSub.appendChild(createTrustPill(r.provider));
+    mSub.appendChild(createProviderLockup(r.provider, r.provider_label));
+    mSub.appendChild(createUpvoteControl(r.provider));
     if (statusBadge) mSub.appendChild(statusBadge.cloneNode(true));
     headLeft.appendChild(mSub);
     headLeft.appendChild(el('div', 'mono', r.model_id));
@@ -598,6 +1058,7 @@ function renderRowsAndCards() {
     cardHead.append(headLeft, mPin);
     card.appendChild(cardHead);
 
+    const qScore = getQualityScore(r);
     const mGrid = el('div', 'mobile-metrics');
     const metricPairs = [
       ['In / 1M', fmtPrice(r.input_usd_per_mtok)],
@@ -605,7 +1066,7 @@ function renderRowsAndCards() {
       ['Out / 1M', fmtPrice(r.output_usd_per_mtok)],
       ['Est. Cost', workloadCost ? fmtCost(workloadCost.totalUsd) : '--'],
       ['Context', fmtContext(r.context_window)],
-      ['Family', r.family || 'Other'],
+      ['Quality', qScore != null ? `${r.quality?.intelligence_index != null ? 'AA ' : 'Q '}${qScore.toFixed(1)}` : '--'],
     ];
     for (const [lbl, val] of metricPairs) {
       const box = el('div', 'mobile-metric');
@@ -635,6 +1096,243 @@ function renderRowsAndCards() {
 
   tbody.replaceChildren(frag);
   mobileWrap.replaceChildren(mobileFrag);
+}
+
+function renderProvidersDirectory() {
+  if (!lastPayloadMeta) return;
+  const votesMap = effectiveVotesMap();
+  const stats = buildProviderStats(lastPayloadMeta, votesMap).sort((a, b) => {
+    if (b.trust.upvotes !== a.trust.upvotes) return b.trust.upvotes - a.trust.upvotes;
+    return b.metrics.indexed_models - a.metrics.indexed_models;
+  });
+  const tbody = document.getElementById('providers-tbody');
+  const mobileWrap = document.getElementById('providers-mobile-cards');
+  const countTab = document.getElementById('tab-count-providers');
+  if (countTab) countTab.textContent = String(stats.length);
+
+  const frag = document.createDocumentFragment();
+  const mFrag = document.createDocumentFragment();
+
+  for (const p of stats) {
+    const tr = document.createElement('tr');
+
+    const nameTd = document.createElement('td');
+    const link = el('a', 'model-name');
+    link.href = safeHref(p.website) || '#';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.appendChild(createProviderLockup(p.id, p.label));
+    nameTd.appendChild(link);
+    nameTd.appendChild(el('span', 'provider-meta-sub mono', p.api_base_url));
+    tr.appendChild(nameTd);
+
+    const voteTd = document.createElement('td');
+    voteTd.appendChild(createUpvoteControl(p.id));
+    tr.appendChild(voteTd);
+
+    const modelsCountTxt = p.metrics.indexed_models
+      ? `${p.metrics.indexed_models}${p.sync.total_upstream_uncensored ? ` / ${p.sync.total_upstream_uncensored}` : ''}`
+      : '0';
+    tr.appendChild(el('td', 'num tabular mono', modelsCountTxt));
+    tr.appendChild(el('td', 'num tabular mono', fmtPrice(p.metrics.cheapest_output_usd_per_mtok)));
+    tr.appendChild(el('td', 'num tabular mono', p.sync.catalog_rtt_ms != null ? `${p.sync.catalog_rtt_ms} ms` : '--'));
+
+    const slaVal = p.metrics.measured_uptime_24h_pct ?? p.sla_profile.published_sla_pct;
+    const slaTxt = slaVal != null
+      ? `${slaVal.toFixed(slaVal >= 99.95 ? 2 : 1)}%${p.metrics.measured_uptime_24h_pct != null ? ' (live)' : ' (SLA)'}`
+      : 'Best-effort';
+    tr.appendChild(el('td', 'num tabular mono', slaTxt));
+
+    const kbfTd = document.createElement('td');
+    if (p.sla_profile.kbf_supported) {
+      const kb = el(
+        'span',
+        'badge badge-free',
+        `${p.metrics.kbf_passing_models} passing (${p.metrics.kbf_verified_models} verified)`,
+      );
+      kbfTd.appendChild(kb);
+    } else {
+      kbfTd.appendChild(el('span', 'badge badge-quant', 'Not audited'));
+    }
+    tr.appendChild(kbfTd);
+
+    const protTd = document.createElement('td');
+    const chips = el('div', 'protocol-chips');
+    if (p.sla_profile.tee_attestation) chips.appendChild(el('span', 'badge badge-tee', 'TEE'));
+    if (p.sla_profile.zdr_policy) chips.appendChild(el('span', 'badge badge-zdr', 'ZDR'));
+    if (p.sla_profile.openai_compatible) chips.appendChild(el('span', 'badge badge-quant', 'OpenAI'));
+    if (p.sla_profile.anthropic_compatible) chips.appendChild(el('span', 'badge badge-quant', 'Anthropic'));
+    if (p.sla_profile.x402_supported) chips.appendChild(el('span', 'badge badge-free', 'x402'));
+    if (p.sla_profile.crypto_accepted) chips.appendChild(el('span', 'badge badge-payg', 'Crypto'));
+    protTd.appendChild(chips);
+    tr.appendChild(protTd);
+
+    tr.appendChild(el('td', null, p.sla_profile.fee_structure));
+
+    const actTd = document.createElement('td');
+    const viewBtn = el('button', 'row-action-btn', 'View Models');
+    viewBtn.type = 'button';
+    viewBtn.disabled = p.metrics.indexed_models === 0;
+    viewBtn.addEventListener('click', () => {
+      uiState.provider = p.id;
+      updateControlsFromState();
+      setActiveView('index');
+      renderProviderWall();
+      renderRowsAndCards();
+    });
+    actTd.appendChild(viewBtn);
+    tr.appendChild(actTd);
+
+    frag.appendChild(tr);
+
+    // Mobile card for provider
+    const card = el('article', 'mobile-card');
+    const cHead = el('div', 'mobile-card-head');
+    const left = document.createElement('div');
+    left.appendChild(createProviderLockup(p.id, p.label));
+    const sub = el('div', 'model-sub-row');
+    sub.appendChild(createUpvoteControl(p.id));
+    left.appendChild(sub);
+    const mViewBtn = viewBtn.cloneNode(true);
+    mViewBtn.addEventListener('click', () => {
+      uiState.provider = p.id;
+      updateControlsFromState();
+      setActiveView('index');
+      renderProviderWall();
+      renderRowsAndCards();
+    });
+    cHead.append(left, mViewBtn);
+    card.appendChild(cHead);
+
+    const grid = el('div', 'mobile-metrics');
+    for (const [lbl, val] of [
+      ['Models', modelsCountTxt],
+      ['Min Out/1M', fmtPrice(p.metrics.cheapest_output_usd_per_mtok)],
+      ['Catalog RTT', p.sync.catalog_rtt_ms != null ? `${p.sync.catalog_rtt_ms} ms` : '--'],
+      ['SLA / Uptime', slaTxt],
+    ]) {
+      const b = el('div', 'mobile-metric');
+      b.append(el('span', 'mobile-metric-label', lbl), el('span', 'mobile-metric-val', val));
+      grid.appendChild(b);
+    }
+    card.appendChild(grid);
+    card.appendChild(el('div', 'provider-meta-sub', p.sla_profile.fee_structure));
+    mFrag.appendChild(card);
+  }
+
+  tbody.replaceChildren(frag);
+  mobileWrap.replaceChildren(mFrag);
+}
+
+function initApiPlayground() {
+  const presetsWrap = document.getElementById('api-presets-row');
+  const queryInput = document.getElementById('api-query-input');
+  const runBtn = document.getElementById('api-run-btn');
+  const statusPill = document.getElementById('api-status-pill');
+  const latencyEl = document.getElementById('api-latency-ms');
+  const descEl = document.getElementById('api-endpoint-desc');
+  const snippetTabs = document.getElementById('api-snippet-tabs');
+  const snippetOut = document.getElementById('api-snippet-output');
+  const copySnippetBtn = document.getElementById('api-copy-snippet');
+  const copyJsonBtn = document.getElementById('api-copy-json');
+  const openRawLink = document.getElementById('api-open-raw');
+  const respOut = document.getElementById('api-response-output');
+
+  let currentLang = 'curl';
+
+  const buildSnippet = (path, lang) => {
+    const origin = window.location.origin || 'https://uncensoredindex.ai';
+    const fullUrl = `${origin}${path.startsWith('/') ? path : `/${path}`}`;
+    if (lang === 'js') {
+      return [
+        `const res = await fetch('${fullUrl}');`,
+        'const data = await res.json();',
+        'console.log(data);',
+      ].join('\n');
+    }
+    if (lang === 'python') {
+      return [
+        'import requests',
+        '',
+        `resp = requests.get('${fullUrl}', timeout=10)`,
+        'resp.raise_for_status()',
+        'print(resp.json())',
+      ].join('\n');
+    }
+    return `curl -s "${fullUrl}" | jq .`;
+  };
+
+  const syncSnippets = () => {
+    const raw = queryInput.value.trim() || '/api/v1/providers';
+    const norm = raw.startsWith('/api/v1') ? raw : `/api/v1/${raw.replace(/^\/+/, '')}`;
+    snippetOut.textContent = buildSnippet(norm, currentLang);
+    openRawLink.href = norm;
+  };
+
+  presetsWrap.replaceChildren();
+  for (const p of API_PRESETS) {
+    const btn = el('button', 'client-chip', p.label);
+    btn.type = 'button';
+    btn.addEventListener('click', () => {
+      queryInput.value = p.path;
+      descEl.textContent = p.desc;
+      for (const c of presetsWrap.querySelectorAll('.client-chip')) c.classList.remove('is-active');
+      btn.classList.add('is-active');
+      syncSnippets();
+      runQuery();
+    });
+    presetsWrap.appendChild(btn);
+  }
+
+  for (const tab of snippetTabs.querySelectorAll('.seg-btn')) {
+    tab.addEventListener('click', () => {
+      currentLang = tab.dataset.lang;
+      for (const b of snippetTabs.querySelectorAll('.seg-btn')) b.classList.toggle('is-active', b === tab);
+      syncSnippets();
+    });
+  }
+
+  async function runQuery() {
+    const raw = queryInput.value.trim() || '/api/v1/providers';
+    const norm = raw.startsWith('/api/v1') ? raw : `/api/v1/${raw.replace(/^\/+/, '')}`;
+    syncSnippets();
+    runBtn.disabled = true;
+    statusPill.className = 'api-status-pill';
+    statusPill.textContent = 'Running…';
+    const t0 = performance.now();
+    try {
+      const res = await fetch(norm, { headers: { Accept: 'application/json' } });
+      const ms = Math.round(performance.now() - t0);
+      latencyEl.textContent = `${ms} ms`;
+      const text = await res.text();
+      statusPill.className = `api-status-pill ${res.ok ? 'is-ok' : 'is-err'}`;
+      statusPill.textContent = `HTTP ${res.status}`;
+      try {
+        respOut.textContent = JSON.stringify(JSON.parse(text), null, 2);
+      } catch {
+        respOut.textContent = text;
+      }
+    } catch (err) {
+      statusPill.className = 'api-status-pill is-err';
+      statusPill.textContent = 'Network Error';
+      respOut.textContent = err.message;
+    } finally {
+      runBtn.disabled = false;
+    }
+  }
+
+  runBtn.addEventListener('click', runQuery);
+  queryInput.addEventListener('input', syncSnippets);
+  queryInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      runQuery();
+    }
+  });
+  copySnippetBtn.addEventListener('click', () => copyTextWithFeedback(snippetOut.textContent, copySnippetBtn, 'Copy Snippet'));
+  copyJsonBtn.addEventListener('click', () => copyTextWithFeedback(respOut.textContent, copyJsonBtn, 'Copy JSON'));
+
+  syncSnippets();
 }
 
 function renderCompareTray() {
@@ -685,6 +1383,7 @@ function renderCompareMatrix() {
     return;
   }
 
+  const votesMap = effectiveVotesMap();
   const workload = getEffectiveWorkload(uiState);
   const costs = rows.map((r) => computeWorkloadCost(r, workload)?.totalUsd ?? null);
   const validIn = rows.map((r) => r.input_usd_per_mtok).filter((v) => v != null);
@@ -692,14 +1391,17 @@ function renderCompareMatrix() {
   const validCached = rows.map((r) => r.cached_usd_per_mtok).filter((v) => v != null);
   const validCost = costs.filter((v) => v != null);
   const validCtx = rows.map((r) => r.context_window).filter((v) => v != null);
-  const trustScores = rows.map((r) => getProviderTrust(r.provider).score);
+  const upvoteCounts = rows.map((r) => getProviderTrust(r.provider, votesMap).upvotes);
+  const qualScores = rows.map((r) => getQualityScore(r));
+  const validQual = qualScores.filter((v) => v != null);
 
   const minIn = validIn.length ? Math.min(...validIn) : null;
   const minOut = validOut.length ? Math.min(...validOut) : null;
   const minCached = validCached.length ? Math.min(...validCached) : null;
   const minCost = validCost.length ? Math.min(...validCost) : null;
   const maxCtx = validCtx.length ? Math.max(...validCtx) : null;
-  const maxTrust = trustScores.length ? Math.max(...trustScores) : null;
+  const maxVotes = Math.max(...upvoteCounts);
+  const maxQual = validQual.length ? Math.max(...validQual) : null;
 
   const specs = [
     {
@@ -707,10 +1409,48 @@ function renderCompareMatrix() {
       vals: rows.map((r) => r.provider_label),
     },
     {
-      label: 'Provider Trust Score',
-      vals: rows.map((r) => `${getProviderTrust(r.provider).score.toFixed(1)} / 5.0 (${getProviderTrust(r.provider).badge})`),
-      raw: trustScores,
-      bestVal: maxTrust,
+      label: 'Community UpVotes',
+      vals: rows.map((r) => {
+        const t = getProviderTrust(r.provider, votesMap);
+        return t.total_votes > 0 ? `▲ ${t.upvotes} (${t.score.toFixed(1)}★)` : '▲ 0 (Unrated)';
+      }),
+      raw: upvoteCounts,
+      bestVal: maxVotes > 0 ? maxVotes : null,
+      mono: true,
+    },
+    {
+      label: 'Quality Benchmark',
+      vals: rows.map((r) => {
+        const s = getQualityScore(r);
+        if (s == null) return '--';
+        const prefix = r.quality?.intelligence_index != null ? 'AA ' : 'Q ';
+        return `${prefix}${s.toFixed(1)} (${r.quality?.basis === 'direct' ? 'direct' : 'base ckpt'})`;
+      }),
+      raw: qualScores,
+      bestVal: maxQual,
+      mono: true,
+    },
+    {
+      label: 'KBF Integrity',
+      vals: rows.map((r) => {
+        const st = r.kbf?.status || 'not_audited';
+        if (st === 'verified') return 'Verified (PASS)';
+        if (st === 'degraded' && r.kbf?.passed) return 'PASS (Degraded)';
+        return st;
+      }),
+      bestText: 'Verified (PASS)',
+    },
+    {
+      label: 'SLA & Speed',
+      vals: rows.map((r) => {
+        const up = getUptimeScore(r);
+        const bits = [];
+        if (up != null) bits.push(`${up.toFixed(1)}% uptime`);
+        if (r.sla?.ttft_ms != null) bits.push(`${r.sla.ttft_ms}ms TTFT`);
+        if (r.sla?.throughput_tps != null) bits.push(`${r.sla.throughput_tps} tok/s`);
+        if (r.sla?.catalog_rtt_ms != null) bits.push(`${r.sla.catalog_rtt_ms}ms RTT`);
+        return bits.join(' · ') || '--';
+      }),
       mono: true,
     },
     {
@@ -757,17 +1497,24 @@ function renderCompareMatrix() {
       mono: true,
     },
     {
-      label: 'Hardware TEE',
-      vals: rows.map((r) => (r.tee_verified ? 'Verified Enclave' : 'No')),
-      bestText: 'Verified Enclave',
+      label: 'Hardware TEE & ZDR',
+      vals: rows.map((r) => `${r.tee_verified ? 'TEE Enclave' : 'No TEE'} · ${r.zdr ? 'ZDR' : 'Standard retention'}`),
+      bestText: 'TEE Enclave · ZDR',
+    },
+    {
+      label: 'Capabilities',
+      vals: rows.map((r) => {
+        const c = r.capabilities || {};
+        const list = [];
+        if (c.tools) list.push('Tools');
+        if (c.vision) list.push('Vision');
+        if (c.reasoning) list.push('Reasoning');
+        return list.join(', ') || '--';
+      }),
     },
     {
       label: 'Access & Free Tier',
       vals: rows.map((r) => r.free_tier || 'Standard Pay-As-You-Go'),
-    },
-    {
-      label: 'Quant / Tier',
-      vals: rows.map((r) => r.quantization || r.tier || 'Hosted'),
     },
     {
       label: 'Platform Fees',
@@ -808,7 +1555,6 @@ function renderCompareMatrix() {
     tbody.appendChild(tr);
   }
 
-  // Action row
   const actionRow = document.createElement('tr');
   actionRow.appendChild(el('th', 'attr-col', 'Action'));
   for (const r of rows) {
@@ -855,18 +1601,31 @@ function updateControlsFromState() {
   }
   sortSelect.value = sortKey;
 
-  const isMalibuFiltered = uiState.provider === 'malibu';
-  document.getElementById('pill-malibu').setAttribute('aria-pressed', isMalibuFiltered ? 'true' : 'false');
-  document.getElementById('spotlight-filter-btn').setAttribute('aria-pressed', isMalibuFiltered ? 'true' : 'false');
+  document.getElementById('pill-kbf').setAttribute('aria-pressed', uiState.kbf ? 'true' : 'false');
   document.getElementById('pill-tee').setAttribute('aria-pressed', uiState.tee ? 'true' : 'false');
+  document.getElementById('pill-zdr').setAttribute('aria-pressed', uiState.zdr ? 'true' : 'false');
   document.getElementById('pill-free').setAttribute('aria-pressed', uiState.free ? 'true' : 'false');
+  document.getElementById('pill-benchmarked').setAttribute('aria-pressed', uiState.benchmarked ? 'true' : 'false');
   document.getElementById('pill-ctx1m').setAttribute('aria-pressed', uiState.ctx1m ? 'true' : 'false');
   document.getElementById('pill-cached').setAttribute('aria-pressed', uiState.cached ? 'true' : 'false');
 
   const hasFilters = Boolean(
-    uiState.q || uiState.provider || uiState.family || uiState.tee || uiState.free || uiState.ctx1m || uiState.cached,
+    uiState.q ||
+      uiState.provider ||
+      uiState.family ||
+      uiState.kbf ||
+      uiState.tee ||
+      uiState.zdr ||
+      uiState.free ||
+      uiState.benchmarked ||
+      uiState.ctx1m ||
+      uiState.cached,
   );
   document.getElementById('reset-filters-btn').hidden = !hasFilters;
+
+  for (const btn of document.querySelectorAll('#view-mode-segmented .seg-btn')) {
+    btn.classList.toggle('is-active', btn.dataset.mode === uiState.mode);
+  }
 
   for (const btn of document.querySelectorAll('#workload-segmented .seg-btn')) {
     btn.classList.toggle('is-active', btn.dataset.workload === uiState.workload);
@@ -883,24 +1642,34 @@ function updateControlsFromState() {
 function updateSummaryAndCounts(data) {
   document.getElementById('tab-count-models').textContent = String(allRecords.length);
 
-  const malibuCount = allRecords.filter((r) => r.provider === 'malibu').length;
+  const kbfCount = allRecords.filter((r) => isKbfVerifiedOrPassing(r)).length;
   const teeCount = allRecords.filter((r) => r.tee_verified).length;
+  const zdrCount = allRecords.filter((r) => r.zdr).length;
   const freeCount = allRecords.filter((r) => isFreeDailyApiRecord(r)).length;
+  const benchCount = allRecords.filter((r) => getQualityScore(r) != null).length;
   const ctx1mCount = allRecords.filter((r) => Number(r.context_window) >= 1_000_000).length;
   const cachedCount = allRecords.filter((r) => r.cached_usd_per_mtok != null).length;
 
-  document.getElementById('count-malibu').textContent = String(malibuCount);
+  document.getElementById('count-kbf').textContent = String(kbfCount);
   document.getElementById('count-tee').textContent = String(teeCount);
+  document.getElementById('count-zdr').textContent = String(zdrCount);
   document.getElementById('count-free').textContent = String(freeCount);
+  document.getElementById('count-benchmarked').textContent = String(benchCount);
   document.getElementById('count-ctx1m').textContent = String(ctx1mCount);
   document.getElementById('count-cached').textContent = String(cachedCount);
 
   const okSources = (data.sources || []).filter((s) => s.ok).length;
+  const uniqueModels = data.unique_canonical_models || routeIndex.size;
   const paidOut = allRecords.map((r) => r.output_usd_per_mtok).filter((v) => v != null && v > 0);
   const minOut = paidOut.length ? fmtPrice(Math.min(...paidOut)) : '--';
 
+  document.getElementById('kpi-providers').textContent = String(okSources);
+  document.getElementById('kpi-routes').textContent = String(allRecords.length);
+  document.getElementById('kpi-models').textContent = String(uniqueModels);
+  document.getElementById('kpi-benchmarked').textContent = String(benchCount);
+
   document.getElementById('summary-line').textContent =
-    `${allRecords.length} open-weight uncensored models across ${okSources} feeds · ${teeCount} hardware TEE verified · ${freeCount} free daily API routes · lowest output ${minOut}/1M.`;
+    `${allRecords.length} live model routes across ${okSources} synced providers · ${uniqueModels} unique open-weight models · ${kbfCount} KBF passing · ${teeCount} TEE · lowest output ${minOut}/1M.`;
 
   const syncDot = document.getElementById('sync-dot');
   const syncPrimary = document.getElementById('sync-primary');
@@ -909,12 +1678,12 @@ function updateSummaryAndCounts(data) {
   if (data.live_malibu) {
     syncDot.className = 'sync-dot is-live';
     const malibuTime = data.malibu_generated_at || data.malibu_synced_at || data.generated_at;
-    syncPrimary.textContent = `Malibu live · ${fmtTimestamp(malibuTime)}`;
-    syncSecondary.textContent = `Index snapshot · ${fmtTimestamp(data.snapshot_generated_at || data.generated_at)}`;
+    syncPrimary.textContent = `${okSources} feeds synced · ${fmtTimestamp(malibuTime)}`;
+    syncSecondary.textContent = `Snapshot · ${fmtTimestamp(data.snapshot_generated_at || data.generated_at)}`;
   } else {
     syncDot.className = 'sync-dot is-fallback';
     syncPrimary.textContent = `Snapshot · ${fmtTimestamp(data.generated_at)}`;
-    syncSecondary.textContent = data.malibu_fallback ? 'Malibu upstream fallback' : 'Static index snapshot';
+    syncSecondary.textContent = data.malibu_fallback ? 'Upstream snapshot fallback' : 'Static index snapshot';
   }
 }
 
@@ -931,7 +1700,7 @@ function populateFilterDropdowns() {
   }
 
   const provSelect = document.getElementById('filter-provider');
-  provSelect.replaceChildren(el('option', null, `All providers (${allRecords.length})`));
+  provSelect.replaceChildren(el('option', null, `All ${provLabels.size} active providers (${allRecords.length})`));
   provSelect.firstChild.value = '';
   for (const [id, label] of [...provLabels.entries()].sort((a, b) => a[1].localeCompare(b[1]))) {
     const opt = document.createElement('option');
@@ -1134,7 +1903,6 @@ function initLatencyTools() {
           const ms = Math.round(performance.now() - t0);
           return { label: t.label, ms, text: `HTTP ${res.status} · ${ms} ms`, ok: res.ok };
         } catch {
-          // Fallback to no-cors timing when upstream omits CORS headers so RTT still measures network reachability
           const t1 = performance.now();
           try {
             await fetch(t.modelsProbeUrl, { method: 'GET', mode: 'no-cors', cache: 'no-store' });
@@ -1244,17 +2012,20 @@ async function fetchCatalog({ forceRefresh = false } = {}) {
   refreshBtn.classList.add('is-spinning');
 
   try {
-    let res = await fetch(forceRefresh ? `/api/index?_t=${Date.now()}` : '/api/index', {
-      cache: forceRefresh ? 'no-store' : 'default',
-    });
-    if (!res.ok) {
-      res = await fetch('/data/index.json');
-    }
-    const contentType = res.headers.get('content-type') || '';
-    if (!contentType.includes('json')) {
-      res = await fetch('/data/index.json');
-    }
-    const data = await res.json();
+    const [, catalogRes] = await Promise.all([
+      fetchCommunityVotes(),
+      (async () => {
+        let res = await fetch(forceRefresh ? `/api/index?_t=${Date.now()}` : '/api/index', {
+          cache: forceRefresh ? 'no-store' : 'default',
+        });
+        if (!res.ok) res = await fetch('/data/index.json');
+        const ct = res.headers.get('content-type') || '';
+        if (!ct.includes('json')) res = await fetch('/data/index.json');
+        return res.json();
+      })(),
+    ]);
+
+    const data = catalogRes;
     lastPayloadMeta = data;
     allRecords = Array.isArray(data?.records) ? data.records : [];
     allByKey = new Map(allRecords.map((r) => [r.key, r]));
@@ -1263,8 +2034,10 @@ async function fetchCatalog({ forceRefresh = false } = {}) {
     updateSummaryAndCounts(data);
     populateFilterDropdowns();
     updateControlsFromState();
+    renderProviderWall();
     renderCompareTray();
     renderRowsAndCards();
+    renderProvidersDirectory();
   } catch (err) {
     document.getElementById('sync-primary').textContent = 'Catalog load failed';
     document.getElementById('match-count').textContent = `Failed to load catalog: ${err.message}`;
@@ -1274,7 +2047,6 @@ async function fetchCatalog({ forceRefresh = false } = {}) {
 }
 
 function bindEvents() {
-  // Tab switching + arrow keyboard nav
   const tabBtns = [...document.querySelectorAll('.tab-btn')];
   tabBtns.forEach((btn, index) => {
     btn.addEventListener('click', () => setActiveView(btn.dataset.view));
@@ -1287,14 +2059,46 @@ function bindEvents() {
     });
   });
 
-  // Search
+  document.getElementById('open-api-tab-btn').addEventListener('click', () => setActiveView('api'));
+  document.getElementById('wall-open-sla-btn').addEventListener('click', () => setActiveView('providers'));
+  document.getElementById('cta-open-submit-btn').addEventListener('click', () => openSubmitDialog());
+  document.getElementById('cta-open-rewards-btn').addEventListener('click', () => {
+    setActiveView('rewards');
+    loadRewardsOverview();
+  });
+
+  document.getElementById('wall-show-all-btn').addEventListener('click', () => {
+    uiState.provider = '';
+    updateControlsFromState();
+    syncUrl();
+    renderProviderWall();
+    renderRowsAndCards();
+  });
+
+  for (const btn of document.querySelectorAll('#wall-sort-segmented .seg-btn')) {
+    btn.addEventListener('click', () => {
+      wallSort = btn.dataset.wallSort;
+      for (const b of document.querySelectorAll('#wall-sort-segmented .seg-btn')) {
+        b.classList.toggle('is-active', b === btn);
+      }
+      renderProviderWall();
+    });
+  }
+
+  for (const btn of document.querySelectorAll('#view-mode-segmented .seg-btn')) {
+    btn.addEventListener('click', () => {
+      uiState.mode = btn.dataset.mode;
+      updateControlsFromState();
+      syncUrl();
+      renderRowsAndCards();
+    });
+  }
+
   const searchEl = document.getElementById('filter-search');
   searchEl.addEventListener('input', () => {
     uiState.q = searchEl.value;
     document.getElementById('clear-search-btn').hidden = !uiState.q;
-    document.getElementById('reset-filters-btn').hidden = !(
-      uiState.q || uiState.provider || uiState.family || uiState.tee || uiState.free || uiState.ctx1m || uiState.cached
-    );
+    updateControlsFromState();
     syncUrl();
     renderRowsAndCards();
   });
@@ -1307,7 +2111,6 @@ function bindEvents() {
     searchEl.focus();
   });
 
-  // Keyboard "/" shortcut to focus search
   document.addEventListener('keydown', (e) => {
     if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
       const tag = document.activeElement?.tagName;
@@ -1318,11 +2121,11 @@ function bindEvents() {
     }
   });
 
-  // Selects
   document.getElementById('filter-provider').addEventListener('change', (e) => {
     uiState.provider = e.target.value;
     updateControlsFromState();
     syncUrl();
+    renderProviderWall();
     renderRowsAndCards();
   });
 
@@ -1341,21 +2144,12 @@ function bindEvents() {
     renderRowsAndCards();
   });
 
-  // Malibu spotlight & quick filter toggle
-  const toggleMalibuFilter = () => {
-    uiState.provider = uiState.provider === 'malibu' ? '' : 'malibu';
-    updateControlsFromState();
-    syncUrl();
-    renderRowsAndCards();
-  };
-  document.getElementById('pill-malibu').addEventListener('click', toggleMalibuFilter);
-  document.getElementById('spotlight-filter-btn').addEventListener('click', toggleMalibuFilter);
-  document.getElementById('spotlight-trust-btn').addEventListener('click', () => openTrustDialog('malibu'));
-
-  // Facet pills
   const pillMap = [
+    ['pill-kbf', 'kbf'],
     ['pill-tee', 'tee'],
+    ['pill-zdr', 'zdr'],
     ['pill-free', 'free'],
+    ['pill-benchmarked', 'benchmarked'],
     ['pill-ctx1m', 'ctx1m'],
     ['pill-cached', 'cached'],
   ];
@@ -1372,16 +2166,19 @@ function bindEvents() {
     uiState.q = '';
     uiState.provider = '';
     uiState.family = '';
+    uiState.kbf = false;
     uiState.tee = false;
+    uiState.zdr = false;
     uiState.free = false;
+    uiState.benchmarked = false;
     uiState.ctx1m = false;
     uiState.cached = false;
     updateControlsFromState();
     syncUrl();
+    renderProviderWall();
     renderRowsAndCards();
   });
 
-  // Table header sorting
   for (const th of document.querySelectorAll('#index-table thead th.sortable')) {
     th.querySelector('.th-sort-btn').addEventListener('click', () => {
       const key = th.dataset.sort;
@@ -1397,7 +2194,6 @@ function bindEvents() {
     });
   }
 
-  // Workload presets & custom inputs
   for (const btn of document.querySelectorAll('#workload-segmented .seg-btn')) {
     btn.addEventListener('click', () => {
       uiState.workload = btn.dataset.workload;
@@ -1421,7 +2217,6 @@ function bindEvents() {
     });
   }
 
-  // Compare tray & dialog
   document.getElementById('compare-clear-btn').addEventListener('click', () => {
     uiState.compare = [];
     syncUrl();
@@ -1440,34 +2235,317 @@ function bindEvents() {
     if (e.target === dialog) dialog.close();
   });
 
-  // Trust breakdown dialog
-  const trustDialog = document.getElementById('trust-dialog');
-  document.getElementById('trust-close-btn').addEventListener('click', () => trustDialog.close());
-  trustDialog.addEventListener('click', (e) => {
-    if (e.target === trustDialog) trustDialog.close();
+  const kbfDialog = document.getElementById('kbf-dialog');
+  document.getElementById('kbf-close-btn').addEventListener('click', () => kbfDialog.close());
+  kbfDialog.addEventListener('click', (e) => {
+    if (e.target === kbfDialog) kbfDialog.close();
   });
 
-  // Live refresh
+  const submitDialog = document.getElementById('submit-dialog');
+  document.getElementById('submit-dialog-close-btn').addEventListener('click', () => submitDialog.close());
+  submitDialog.addEventListener('click', (e) => {
+    if (e.target === submitDialog) submitDialog.close();
+  });
+  document.getElementById('md-go-rewards-btn').addEventListener('click', () => {
+    submitDialog.close();
+    setActiveView('rewards');
+    loadRewardsOverview();
+  });
+
   document.getElementById('refresh-live-btn').addEventListener('click', () => {
     fetchCatalog({ forceRefresh: true });
   });
 
-  // URL back/forward sync
   window.addEventListener('popstate', () => {
     uiState = parseStateFromSearch(window.location.search);
     setActiveView(uiState.view, { skipUrl: true });
     updateControlsFromState();
+    renderProviderWall();
     renderCompareTray();
     renderRowsAndCards();
+  });
+}
+
+const HANDLE_STORAGE_KEY = 'uncensoredindex_handle_v1';
+
+function savedHandle() {
+  try {
+    return window.localStorage?.getItem(HANDLE_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+function persistHandle(handle) {
+  try {
+    if (handle) window.localStorage?.setItem(HANDLE_STORAGE_KEY, handle);
+  } catch {
+    // ignore
+  }
+}
+
+function openSubmitDialog({ prefill = '' } = {}) {
+  const dialog = document.getElementById('submit-dialog');
+  const handleEl = document.getElementById('md-handle');
+  const provEl = document.getElementById('md-provider');
+  const modelEl = document.getElementById('md-model');
+  const typeEl = document.getElementById('md-type');
+  const resEl = document.getElementById('md-submit-result');
+
+  if (!handleEl.value && savedHandle()) handleEl.value = savedHandle();
+  resEl.hidden = true;
+  if (prefill) {
+    if (prefill.includes('/') || prefill.includes('-')) {
+      typeEl.value = 'missing_model';
+      modelEl.value = prefill;
+    } else {
+      typeEl.value = 'new_provider';
+      provEl.value = prefill;
+    }
+  }
+  if (typeof dialog.showModal === 'function') {
+    dialog.showModal();
+  }
+}
+
+function renderRewardsOverview(data) {
+  const lbBody = document.getElementById('rw-leaderboard-tbody');
+  const subBody = document.getElementById('rw-submissions-tbody');
+
+  const lb = Array.isArray(data?.leaderboard) ? data.leaderboard : [];
+  if (!lb.length) {
+    const tr = document.createElement('tr');
+    const td = el('td', 'empty-cell', 'No verified submissions yet. Be the first to submit a missing provider or model.');
+    td.colSpan = 5;
+    tr.appendChild(td);
+    lbBody.replaceChildren(tr);
+  } else {
+    const frag = document.createDocumentFragment();
+    for (const row of lb) {
+      const tr = document.createElement('tr');
+      tr.append(
+        el('td', 'mono tabular', `#${row.rank}`),
+        el('td', 'mono', `@${row.handle}`),
+        el('td', 'num mono tabular', String(row.verified_submissions)),
+        el('td', 'num mono tabular', String(row.verified_coins)),
+        el('td', 'num mono tabular', `$${Number(row.usd_value || 0).toFixed(2)}`),
+      );
+      frag.appendChild(tr);
+    }
+    lbBody.replaceChildren(frag);
+  }
+
+  const subs = Array.isArray(data?.recent_submissions) ? data.recent_submissions : [];
+  if (!subs.length) {
+    const tr = document.createElement('tr');
+    const td = el('td', 'empty-cell', 'No submissions in queue yet.');
+    td.colSpan = 5;
+    tr.appendChild(td);
+    subBody.replaceChildren(tr);
+  } else {
+    const frag = document.createDocumentFragment();
+    for (const s of subs) {
+      const tr = document.createElement('tr');
+      const nameTd = document.createElement('td');
+      const href = safeHref(s.source_url);
+      const label = s.model_id ? `${s.provider_name} · ${s.model_id}` : s.provider_name;
+      if (href) {
+        const a = el('a', 'model-name', label);
+        a.href = href;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        nameTd.appendChild(a);
+      } else {
+        nameTd.appendChild(el('span', 'model-name', label));
+      }
+
+      const statusBadge = el(
+        'span',
+        `badge ${s.status === 'verified' ? 'badge-free' : s.status === 'rejected' ? 'badge-quant' : 'badge-trial'}`,
+        s.status,
+      );
+      const stTd = document.createElement('td');
+      stTd.appendChild(statusBadge);
+
+      tr.append(
+        nameTd,
+        el('td', 'mono', s.type),
+        el('td', 'mono', `@${s.handle}`),
+        stTd,
+        el('td', 'num mono tabular', `+${s.status === 'verified' ? s.awarded_coins : s.potential_coins}`),
+      );
+      frag.appendChild(tr);
+    }
+    subBody.replaceChildren(frag);
+  }
+
+  if (data?.account) {
+    document.getElementById('rw-bal-available').textContent = String(data.account.available_coins ?? 0);
+    document.getElementById('rw-bal-usd').textContent = `$${Number(data.account.usd_credit_value || 0).toFixed(2)}`;
+    document.getElementById('rw-bal-pending').textContent = String(data.account.pending_coins ?? 0);
+    document.getElementById('rw-bal-verified').textContent = String(data.account.verified_coins ?? 0);
+  }
+}
+
+async function loadRewardsOverview(handle = null) {
+  const targetHandle = handle || document.getElementById('rw-lookup-handle')?.value?.trim() || savedHandle();
+  const qs = targetHandle ? `?handle=${encodeURIComponent(targetHandle)}` : '';
+  try {
+    const res = await fetch(`/api/v1/rewards${qs}`, { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    renderRewardsOverview(data);
+  } catch {
+    // ignore offline errors
+  }
+}
+
+async function handleSubmissionForm({ typeEl, handleEl, provEl, modelEl, urlEl, notesEl, btnEl, resEl }) {
+  btnEl.disabled = true;
+  resEl.hidden = false;
+  resEl.className = 'bench-result';
+  resEl.textContent = 'Submitting listing…';
+
+  try {
+    const res = await fetch('/api/v1/submissions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: typeEl.value,
+        handle: handleEl.value,
+        provider_name: provEl.value,
+        model_id: modelEl.value,
+        source_url: urlEl.value,
+        notes: notesEl.value,
+      }),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      resEl.className = 'bench-result is-error';
+      resEl.textContent = json?.message || `Error (${res.status})`;
+      return;
+    }
+
+    const handle = json.submission.handle;
+    persistHandle(handle);
+    document.getElementById('rw-lookup-handle').value = handle;
+    document.getElementById('rw-handle').value = handle;
+
+    resEl.className = 'bench-result is-ok';
+    resEl.replaceChildren(
+      document.createTextNode(
+        `Submitted ${json.submission.id} (+${json.submission.potential_coins} pending Coins for @${handle}). `,
+      ),
+    );
+    const ghHref = safeHref(json.github_issue_url);
+    if (ghHref) {
+      const a = el('a', null, 'Track on GitHub Issues →');
+      a.href = ghHref;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      resEl.appendChild(a);
+    }
+
+    provEl.value = '';
+    modelEl.value = '';
+    urlEl.value = '';
+    notesEl.value = '';
+    await loadRewardsOverview(handle);
+  } catch (err) {
+    resEl.className = 'bench-result is-error';
+    resEl.textContent = `Submission failed: ${err.message}`;
+  } finally {
+    btnEl.disabled = false;
+  }
+}
+
+function initRewardsSystem() {
+  const initialHandle = savedHandle();
+  if (initialHandle) {
+    document.getElementById('rw-handle').value = initialHandle;
+    document.getElementById('rw-lookup-handle').value = initialHandle;
+    document.getElementById('md-handle').value = initialHandle;
+  }
+
+  document.getElementById('rewards-submit-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    handleSubmissionForm({
+      typeEl: document.getElementById('rw-type'),
+      handleEl: document.getElementById('rw-handle'),
+      provEl: document.getElementById('rw-provider'),
+      modelEl: document.getElementById('rw-model'),
+      urlEl: document.getElementById('rw-url'),
+      notesEl: document.getElementById('rw-notes'),
+      btnEl: document.getElementById('rw-submit-btn'),
+      resEl: document.getElementById('rw-submit-result'),
+    });
+  });
+
+  document.getElementById('modal-submit-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    handleSubmissionForm({
+      typeEl: document.getElementById('md-type'),
+      handleEl: document.getElementById('md-handle'),
+      provEl: document.getElementById('md-provider'),
+      modelEl: document.getElementById('md-model'),
+      urlEl: document.getElementById('md-url'),
+      notesEl: document.getElementById('md-notes'),
+      btnEl: document.getElementById('md-submit-btn'),
+      resEl: document.getElementById('md-submit-result'),
+    });
+  });
+
+  document.getElementById('rw-lookup-btn').addEventListener('click', () => {
+    const h = document.getElementById('rw-lookup-handle').value.trim();
+    if (h) persistHandle(h);
+    loadRewardsOverview(h);
+  });
+
+  document.getElementById('rewards-redeem-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const resEl = document.getElementById('rw-redeem-result');
+    const btnEl = document.getElementById('rw-redeem-btn');
+    const handle = document.getElementById('rw-lookup-handle').value.trim() || document.getElementById('rw-handle').value.trim();
+    const coins = Number(document.getElementById('rw-redeem-coins').value);
+    const contact = document.getElementById('rw-redeem-email').value.trim();
+
+    btnEl.disabled = true;
+    resEl.hidden = false;
+    resEl.className = 'bench-result';
+    resEl.textContent = 'Processing Coins exchange…';
+
+    try {
+      const res = await fetch('/api/v1/rewards/redeem', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ handle, coins, malibu_contact: contact }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        resEl.className = 'bench-result is-error';
+        resEl.textContent = json?.message || `Exchange failed (${res.status})`;
+        return;
+      }
+      resEl.className = 'bench-result is-ok';
+      resEl.textContent = `Voucher ${json.redemption.id} created: ${json.redemption.coins} Coins -> $${Number(json.redemption.usd_value).toFixed(2)} Malibu API credit (${json.redemption.status}).`;
+      await loadRewardsOverview(handle);
+    } catch (err) {
+      resEl.className = 'bench-result is-error';
+      resEl.textContent = `Exchange failed: ${err.message}`;
+    } finally {
+      btnEl.disabled = false;
+    }
   });
 }
 
 async function init() {
   initConfigGenerator();
   initLatencyTools();
+  initApiPlayground();
+  initRewardsSystem();
   bindEvents();
   setActiveView(uiState.view, { skipUrl: true });
-  await fetchCatalog();
+  await Promise.all([fetchCatalog(), loadRewardsOverview()]);
   if (lastPayloadMeta && uiState.compare.length >= 2 && uiState.view === 'index') {
     renderCompareTray();
   }

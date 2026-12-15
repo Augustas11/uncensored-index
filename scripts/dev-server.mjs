@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 /**
  * Zero-dependency local dev server that serves public/ static files AND
- * invokes Vercel-style /api/index and /api/malibu-prices handlers locally.
+ * invokes Vercel-style /api/index, /api/malibu-prices, and /api/v1/* handlers locally.
  */
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
-import { extname, join, normalize } from 'node:path';
-import { dirname } from 'node:path';
+import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import indexHandler from '../api/index.mjs';
 import malibuPricesHandler from '../api/malibu-prices.mjs';
+import v1Handler from '../api/v1.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC_DIR = join(ROOT, 'public');
@@ -38,6 +38,10 @@ const server = createServer(async (req, res) => {
     }
     if (url.pathname === '/api/malibu-prices') {
       await malibuPricesHandler(req, res);
+      return;
+    }
+    if (url.pathname === '/api/v1' || url.pathname.startsWith('/api/v1/')) {
+      await v1Handler(req, res);
       return;
     }
 

@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f5f6f8" />
-  <meta name="description" content="Open-source index comparing live token pricing, prompt caching, context windows, quantization, and hardware TEE attestation for uncensored open-weight AI models, with client config generator and browser latency tester." />
-  <title>UncensoredIndex · Open-Weight Model Pricing, Context &amp; Tools</title>
+  <meta name="description" content="ALL 17 providers and ALL uncensored open-weight AI models in one place. Live token pricing, quality benchmarks, KBF verification, service SLA telemetry, community upvotes, and REST API v1." />
+  <title>UncensoredIndex · All 17 Providers &amp; Uncensored AI Models in One Place</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,16 +20,17 @@
       <span class="attribution-brand">
         MIT open-source catalog · Sponsored by
         <a href="https://malibu.tech/uncensored/?utm_source=uncensoredindex&utm_medium=topbar" class="malibu-inline-link" target="_blank" rel="noopener noreferrer">
-          <img src="/malibu-logo-mark.png" width="14" height="14" alt="" aria-hidden="true" />
+          <span class="malibu-mark-circle"><img src="/malibu-logo-mark.png" width="16" height="16" alt="" aria-hidden="true" /></span>
           <span class="malibu-wordmark" translate="no">Malibu<span class="malibu-period" aria-hidden="true"></span></span>
         </a>
         <span class="attr-extra"><span class="sep" aria-hidden="true">·</span><a href="https://malibu.tech/console/keys/?utm_source=uncensoredindex&utm_medium=topbar" target="_blank" rel="noopener noreferrer">Get Free API Key</a></span>
       </span>
       <span class="feed-links">
-        <a href="/api/index">api/index</a>
-        <a href="/api/malibu-prices">malibu-prices</a>
-        <a href="/data/index.json">index.json</a>
-        <a href="/data/index.csv">index.csv</a>
+        <a href="/api/v1">api/v1</a>
+        <a href="/api/v1/providers">api/v1/providers</a>
+        <a href="/api/v1/rewards">api/v1/rewards</a>
+        <a href="/api/v1/votes">api/v1/votes</a>
+        <a href="/api/v1/openapi.json">openapi.json</a>
         <a href="/llms.txt">llms.txt</a>
       </span>
     </div>
@@ -49,16 +50,30 @@
 
       <nav class="workspace-tabs" role="tablist" aria-label="Workspace views">
         <button type="button" role="tab" id="tab-index" class="tab-btn is-active" aria-selected="true" aria-controls="panel-index" data-view="index">
-          <span class="tab-label-full">Live Model Index</span>
+          <span class="tab-label-full">All Providers &amp; Models</span>
           <span class="tab-label-compact">Index</span>
           <span class="tab-count" id="tab-count-models">--</span>
         </button>
+        <button type="button" role="tab" id="tab-providers" class="tab-btn" aria-selected="false" aria-controls="panel-providers" data-view="providers">
+          <span class="tab-label-full">17 Providers &amp; SLA</span>
+          <span class="tab-label-compact">Providers</span>
+          <span class="tab-count" id="tab-count-providers">17</span>
+        </button>
+        <button type="button" role="tab" id="tab-rewards" class="tab-btn" aria-selected="false" aria-controls="panel-rewards" data-view="rewards">
+          <span class="tab-label-full">Submit &amp; Rewards</span>
+          <span class="tab-label-compact">Rewards</span>
+          <span class="tab-count" id="tab-count-rewards">+500</span>
+        </button>
+        <button type="button" role="tab" id="tab-api" class="tab-btn" aria-selected="false" aria-controls="panel-api" data-view="api">
+          <span class="tab-label-full">API &amp; Playground</span>
+          <span class="tab-label-compact">API</span>
+        </button>
         <button type="button" role="tab" id="tab-config" class="tab-btn" aria-selected="false" aria-controls="panel-config" data-view="config">
-          <span class="tab-label-full">Client Config Generator</span>
+          <span class="tab-label-full">Client Config</span>
           <span class="tab-label-compact">Config</span>
         </button>
         <button type="button" role="tab" id="tab-latency" class="tab-btn" aria-selected="false" aria-controls="panel-latency" data-view="latency">
-          <span class="tab-label-full">Latency &amp; TTFT Tester</span>
+          <span class="tab-label-full">Latency &amp; TTFT</span>
           <span class="tab-label-compact">Latency</span>
         </button>
       </nav>
@@ -69,7 +84,7 @@
           <span class="sync-primary" id="sync-primary">Loading live feeds…</span>
           <span class="sync-secondary" id="sync-secondary"></span>
         </div>
-        <button type="button" id="refresh-live-btn" class="icon-btn" aria-label="Refresh live Malibu pricing" title="Refresh live Malibu pricing">
+        <button type="button" id="refresh-live-btn" class="icon-btn" aria-label="Refresh live pricing and KBF status" title="Refresh live pricing and KBF status">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12a9 9 0 1 1-2.64-6.36" />
             <polyline points="21 3 21 9 15 9" />
@@ -80,49 +95,79 @@
   </header>
 
   <main id="main-content" class="wrap workspace-main">
-    <!-- VIEW 1: LIVE MODEL INDEX -->
+    <!-- VIEW 1: ALL PROVIDERS & LIVE MODEL INDEX -->
     <section id="panel-index" role="tabpanel" aria-labelledby="tab-index" class="workspace-panel is-active">
-      <div class="masthead">
-        <div class="masthead-left">
-          <h1>Open-weight uncensored model pricing &amp; context index</h1>
+      <div class="all-providers-hero" id="all-providers-hero">
+        <div class="hero-copy-col">
+          <div class="hero-eyebrow">LIVE MULTI-PROVIDER AGGREGATOR · ALL 17 PUBLIC FEEDS SYNCED</div>
+          <h1>All 17 uncensored AI providers. Every open-weight model. One API.</h1>
           <p class="masthead-sub" id="summary-line">
-            Loading catalog metrics across 7 provider feeds…
+            Loading live pricing, quality benchmarks, KBF integrity receipts, and SLA telemetry across 17 provider feeds…
           </p>
         </div>
-        <div class="masthead-actions">
-          <a href="/api/index?format=csv" class="btn-secondary" download="uncensored-index-live.csv">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
-            <span>Export CSV</span>
-          </a>
-          <a href="/api/index" class="btn-secondary" target="_blank" rel="noopener noreferrer">
-            <span>Live JSON</span>
-          </a>
+        <div class="hero-right-col">
+          <div class="hero-kpi-strip" id="hero-kpi-strip">
+            <div class="hero-kpi">
+              <span class="hero-kpi-val tabular" id="kpi-providers">17</span>
+              <span class="hero-kpi-lbl">Providers</span>
+            </div>
+            <div class="hero-kpi">
+              <span class="hero-kpi-val tabular" id="kpi-routes">--</span>
+              <span class="hero-kpi-lbl">Live Routes</span>
+            </div>
+            <div class="hero-kpi">
+              <span class="hero-kpi-val tabular" id="kpi-models">--</span>
+              <span class="hero-kpi-lbl">Unique Models</span>
+            </div>
+            <div class="hero-kpi">
+              <span class="hero-kpi-val tabular" id="kpi-benchmarked">--</span>
+              <span class="hero-kpi-lbl">Benchmarked</span>
+            </div>
+          </div>
+          <div class="masthead-actions">
+            <button type="button" class="btn-primary" id="open-api-tab-btn">Query REST API v1</button>
+            <a href="/api/v1/models?format=csv&amp;limit=500" class="btn-secondary" download="uncensored-index-live.csv">Export CSV</a>
+            <a href="/api/v1/models" class="btn-secondary" target="_blank" rel="noopener noreferrer">Live JSON</a>
+          </div>
         </div>
       </div>
 
-      <div class="malibu-spotlight" id="malibu-spotlight" aria-label="Featured Partner: Malibu">
-        <div class="spotlight-left">
-          <a href="https://malibu.tech/uncensored/?utm_source=uncensoredindex&utm_medium=spotlight" class="spotlight-brand" target="_blank" rel="noopener noreferrer">
-            <img src="/malibu-logo-mark-white.png" width="24" height="24" alt="" aria-hidden="true" />
-            <span class="malibu-wordmark malibu-wordmark--light" translate="no">Malibu<span class="malibu-period" aria-hidden="true"></span></span>
-          </a>
-          <button type="button" class="spotlight-trust-badge" id="spotlight-trust-btn" title="View Provider Trust Score breakdown">
-            <span aria-hidden="true">★</span>
-            <span>4.9 Trust</span>
-          </button>
-          <p class="spotlight-copy">
-            1M free tokens/day on eligible Apple Silicon models · Verifiable hardware TEE · 0% Base USDC fees · Malibu Plans from $9/mo.
-          </p>
+      <!-- ALL 17 LIVE PROVIDER WALL -->
+      <section class="provider-wall" id="provider-wall" aria-label="All 17 aggregated providers">
+        <div class="provider-wall-head">
+          <div class="provider-wall-title-group">
+            <h2 class="provider-wall-title">All 17 Aggregated Providers</h2>
+            <span class="provider-wall-hint">Click any provider to filter routes · UpVote (▲) to rate from community feedback</span>
+          </div>
+          <div class="provider-wall-controls">
+            <button type="button" class="btn-secondary btn-sm is-active" id="wall-show-all-btn">All Providers</button>
+            <div class="segmented" id="wall-sort-segmented" role="group" aria-label="Sort provider wall">
+              <button type="button" class="seg-btn is-active" data-wall-sort="models">Most Models</button>
+              <button type="button" class="seg-btn" data-wall-sort="cheapest">Cheapest</button>
+              <button type="button" class="seg-btn" data-wall-sort="votes">Most Upvoted</button>
+            </div>
+            <button type="button" class="btn-secondary btn-sm" id="wall-open-sla-btn">SLA Matrix →</button>
+          </div>
         </div>
-        <div class="spotlight-actions">
-          <button type="button" class="btn-ocean-ghost btn-sm" id="spotlight-filter-btn" aria-pressed="false">Malibu Only</button>
-          <a href="https://malibu.tech/console/keys/?utm_source=uncensoredindex&utm_medium=spotlight" class="btn-coral btn-sm" target="_blank" rel="noopener noreferrer">Get Free API Key</a>
+        <div class="provider-wall-grid" id="provider-wall-grid">
+          <div class="empty-inline">Loading all 17 providers…</div>
         </div>
-      </div>
+      </section>
+
+      <!-- VISIBLE CALL TO ACTION: SUBMIT MISSING PROVIDER / MODEL & EARN COINS -->
+      <aside class="submit-cta-bar" id="submit-cta-bar" aria-label="Submit missing provider or model for Coin rewards">
+        <div class="submit-cta-copy">
+          <span class="submit-cta-badge">+50 to +500 COINS</span>
+          <div class="submit-cta-text">
+            <strong>Don’t see a provider or uncensored model?</strong>
+            <span>Submit it here and earn Coins once verified. Top submitters earn monthly bonuses and exchange Coins for Malibu API credits (100 Coins = $1.00).</span>
+          </div>
+        </div>
+        <div class="submit-cta-actions">
+          <button type="button" class="btn-secondary btn-sm" id="cta-open-rewards-btn">Leaderboard &amp; Redeem</button>
+          <button type="button" class="btn-coral btn-sm" id="cta-open-submit-btn">+ Submit Provider / Model</button>
+        </div>
+      </aside>
 
       <div class="controls-dock" aria-label="Filter and workload controls">
         <div class="filter-row-main">
@@ -131,7 +176,7 @@
               <circle cx="11" cy="11" r="8" />
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
-            <input id="filter-search" type="search" class="search-input" placeholder="Search models, slugs, providers…" aria-label="Search models" autocomplete="off" spellcheck="false" />
+            <input id="filter-search" type="search" class="search-input" placeholder="Search models, slugs, providers… (press /)" aria-label="Search models" autocomplete="off" spellcheck="false" />
             <button type="button" id="clear-search-btn" class="clear-search-btn" aria-label="Clear search" hidden>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                 <line x1="18" y1="6" x2="6" y2="18" />
@@ -141,7 +186,7 @@
           </div>
 
           <select id="filter-provider" class="select-ctrl" aria-label="Filter by provider">
-            <option value="">All providers</option>
+            <option value="">All 17 providers</option>
           </select>
 
           <select id="filter-family" class="select-ctrl" aria-label="Filter by model family">
@@ -149,8 +194,10 @@
           </select>
 
           <select id="filter-sort" class="select-ctrl" aria-label="Sort models">
-            <option value="recommended:desc">Sort: Best Value (Trust + Price)</option>
-            <option value="trust:desc">Sort: Provider Trust (high to low)</option>
+            <option value="recommended:desc">Sort: Best Value (Objective + Votes)</option>
+            <option value="votes:desc">Sort: Community Upvotes (high to low)</option>
+            <option value="quality:desc">Sort: Model Quality (AA Index)</option>
+            <option value="uptime:desc">Sort: Uptime / SLA (high to low)</option>
             <option value="output:asc">Sort: Output $/1M (low to high)</option>
             <option value="input:asc">Sort: Input $/1M (low to high)</option>
             <option value="cached:asc">Sort: Cached $/1M (low to high)</option>
@@ -162,10 +209,9 @@
 
         <div class="filter-row-facets">
           <div class="facet-pills" role="group" aria-label="Quick filters">
-            <button type="button" class="facet-pill facet-pill-malibu" id="pill-malibu" aria-pressed="false">
-              <img src="/malibu-logo-mark.png" width="14" height="14" alt="" aria-hidden="true" />
-              <span class="malibu-wordmark" translate="no">Malibu<span class="malibu-period" aria-hidden="true"></span></span>
-              <span class="pill-count" id="count-malibu">0</span>
+            <button type="button" class="facet-pill" id="pill-kbf" aria-pressed="false">
+              <span>KBF Verified</span>
+              <span class="pill-count" id="count-kbf">0</span>
             </button>
 
             <button type="button" class="facet-pill" id="pill-tee" aria-pressed="false">
@@ -176,12 +222,22 @@
               <span class="pill-count" id="count-tee">0</span>
             </button>
 
+            <button type="button" class="facet-pill" id="pill-zdr" aria-pressed="false">
+              <span>ZDR</span>
+              <span class="pill-count" id="count-zdr">0</span>
+            </button>
+
             <button type="button" class="facet-pill" id="pill-free" aria-pressed="false">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
               </svg>
               <span>Free Daily Quota</span>
               <span class="pill-count" id="count-free">0</span>
+            </button>
+
+            <button type="button" class="facet-pill" id="pill-benchmarked" aria-pressed="false">
+              <span>Benchmarked</span>
+              <span class="pill-count" id="count-benchmarked">0</span>
             </button>
 
             <button type="button" class="facet-pill" id="pill-ctx1m" aria-pressed="false">
@@ -203,8 +259,12 @@
         </div>
 
         <div class="workload-bar">
-          <div class="workload-presets" role="group" aria-label="Workload cost estimator presets">
-            <span class="workload-label">Workload estimator</span>
+          <div class="workload-presets" role="group" aria-label="View mode and workload presets">
+            <div class="segmented" id="view-mode-segmented" role="group" aria-label="Table display mode">
+              <button type="button" class="seg-btn is-active" data-mode="routes">All Routes</button>
+              <button type="button" class="seg-btn" data-mode="grouped">Compare by Model</button>
+            </div>
+            <span class="workload-label">Workload</span>
             <div class="segmented" id="workload-segmented">
               <button type="button" class="seg-btn is-active" data-workload="coding">Coding Agent</button>
               <button type="button" class="seg-btn" data-workload="roleplay">Roleplay / Chat</button>
@@ -232,8 +292,8 @@
         </div>
       </div>
 
-      <!-- DESKTOP DATA TABLE -->
-      <div class="table-shell">
+      <!-- DESKTOP DATA TABLE (ROUTES MODE) -->
+      <div class="table-shell" id="routes-table-shell">
         <table class="data-table" id="index-table">
           <thead>
             <tr>
@@ -244,8 +304,11 @@
               <th scope="col" class="sortable" data-sort="provider" aria-sort="none">
                 <button type="button" class="th-sort-btn">Provider <span class="sort-arrow" aria-hidden="true"></span></button>
               </th>
-              <th scope="col" class="sortable" data-sort="trust" aria-sort="none">
-                <button type="button" class="th-sort-btn">Trust <span class="sort-arrow" aria-hidden="true"></span></button>
+              <th scope="col" class="sortable" data-sort="votes" aria-sort="none">
+                <button type="button" class="th-sort-btn">Community UpVote <span class="sort-arrow" aria-hidden="true"></span></button>
+              </th>
+              <th scope="col" class="num sortable" data-sort="quality" aria-sort="none">
+                <button type="button" class="th-sort-btn">Quality <span class="sort-arrow" aria-hidden="true"></span></button>
               </th>
               <th scope="col" class="num sortable" data-sort="input" aria-sort="none">
                 <button type="button" class="th-sort-btn">In / 1M <span class="sort-arrow" aria-hidden="true"></span></button>
@@ -262,13 +325,30 @@
               <th scope="col" class="num sortable" data-sort="context" aria-sort="none">
                 <button type="button" class="th-sort-btn">Context <span class="sort-arrow" aria-hidden="true"></span></button>
               </th>
-              <th scope="col">Tier &amp; Access</th>
+              <th scope="col">Integrity, SLA &amp; Access</th>
               <th scope="col" class="col-actions">Use</th>
             </tr>
           </thead>
           <tbody id="index-tbody">
-            <tr><td colspan="11" class="empty-cell">Loading live model catalog…</td></tr>
+            <tr><td colspan="12" class="empty-cell">Loading live model catalog…</td></tr>
           </tbody>
+        </table>
+      </div>
+
+      <!-- DESKTOP GROUPED-BY-MODEL COMPARISON TABLE -->
+      <div class="table-shell" id="grouped-table-shell" hidden>
+        <table class="data-table" id="grouped-table">
+          <thead>
+            <tr>
+              <th scope="col">Canonical Model</th>
+              <th scope="col" class="num">Quality</th>
+              <th scope="col" class="num">Min Out / 1M</th>
+              <th scope="col" class="num">Spread</th>
+              <th scope="col">All Providers Hosting This Model (Cheapest → Highest)</th>
+              <th scope="col" class="col-actions">Compare</th>
+            </tr>
+          </thead>
+          <tbody id="grouped-tbody"></tbody>
         </table>
       </div>
 
@@ -276,12 +356,318 @@
       <div class="mobile-cards" id="mobile-cards" aria-live="polite"></div>
     </section>
 
-    <!-- VIEW 2: CLIENT CONFIG GENERATOR -->
+    <!-- VIEW 2: 17 PROVIDERS & SLA DIRECTORY -->
+    <section id="panel-providers" role="tabpanel" aria-labelledby="tab-providers" class="workspace-panel" hidden>
+      <div class="masthead masthead-compact">
+        <div class="masthead-left">
+          <h1>All 17 uncensored inference providers &amp; SLA matrix</h1>
+          <p class="masthead-sub" id="providers-summary-line">
+            Live sync telemetry, community upvote ratings, KBF audit coverage, privacy posture, and fee structure across every indexed provider.
+          </p>
+        </div>
+        <div class="masthead-actions">
+          <a href="/api/v1/providers" class="btn-secondary" target="_blank" rel="noopener noreferrer">Providers JSON</a>
+          <a href="/api/v1/sla" class="btn-secondary" target="_blank" rel="noopener noreferrer">SLA Telemetry JSON</a>
+          <a href="/api/v1/votes" class="btn-secondary" target="_blank" rel="noopener noreferrer">Votes JSON</a>
+        </div>
+      </div>
+
+      <div class="table-shell providers-table-shell">
+        <table class="data-table" id="providers-table">
+          <thead>
+            <tr>
+              <th scope="col">Provider</th>
+              <th scope="col">Community UpVote</th>
+              <th scope="col" class="num">Models</th>
+              <th scope="col" class="num">Min Out / 1M</th>
+              <th scope="col" class="num">Catalog RTT</th>
+              <th scope="col" class="num">SLA / Uptime</th>
+              <th scope="col">KBF Audit</th>
+              <th scope="col">Privacy &amp; Protocols</th>
+              <th scope="col">Fee Structure</th>
+              <th scope="col" class="col-actions">Models</th>
+            </tr>
+          </thead>
+          <tbody id="providers-tbody">
+            <tr><td colspan="10" class="empty-cell">Loading provider matrix…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="mobile-cards" id="providers-mobile-cards" aria-live="polite"></div>
+    </section>
+
+    <!-- VIEW 3: SUBMIT & REWARDS (COINS -> MALIBU API CREDITS) -->
+    <section id="panel-rewards" role="tabpanel" aria-labelledby="tab-rewards" class="workspace-panel" hidden>
+      <div class="masthead masthead-compact">
+        <div class="masthead-left">
+          <h1>Submit missing providers or models &amp; earn Malibu API credits</h1>
+          <p class="masthead-sub">Every verified listing awards Coins. Top monthly submitters earn bonus Coins, and 100 Coins exchange for $1.00 in Malibu API credits.</p>
+        </div>
+        <div class="masthead-actions">
+          <a href="/api/v1/rewards" class="btn-secondary" target="_blank" rel="noopener noreferrer">Rewards JSON</a>
+          <a href="https://malibu.tech/console/keys/?utm_source=uncensoredindex&amp;utm_medium=rewards" class="btn-coral" target="_blank" rel="noopener noreferrer">Malibu Console</a>
+        </div>
+      </div>
+
+      <div class="rewards-tiers-grid" aria-label="Coin reward schedule">
+        <div class="surface-card rewards-tier-card">
+          <span class="rewards-tier-coins">+500 Coins ($5.00)</span>
+          <h2>New Provider</h2>
+          <p>Submit an uncensored inference host with a public <code>/v1/models</code> or pricing feed not yet in our 17-provider index.</p>
+        </div>
+        <div class="surface-card rewards-tier-card">
+          <span class="rewards-tier-coins">+100 Coins ($1.00)</span>
+          <h2>Missing Model</h2>
+          <p>Report an uncensored or abliterated model missing from any indexed provider catalog.</p>
+        </div>
+        <div class="surface-card rewards-tier-card">
+          <span class="rewards-tier-coins">+50 Coins ($0.50)</span>
+          <h2>Price / SLA / KBF Fix</h2>
+          <p>Report stale token pricing, broken URLs, or updated TEE and SLA verification details.</p>
+        </div>
+        <div class="surface-card rewards-tier-card">
+          <span class="rewards-tier-coins">+500 to +2,000 Coins</span>
+          <h2>Top-3 Monthly Bonus</h2>
+          <p>Rank #1 (+$20), #2 (+$10), or #3 (+$5) on the verified submitter leaderboard each month.</p>
+        </div>
+      </div>
+
+      <div class="config-layout rewards-workspace-grid">
+        <form id="rewards-submit-form" class="surface-card form-stack">
+          <div>
+            <h2>Submit Missing Provider or Model</h2>
+            <p class="panel-desc">Submissions enter the verification queue immediately. Coins credit to your handle once verified.</p>
+          </div>
+
+          <div class="split-2-tight">
+            <label class="field">
+              <span>Submission Type</span>
+              <select id="rw-type" class="select-ctrl">
+                <option value="new_provider">New Provider (+500 Coins)</option>
+                <option value="missing_model">Missing Model (+100 Coins)</option>
+                <option value="data_fix">Price / SLA / KBF Fix (+50 Coins)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Your Handle (GitHub / X)</span>
+              <input id="rw-handle" type="text" class="input-ctrl mono" placeholder="yourhandle" autocomplete="username" required />
+            </label>
+          </div>
+
+          <div class="split-2-tight">
+            <label class="field">
+              <span>Provider Name</span>
+              <input id="rw-provider" type="text" class="input-ctrl" placeholder="e.g. Tinfoil, Nebius, Featherless AI" required />
+            </label>
+            <label class="field">
+              <span>Model ID (required for Missing Model)</span>
+              <input id="rw-model" type="text" class="input-ctrl mono" placeholder="e.g. deepseek-v4.1-flash-uncensored" />
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Public HTTPS Pricing or Models API URL</span>
+            <input id="rw-url" type="url" class="input-ctrl mono" placeholder="https://api.example.ai/v1/models" required />
+          </label>
+
+          <label class="field">
+            <span>Notes (context window, TEE, pricing, or uncensored proof)</span>
+            <input id="rw-notes" type="text" class="input-ctrl" placeholder="Optional details for faster verification" />
+          </label>
+
+          <div class="bench-actions">
+            <button type="submit" id="rw-submit-btn" class="btn-primary">Submit &amp; Claim Pending Coins</button>
+          </div>
+          <div id="rw-submit-result" class="bench-result" hidden aria-live="polite"></div>
+        </form>
+
+        <div class="surface-card form-stack">
+          <div class="card-head-row">
+            <div>
+              <h2 class="redeem-heading">
+                <span class="malibu-mark-circle"><img src="/malibu-logo-mark.png" width="17" height="17" alt="" aria-hidden="true" /></span>
+                <span>Exchange Coins for Malibu API Credits</span>
+              </h2>
+              <p class="panel-desc">100 Coins = $1.00 Malibu API credit. Minimum exchange: 500 Coins ($5.00).</p>
+            </div>
+          </div>
+
+          <div class="api-url-bar">
+            <input id="rw-lookup-handle" type="text" class="input-ctrl mono" placeholder="Enter your handle to check Coins" aria-label="Handle to lookup Coins balance" />
+            <button id="rw-lookup-btn" type="button" class="btn-secondary">Check Balance</button>
+          </div>
+
+          <div class="rewards-balance-grid" id="rw-balance-grid">
+            <div class="hero-kpi">
+              <span class="hero-kpi-val tabular" id="rw-bal-available">0</span>
+              <span class="hero-kpi-lbl">Available Coins</span>
+            </div>
+            <div class="hero-kpi">
+              <span class="hero-kpi-val tabular" id="rw-bal-usd">$0.00</span>
+              <span class="hero-kpi-lbl">Malibu Credit Value</span>
+            </div>
+            <div class="hero-kpi">
+              <span class="hero-kpi-val tabular" id="rw-bal-pending">0</span>
+              <span class="hero-kpi-lbl">Pending Verification</span>
+            </div>
+            <div class="hero-kpi">
+              <span class="hero-kpi-val tabular" id="rw-bal-verified">0</span>
+              <span class="hero-kpi-lbl">Verified Lifetime</span>
+            </div>
+          </div>
+
+          <form id="rewards-redeem-form" class="form-stack">
+            <div class="split-2-tight">
+              <label class="field">
+                <span>Coins to Exchange (min 500, step 100)</span>
+                <input id="rw-redeem-coins" type="number" class="input-ctrl tabular" min="500" step="100" value="500" required />
+              </label>
+              <label class="field">
+                <span>Malibu Account Email</span>
+                <input id="rw-redeem-email" type="email" class="input-ctrl" placeholder="you@domain.com" required />
+              </label>
+            </div>
+            <div class="preset-note-row">
+              <button type="submit" id="rw-redeem-btn" class="btn-coral">Exchange Coins for Malibu Credits</button>
+              <a href="https://malibu.tech/console/keys/?utm_source=uncensoredindex&amp;utm_medium=rewards" class="btn-secondary btn-sm" target="_blank" rel="noopener noreferrer">Open Malibu Account</a>
+            </div>
+            <div id="rw-redeem-result" class="bench-result" hidden aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+
+      <div class="config-layout rewards-tables-grid">
+        <div class="surface-card">
+          <div class="card-head-row">
+            <div>
+              <h2>Top Submitters Leaderboard</h2>
+              <p class="panel-desc">Ranked strictly by verified submissions and earned Coins.</p>
+            </div>
+          </div>
+          <div class="table-shell">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Rank</th>
+                  <th scope="col">Handle</th>
+                  <th scope="col" class="num">Verified</th>
+                  <th scope="col" class="num">Coins</th>
+                  <th scope="col" class="num">Malibu Value</th>
+                </tr>
+              </thead>
+              <tbody id="rw-leaderboard-tbody">
+                <tr><td colspan="5" class="empty-cell">No verified submissions yet. Be the first to submit a missing provider or model.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="surface-card">
+          <div class="card-head-row">
+            <div>
+              <h2>Recent Submissions Queue</h2>
+              <p class="panel-desc">Live feed of pending and verified community submissions.</p>
+            </div>
+          </div>
+          <div class="table-shell">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Provider / Model</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Handle</th>
+                  <th scope="col">Status</th>
+                  <th scope="col" class="num">Coins</th>
+                </tr>
+              </thead>
+              <tbody id="rw-submissions-tbody">
+                <tr><td colspan="5" class="empty-cell">No submissions in queue yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: REST API & PLAYGROUND -->
+    <section id="panel-api" role="tabpanel" aria-labelledby="tab-api" class="workspace-panel" hidden>
+      <div class="masthead masthead-compact">
+        <div class="masthead-left">
+          <h1>Public REST API v1 &amp; query playground</h1>
+          <p class="masthead-sub">Zero-auth JSON and CSV endpoints for prices, quality benchmarks, KBF integrity receipts, SLA telemetry, community votes, and smart routing.</p>
+        </div>
+        <div class="masthead-actions">
+          <a href="/api/v1/openapi.json" class="btn-secondary" target="_blank" rel="noopener noreferrer">OpenAPI 3.1 JSON</a>
+          <a href="/api/v1" class="btn-secondary" target="_blank" rel="noopener noreferrer">API Discovery</a>
+        </div>
+      </div>
+
+      <div class="api-presets-row" id="api-presets-row" role="group" aria-label="API endpoint presets"></div>
+
+      <div class="api-playground-grid">
+        <div class="surface-card form-stack">
+          <div class="api-url-bar">
+            <span class="api-method-badge">GET</span>
+            <input id="api-query-input" type="text" class="input-ctrl mono" value="/api/v1/providers" aria-label="API endpoint path and query string" spellcheck="false" />
+            <button id="api-run-btn" type="button" class="btn-primary">Run Query</button>
+          </div>
+
+          <div class="api-meta-row" id="api-meta-row">
+            <span class="api-status-pill" id="api-status-pill">Ready</span>
+            <span class="api-latency mono tabular" id="api-latency-ms">-- ms</span>
+            <span class="api-endpoint-desc" id="api-endpoint-desc">Query all 17 providers, models, quality benchmarks, KBF receipts, SLA telemetry, and community votes.</span>
+          </div>
+
+          <div class="code-head">
+            <div class="segmented" id="api-snippet-tabs" role="group" aria-label="Client code language">
+              <button type="button" class="seg-btn is-active" data-lang="curl">cURL</button>
+              <button type="button" class="seg-btn" data-lang="js">JavaScript</button>
+              <button type="button" class="seg-btn" data-lang="python">Python</button>
+            </div>
+            <button id="api-copy-snippet" type="button" class="btn-secondary btn-sm">Copy Snippet</button>
+          </div>
+          <pre class="code-pre code-pre-sm"><code id="api-snippet-output"></code></pre>
+
+          <div class="api-endpoints-ref">
+            <h2>Endpoint Reference</h2>
+            <ul class="api-ref-list">
+              <li><code>GET /api/v1/models</code> <span>Filter by price, quality, KBF, TEE, ZDR, context, tools, vision, reasoning</span></li>
+              <li><code>GET /api/v1/models/{slug}</code> <span>Cross-provider offerings &amp; price spread for any canonical model</span></li>
+              <li><code>GET /api/v1/providers</code> <span>All 17 providers with community rating, SLA, KBF coverage, and catalog RTT</span></li>
+              <li><code>GET /api/v1/compare</code> <span>Side-by-side winners &amp; savings vs most expensive route</span></li>
+              <li><code>GET /api/v1/recommend</code> <span>Primary + multi-provider fallbacks + generated client config</span></li>
+              <li><code>GET /api/v1/kbf</code> <span>Knowledge Boundary as Fingerprint status &amp; Ed25519 canary receipts</span></li>
+              <li><code>GET /api/v1/sla</code> <span>Measured 24h uptime, TTFT, tok/s, catalog RTT, and published SLAs</span></li>
+              <li><code>GET /api/v1/quality</code> <span>Artificial Analysis intelligence, coding, math &amp; quality-per-dollar rankings</span></li>
+              <li><code>GET / POST /api/v1/votes</code> <span>Read and submit community upvotes/downvotes per provider</span></li>
+              <li><code>GET /api/v1/rewards</code> <span>Reward schedule, leaderboard, submissions queue, and Coin balance</span></li>
+              <li><code>POST /api/v1/submissions</code> <span>Submit missing provider, missing model, or price/SLA fix</span></li>
+              <li><code>POST /api/v1/rewards/redeem</code> <span>Exchange verified Coins for Malibu API credits</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="surface-card code-panel">
+          <div class="code-head">
+            <div class="code-title">
+              <code class="code-filename">response.json</code>
+            </div>
+            <div class="code-actions">
+              <button id="api-copy-json" type="button" class="btn-secondary btn-sm">Copy JSON</button>
+              <a id="api-open-raw" href="/api/v1/providers" target="_blank" rel="noopener noreferrer" class="btn-secondary btn-sm">Open Raw</a>
+            </div>
+          </div>
+          <pre class="code-pre api-json-pre"><code id="api-response-output">Click "Run Query" to inspect live JSON output from /api/v1.</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: CLIENT CONFIG GENERATOR -->
     <section id="panel-config" role="tabpanel" aria-labelledby="tab-config" class="workspace-panel" hidden>
       <div class="masthead masthead-compact">
         <div class="masthead-left">
           <h1>Client configuration generator</h1>
-          <p class="masthead-sub">Ready-to-paste OpenAI and Anthropic endpoint presets for coding agents, roleplay UIs, and self-hosted chat apps.</p>
+          <p class="masthead-sub">Ready-to-paste OpenAI and Anthropic endpoint presets across all 17 providers for coding agents, roleplay UIs, and self-hosted chat apps.</p>
         </div>
       </div>
 
@@ -350,12 +736,12 @@
       </div>
     </section>
 
-    <!-- VIEW 3: LATENCY & TTFT TESTER -->
+    <!-- VIEW 5: LATENCY & TTFT TESTER -->
     <section id="panel-latency" role="tabpanel" aria-labelledby="tab-latency" class="workspace-panel" hidden>
       <div class="masthead masthead-compact">
         <div class="masthead-left">
           <h1>Browser latency &amp; TTFT tester</h1>
-          <p class="masthead-sub">Probe public catalog round-trip latency or run a 64-token streaming benchmark directly from your browser. Keys stay in memory only.</p>
+          <p class="masthead-sub">Probe public catalog round-trip latency across all 17 providers or run a 64-token streaming benchmark directly from your browser. Keys stay in memory only.</p>
         </div>
       </div>
 
@@ -366,10 +752,10 @@
               <h2>Public Catalog RTT Ping</h2>
               <p class="panel-desc">Measures browser HTTP round-trip latency to each provider’s public catalog endpoint.</p>
             </div>
-            <button id="ping-all-btn" type="button" class="btn-primary">Ping All Feeds</button>
+            <button id="ping-all-btn" type="button" class="btn-primary">Ping All 17 Feeds</button>
           </div>
           <div id="ping-results" class="ping-list">
-            <div class="empty-inline">Click Ping All Feeds to measure browser RTT across provider endpoints.</div>
+            <div class="empty-inline">Click Ping All 17 Feeds to measure browser RTT across provider endpoints.</div>
           </div>
         </div>
 
@@ -438,7 +824,7 @@
     <div class="dialog-head">
       <div>
         <h2 id="compare-dialog-title">Side-by-side provider &amp; model comparison</h2>
-        <p class="panel-desc" id="compare-dialog-sub">Lowest pricing and largest context highlighted automatically.</p>
+        <p class="panel-desc" id="compare-dialog-sub">Lowest pricing, highest quality, KBF verification, and largest context highlighted automatically.</p>
       </div>
       <div class="dialog-controls">
         <label class="diff-toggle">
@@ -456,15 +842,15 @@
     <div class="dialog-body" id="compare-matrix-wrap"></div>
   </dialog>
 
-  <!-- PROVIDER TRUST SCORE DIALOG -->
-  <dialog id="trust-dialog" class="compare-dialog trust-dialog" aria-labelledby="trust-dialog-title">
+  <!-- KBF VERIFICATION RECEIPT DIALOG -->
+  <dialog id="kbf-dialog" class="compare-dialog trust-dialog" aria-labelledby="kbf-dialog-title">
     <div class="dialog-head">
       <div>
-        <h2 id="trust-dialog-title">Provider Trust Score breakdown</h2>
-        <p class="panel-desc" id="trust-dialog-sub">Scored across 5 verifiable catalog, privacy, fee, and API criteria (out of 5.0).</p>
+        <h2 id="kbf-dialog-title">Knowledge Boundary as Fingerprint (KBF) Audit</h2>
+        <p class="panel-desc">Black-box model integrity checks and Ed25519 signed canary receipts.</p>
       </div>
       <div class="dialog-controls">
-        <button type="button" id="trust-close-btn" class="icon-btn" aria-label="Close trust breakdown">
+        <button type="button" id="kbf-close-btn" class="icon-btn" aria-label="Close KBF receipt">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
@@ -472,7 +858,66 @@
         </button>
       </div>
     </div>
-    <div class="dialog-body" id="trust-dialog-body"></div>
+    <div class="dialog-body" id="kbf-dialog-body"></div>
+  </dialog>
+
+  <!-- QUICK-SUBMIT PROVIDER / MODEL DIALOG -->
+  <dialog id="submit-dialog" class="compare-dialog trust-dialog" aria-labelledby="submit-dialog-title">
+    <div class="dialog-head">
+      <div>
+        <h2 id="submit-dialog-title">Submit missing provider or model · Earn 50–500 Coins</h2>
+        <p class="panel-desc">100 Coins = $1.00 in Malibu API credits. Verified submissions also count toward the monthly Top-3 bonus.</p>
+      </div>
+      <div class="dialog-controls">
+        <button type="button" id="submit-dialog-close-btn" class="icon-btn" aria-label="Close submission dialog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="dialog-body">
+      <form id="modal-submit-form" class="form-stack">
+        <div class="split-2-tight">
+          <label class="field">
+            <span>Submission Type</span>
+            <select id="md-type" class="select-ctrl">
+              <option value="new_provider">New Provider (+500 Coins / $5)</option>
+              <option value="missing_model">Missing Model (+100 Coins / $1)</option>
+              <option value="data_fix">Price / SLA / KBF Fix (+50 Coins)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Your Handle</span>
+            <input id="md-handle" type="text" class="input-ctrl mono" placeholder="yourhandle" required />
+          </label>
+        </div>
+        <div class="split-2-tight">
+          <label class="field">
+            <span>Provider Name</span>
+            <input id="md-provider" type="text" class="input-ctrl" placeholder="e.g. Tinfoil, Nebius, Venice AI" required />
+          </label>
+          <label class="field">
+            <span>Model ID (if Missing Model)</span>
+            <input id="md-model" type="text" class="input-ctrl mono" placeholder="e.g. glm-5.3-flash-uncensored" />
+          </label>
+        </div>
+        <label class="field">
+          <span>Public HTTPS Pricing or Models API URL</span>
+          <input id="md-url" type="url" class="input-ctrl mono" placeholder="https://api.example.ai/v1/models" required />
+        </label>
+        <label class="field">
+          <span>Notes (optional)</span>
+          <input id="md-notes" type="text" class="input-ctrl" placeholder="Context length, pricing, or uncensored checkpoint link" />
+        </label>
+        <div class="preset-note-row">
+          <button type="submit" id="md-submit-btn" class="btn-coral">Submit &amp; Earn Pending Coins</button>
+          <button type="button" id="md-go-rewards-btn" class="btn-secondary btn-sm">Open Full Rewards &amp; Redeem Tab</button>
+        </div>
+        <div id="md-submit-result" class="bench-result" hidden aria-live="polite"></div>
+      </form>
+    </div>
   </dialog>
 
   <footer class="site-foot">
@@ -482,10 +927,11 @@
         · <a href="https://github.com/Augustas11/uncensored-index" target="_blank" rel="noopener noreferrer">GitHub</a>
       </span>
       <span class="foot-links">
-        <a href="/api/index">Live API JSON</a>
-        <a href="/api/malibu-prices">Live Malibu JSON</a>
+        <a href="/api/v1">REST API v1</a>
+        <a href="/api/v1/providers">Providers JSON</a>
+        <a href="/api/v1/votes">Votes API</a>
+        <a href="/api/v1/openapi.json">OpenAPI 3.1</a>
         <a href="/data/index.json">Static JSON</a>
-        <a href="/data/index.csv">Static CSV</a>
       </span>
     </div>
   </footer>
