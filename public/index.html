@@ -50,30 +50,30 @@
 
       <nav class="workspace-tabs" role="tablist" aria-label="Workspace views">
         <button type="button" role="tab" id="tab-index" class="tab-btn is-active" aria-selected="true" aria-controls="panel-index" data-view="index">
-          <span class="tab-label-full">All Providers &amp; Models</span>
-          <span class="tab-label-compact">Index</span>
+          <span class="tab-label-full">All Models</span>
+          <span class="tab-label-compact">Models</span>
           <span class="tab-count" id="tab-count-models">--</span>
         </button>
         <button type="button" role="tab" id="tab-providers" class="tab-btn" aria-selected="false" aria-controls="panel-providers" data-view="providers">
-          <span class="tab-label-full">17 Providers &amp; SLA</span>
+          <span class="tab-label-full">Providers &amp; SLA</span>
           <span class="tab-label-compact">Providers</span>
           <span class="tab-count" id="tab-count-providers">17</span>
         </button>
         <button type="button" role="tab" id="tab-rewards" class="tab-btn" aria-selected="false" aria-controls="panel-rewards" data-view="rewards">
-          <span class="tab-label-full">Submit &amp; Rewards</span>
-          <span class="tab-label-compact">Rewards</span>
+          <span class="tab-label-full">Submit &amp; Coins</span>
+          <span class="tab-label-compact">Coins</span>
           <span class="tab-count" id="tab-count-rewards">+500</span>
         </button>
         <button type="button" role="tab" id="tab-api" class="tab-btn" aria-selected="false" aria-controls="panel-api" data-view="api">
-          <span class="tab-label-full">API &amp; Playground</span>
+          <span class="tab-label-full">API</span>
           <span class="tab-label-compact">API</span>
         </button>
         <button type="button" role="tab" id="tab-config" class="tab-btn" aria-selected="false" aria-controls="panel-config" data-view="config">
-          <span class="tab-label-full">Client Config</span>
+          <span class="tab-label-full">Config</span>
           <span class="tab-label-compact">Config</span>
         </button>
         <button type="button" role="tab" id="tab-latency" class="tab-btn" aria-selected="false" aria-controls="panel-latency" data-view="latency">
-          <span class="tab-label-full">Latency &amp; TTFT</span>
+          <span class="tab-label-full">Latency</span>
           <span class="tab-label-compact">Latency</span>
         </button>
       </nav>
@@ -97,43 +97,25 @@
   <main id="main-content" class="wrap workspace-main">
     <!-- VIEW 1: ALL PROVIDERS & LIVE MODEL INDEX -->
     <section id="panel-index" role="tabpanel" aria-labelledby="tab-index" class="workspace-panel is-active">
-      <div class="all-providers-hero" id="all-providers-hero">
-        <div class="hero-copy-col">
-          <div class="hero-eyebrow">LIVE MULTI-PROVIDER AGGREGATOR · ALL 17 PUBLIC FEEDS SYNCED</div>
-          <h1>All 17 uncensored AI providers. Every open-weight model. One API.</h1>
-          <p class="masthead-sub" id="summary-line">
-            Loading live pricing, quality benchmarks, KBF integrity receipts, and SLA telemetry across 17 provider feeds…
-          </p>
+      <div class="index-topbar-strip" id="index-topbar-strip">
+        <div class="index-topbar-left">
+          <h1>All 17 Uncensored AI Providers</h1>
+          <span class="index-summary-inline tabular" id="summary-line">Loading live feeds…</span>
+          <button type="button" class="providers-disclosure-link" id="provider-wall-toggle" aria-expanded="false" aria-controls="provider-wall">
+            <span class="disclosure-dot" aria-hidden="true"></span>
+            <span id="provider-wall-toggle-label">Show all 17 providers</span>
+            <svg class="disclosure-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+          </button>
         </div>
-        <div class="hero-right-col">
-          <div class="hero-kpi-strip" id="hero-kpi-strip">
-            <div class="hero-kpi">
-              <span class="hero-kpi-val tabular" id="kpi-providers">17</span>
-              <span class="hero-kpi-lbl">Providers</span>
-            </div>
-            <div class="hero-kpi">
-              <span class="hero-kpi-val tabular" id="kpi-routes">--</span>
-              <span class="hero-kpi-lbl">Live Routes</span>
-            </div>
-            <div class="hero-kpi">
-              <span class="hero-kpi-val tabular" id="kpi-models">--</span>
-              <span class="hero-kpi-lbl">Unique Models</span>
-            </div>
-            <div class="hero-kpi">
-              <span class="hero-kpi-val tabular" id="kpi-benchmarked">--</span>
-              <span class="hero-kpi-lbl">Benchmarked</span>
-            </div>
-          </div>
-          <div class="masthead-actions">
-            <button type="button" class="btn-primary" id="open-api-tab-btn">Query REST API v1</button>
-            <a href="/api/v1/models?format=csv&amp;limit=500" class="btn-secondary" download="uncensored-index-live.csv">Export CSV</a>
-            <a href="/api/v1/models" class="btn-secondary" target="_blank" rel="noopener noreferrer">Live JSON</a>
-          </div>
+        <div class="index-topbar-actions">
+          <button type="button" class="btn-secondary btn-sm" id="open-api-tab-btn">REST API v1</button>
+          <a href="/api/v1/models?format=csv&amp;limit=500" class="btn-secondary btn-sm" download="uncensored-index-live.csv">CSV</a>
+          <a href="/api/v1/models" class="btn-secondary btn-sm" target="_blank" rel="noopener noreferrer">JSON</a>
         </div>
       </div>
 
-      <!-- ALL 17 LIVE PROVIDER WALL -->
-      <section class="provider-wall" id="provider-wall" aria-label="All 17 aggregated providers">
+      <!-- ALL 17 LIVE PROVIDER WALL (COLLAPSIBLE) -->
+      <section class="provider-wall" id="provider-wall" aria-label="All 17 aggregated providers" hidden>
         <div class="provider-wall-head">
           <div class="provider-wall-title-group">
             <h2 class="provider-wall-title">All 17 Aggregated Providers</h2>
@@ -147,6 +129,7 @@
               <button type="button" class="seg-btn" data-wall-sort="votes">Most Upvoted</button>
             </div>
             <button type="button" class="btn-secondary btn-sm" id="wall-open-sla-btn">SLA Matrix →</button>
+            <button type="button" class="btn-secondary btn-sm" id="wall-close-btn">Hide</button>
           </div>
         </div>
         <div class="provider-wall-grid" id="provider-wall-grid">
@@ -305,19 +288,19 @@
                 <button type="button" class="th-sort-btn">Provider <span class="sort-arrow" aria-hidden="true"></span></button>
               </th>
               <th scope="col" class="sortable" data-sort="votes" aria-sort="none">
-                <button type="button" class="th-sort-btn">Community UpVote <span class="sort-arrow" aria-hidden="true"></span></button>
+                <button type="button" class="th-sort-btn" title="Community UpVote rating">UpVote <span class="sort-arrow" aria-hidden="true"></span></button>
               </th>
               <th scope="col" class="num sortable" data-sort="quality" aria-sort="none">
                 <button type="button" class="th-sort-btn">Quality <span class="sort-arrow" aria-hidden="true"></span></button>
               </th>
               <th scope="col" class="num sortable" data-sort="input" aria-sort="none">
-                <button type="button" class="th-sort-btn">In / 1M <span class="sort-arrow" aria-hidden="true"></span></button>
+                <button type="button" class="th-sort-btn">In/1M <span class="sort-arrow" aria-hidden="true"></span></button>
               </th>
               <th scope="col" class="num sortable" data-sort="cached" aria-sort="none">
-                <button type="button" class="th-sort-btn">Cached / 1M <span class="sort-arrow" aria-hidden="true"></span></button>
+                <button type="button" class="th-sort-btn">Cached <span class="sort-arrow" aria-hidden="true"></span></button>
               </th>
               <th scope="col" class="num sortable" data-sort="output" aria-sort="none">
-                <button type="button" class="th-sort-btn">Out / 1M <span class="sort-arrow" aria-hidden="true"></span></button>
+                <button type="button" class="th-sort-btn">Out/1M <span class="sort-arrow" aria-hidden="true"></span></button>
               </th>
               <th scope="col" class="num sortable" data-sort="cost" aria-sort="none">
                 <button type="button" class="th-sort-btn">Est. Cost <span class="sort-arrow" aria-hidden="true"></span></button>
@@ -325,7 +308,7 @@
               <th scope="col" class="num sortable" data-sort="context" aria-sort="none">
                 <button type="button" class="th-sort-btn">Context <span class="sort-arrow" aria-hidden="true"></span></button>
               </th>
-              <th scope="col">Integrity, SLA &amp; Access</th>
+              <th scope="col">Integrity &amp; SLA</th>
               <th scope="col" class="col-actions">Use</th>
             </tr>
           </thead>

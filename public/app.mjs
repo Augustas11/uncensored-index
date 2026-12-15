@@ -345,6 +345,35 @@ function createUpvoteControl(providerId, { showRatingText = true } = {}) {
   return wrap;
 }
 
+function updateProviderWallToggleLabel() {
+  const toggleBtn = document.getElementById('provider-wall-toggle');
+  const labelEl = document.getElementById('provider-wall-toggle-label');
+  const wall = document.getElementById('provider-wall');
+  if (!toggleBtn || !labelEl || !wall) return;
+
+  const isOpen = !wall.hidden;
+  const okSources = (lastPayloadMeta?.sources || []).filter((s) => s.ok).length;
+  const activeProvLabel = uiState.provider
+    ? lastPayloadMeta?.providers?.find((p) => p.id === uiState.provider)?.label || uiState.provider
+    : '';
+
+  if (isOpen) {
+    labelEl.textContent = 'Hide all 17 providers';
+  } else if (activeProvLabel) {
+    labelEl.textContent = `Provider: ${activeProvLabel} · Show all 17`;
+  } else {
+    labelEl.textContent = okSources > 0 ? `Show all 17 providers (${okSources} live)` : 'Show all 17 providers';
+  }
+  toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+}
+
+function setProviderWallOpen(isOpen) {
+  const wall = document.getElementById('provider-wall');
+  if (!wall) return;
+  wall.hidden = !isOpen;
+  updateProviderWallToggleLabel();
+}
+
 function renderProviderWall() {
   const grid = document.getElementById('provider-wall-grid');
   const showAllBtn = document.getElementById('wall-show-all-btn');
@@ -389,6 +418,7 @@ function renderProviderWall() {
       updateControlsFromState();
       syncUrl();
       renderProviderWall();
+      updateProviderWallToggleLabel();
       renderRowsAndCards();
     };
     card.addEventListener('click', selectProvider);
@@ -1663,13 +1693,18 @@ function updateSummaryAndCounts(data) {
   const paidOut = allRecords.map((r) => r.output_usd_per_mtok).filter((v) => v != null && v > 0);
   const minOut = paidOut.length ? fmtPrice(Math.min(...paidOut)) : '--';
 
-  document.getElementById('kpi-providers').textContent = String(okSources);
-  document.getElementById('kpi-routes').textContent = String(allRecords.length);
-  document.getElementById('kpi-models').textContent = String(uniqueModels);
-  document.getElementById('kpi-benchmarked').textContent = String(benchCount);
+  const kpiProviders = document.getElementById('kpi-providers');
+  const kpiRoutes = document.getElementById('kpi-routes');
+  const kpiModels = document.getElementById('kpi-models');
+  const kpiBenchmarked = document.getElementById('kpi-benchmarked');
+  if (kpiProviders) kpiProviders.textContent = String(okSources);
+  if (kpiRoutes) kpiRoutes.textContent = String(allRecords.length);
+  if (kpiModels) kpiModels.textContent = String(uniqueModels);
+  if (kpiBenchmarked) kpiBenchmarked.textContent = String(benchCount);
 
   document.getElementById('summary-line').textContent =
-    `${allRecords.length} live model routes across ${okSources} synced providers · ${uniqueModels} unique open-weight models · ${kbfCount} KBF passing · ${teeCount} TEE · lowest output ${minOut}/1M.`;
+    `${allRecords.length} routes · ${uniqueModels} models · ${okSources} live feeds · lowest ${minOut}/1M`;
+  updateProviderWallToggleLabel();
 
   const syncDot = document.getElementById('sync-dot');
   const syncPrimary = document.getElementById('sync-primary');
@@ -2061,6 +2096,11 @@ function bindEvents() {
 
   document.getElementById('open-api-tab-btn').addEventListener('click', () => setActiveView('api'));
   document.getElementById('wall-open-sla-btn').addEventListener('click', () => setActiveView('providers'));
+  document.getElementById('provider-wall-toggle')?.addEventListener('click', () => {
+    const wall = document.getElementById('provider-wall');
+    if (wall) setProviderWallOpen(wall.hidden);
+  });
+  document.getElementById('wall-close-btn')?.addEventListener('click', () => setProviderWallOpen(false));
   document.getElementById('cta-open-submit-btn').addEventListener('click', () => openSubmitDialog());
   document.getElementById('cta-open-rewards-btn').addEventListener('click', () => {
     setActiveView('rewards');
@@ -2072,6 +2112,7 @@ function bindEvents() {
     updateControlsFromState();
     syncUrl();
     renderProviderWall();
+    updateProviderWallToggleLabel();
     renderRowsAndCards();
   });
 
@@ -2126,6 +2167,7 @@ function bindEvents() {
     updateControlsFromState();
     syncUrl();
     renderProviderWall();
+    updateProviderWallToggleLabel();
     renderRowsAndCards();
   });
 
@@ -2176,6 +2218,7 @@ function bindEvents() {
     updateControlsFromState();
     syncUrl();
     renderProviderWall();
+    updateProviderWallToggleLabel();
     renderRowsAndCards();
   });
 

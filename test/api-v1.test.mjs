@@ -497,10 +497,13 @@ test('community upvote store and /api/v1/votes endpoint work end-to-end with nul
   assert.equal(votesJson.votes.malibu.score, null);
 });
 
-test('public/index.html uses unclipped square Malibu logo and omits squashed white mark', () => {
+test('public/index.html uses unclipped square Malibu logo and collapsible 17-provider wall', () => {
   const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
   assert.match(html, /src="\/malibu-logo-mark\.png"/);
   assert.doesNotMatch(html, /malibu-logo-mark-white\.png/);
-  assert.match(html, /id="provider-wall"/);
-  assert.match(html, /All 17 uncensored AI providers/);
+  assert.match(html, /id="provider-wall-toggle"/);
+  assert.match(html, /aria-controls="provider-wall"/);
+  assert.match(html, /aria-expanded="false"/);
+  assert.match(html, /<section class="provider-wall" id="provider-wall"[^>]*\bhidden\b/);
+  assert.match(html, /All 17 Uncensored AI Providers/);
 });
