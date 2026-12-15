@@ -1,10 +1,13 @@
 # UncensoredIndex
 
-> Live open-weight uncensored AI model pricing, context windows, quantization, and hardware TEE attestation index across hosted routers, plus client config generator and browser latency tester. Sponsored and maintained in open source (MIT) by Malibu (https://malibu.tech).
+> Live open-weight uncensored AI model pricing, cached rates, context windows, quantization, and hardware TEE attestation index across hosted routers, plus client config generator and browser latency tester. Sponsored and maintained in open source (MIT) by Malibu (https://malibu.tech).
 
-- Index JSON feed: https://uncensoredindex.ai/data/index.json
-- Index CSV feed: https://uncensoredindex.ai/data/index.csv
-- Upstream sources synced daily:
+- Live merged API feed (auto-pulls Malibu every 5 min): https://uncensoredindex.ai/api/index
+- Live Malibu pricing endpoint: https://uncensoredindex.ai/api/malibu-prices
+- Static Index JSON snapshot: https://uncensoredindex.ai/data/index.json
+- Static Index CSV snapshot: https://uncensoredindex.ai/data/index.csv
+- Snapshot status: 236 models across 7 synced providers (last snapshot 2026-12-15T04:19:53.921Z)
+- Upstream sources:
   - https://malibu.tech/pricing-index.json
   - https://openrouter.ai/api/v1/models
   - https://api.venice.ai/api/v1/models

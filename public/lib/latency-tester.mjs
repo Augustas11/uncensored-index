@@ -6,6 +6,7 @@ export function parseSseDeltaLines(chunkText) {
   let contentTokens = 0;
   let usageCompletionTokens = null;
   let sawDone = false;
+  let textPreview = '';
 
   for (const rawLine of String(chunkText || '').split(/\r?\n/)) {
     const line = rawLine.trim();
@@ -19,8 +20,10 @@ export function parseSseDeltaLines(chunkText) {
     try {
       const parsed = JSON.parse(payload);
       const delta = parsed?.choices?.[0]?.delta;
-      if (delta?.content || delta?.reasoning_content) {
+      const chunk = delta?.content || delta?.reasoning_content || '';
+      if (chunk) {
         contentTokens += 1;
+        textPreview += chunk;
       }
       const usageOut = parsed?.usage?.completion_tokens;
       if (Number.isFinite(usageOut) && usageOut > 0) {
@@ -31,7 +34,7 @@ export function parseSseDeltaLines(chunkText) {
     }
   }
 
-  return { contentTokens, usageCompletionTokens, sawDone };
+  return { contentTokens, usageCompletionTokens, sawDone, textPreview };
 }
 
 export function summarizeBenchRun({
@@ -62,4 +65,16 @@ export function summarizeBenchRun({
     tokens: effectiveTokens,
     tok_per_sec: tokPerSec,
   };
+}
+
+export function buildCurlBenchmarkCommand({ baseUrl, modelId }) {
+  const cleanBase = String(baseUrl || 'https://api.malibu.tech/v1').trim().replace(/\/+$/, '');
+  const cleanModel = String(modelId || 'glm-5.3-flash-uncensored').trim();
+  return [
+    `curl -sN -w "\\nTTFT_sec:%{time_starttransfer} Total_sec:%{time_total} HTTP:%{http_code}\\n" \\`,
+    `  "${cleanBase}/chat/completions" \\`,
+    '  -H "Content-Type: application/json" \\',
+    '  -H "Authorization: Bearer $API_KEY" \\',
+    `  -d '{"model":"${cleanModel}","messages":[{"role":"user","content":"Count from 1 to 20 separated by commas."}],"max_tokens":64,"stream":true}'`,
+  ].join('\n');
 }

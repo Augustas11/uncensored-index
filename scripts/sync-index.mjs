@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Fetches live public model catalogs across Open-Weight Uncensored providers,
- * normalizes entries into public/data/index.json and public/data/index.csv.
+ * normalizes entries into public/data/index.json, public/data/index.csv, and public/llms.txt.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -14,11 +14,13 @@ import {
   normalizeOpenRouter,
   normalizeUnrestrictable,
   normalizeVenice,
+  sortCatalogRecords,
   toCsv,
 } from '../public/lib/normalize.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const DATA_DIR = join(ROOT, 'public', 'data');
+const PUBLIC_DIR = join(ROOT, 'public');
+const DATA_DIR = join(PUBLIC_DIR, 'data');
 
 const SOURCES = [
   {
@@ -64,7 +66,7 @@ async function fetchJson(url, timeoutMs = 15000) {
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(url, {
-      headers: { Accept: 'application/json', 'User-Agent': 'UncensoredIndex/0.1 (+https://uncensoredindex.ai)' },
+      headers: { Accept: 'application/json', 'User-Agent': 'UncensoredIndex/0.2 (+https://uncensoredindex.ai)' },
       signal: ctrl.signal,
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -74,17 +76,52 @@ async function fetchJson(url, timeoutMs = 15000) {
   }
 }
 
+export function buildLlmsTxt({ fetchedAt, totalRecords, okSourcesCount }) {
+  return [
+    '# UncensoredIndex',
+    '',
+    '> Live open-weight uncensored AI model pricing, cached rates, context windows, quantization, and hardware TEE attestation index across hosted routers, plus client config generator and browser latency tester. Sponsored and maintained in open source (MIT) by Malibu (https://malibu.tech).',
+    '',
+    `- Live merged API feed (auto-pulls Malibu every 5 min): https://uncensoredindex.ai/api/index`,
+    `- Live Malibu pricing endpoint: https://uncensoredindex.ai/api/malibu-prices`,
+    `- Static Index JSON snapshot: https://uncensoredindex.ai/data/index.json`,
+    `- Static Index CSV snapshot: https://uncensoredindex.ai/data/index.csv`,
+    `- Snapshot status: ${totalRecords} models across ${okSourcesCount} synced providers (last snapshot ${fetchedAt})`,
+    '- Upstream sources:',
+    '  - https://malibu.tech/pricing-index.json',
+    '  - https://openrouter.ai/api/v1/models',
+    '  - https://api.venice.ai/api/v1/models',
+    '  - https://nano-gpt.com/api/v1/models?detailed=true',
+    '  - https://cloud-api.near.ai/v1/models',
+    '  - https://unrestrictable.ai/pricing-index.json',
+    '  - https://featherless.ai/pricing',
+    '',
+  ].join('\n');
+}
+
 async function main() {
   const fetchedAt = new Date().toISOString();
-  const records = [];
+  const rawRecords = [];
   const sourceStatus = [];
+  let malibuGeneratedAt = null;
 
   for (const src of SOURCES) {
     try {
       const payload = await fetchJson(src.url);
+      if (src.id === 'malibu' && payload?.generated_at) {
+        malibuGeneratedAt = payload.generated_at;
+      }
       const normalized = src.normalize(payload, fetchedAt);
-      records.push(...normalized);
-      sourceStatus.push({ id: src.id, label: src.label, url: src.url, ok: true, count: normalized.length });
+      rawRecords.push(...normalized);
+      sourceStatus.push({
+        id: src.id,
+        label: src.label,
+        url: src.url,
+        ok: true,
+        count: normalized.length,
+        fetched_at: fetchedAt,
+        ...(src.id === 'malibu' && malibuGeneratedAt ? { upstream_generated_at: malibuGeneratedAt } : {}),
+      });
       console.log(`sync: ${src.id} OK (${normalized.length} uncensored entries)`);
     } catch (err) {
       sourceStatus.push({ id: src.id, label: src.label, url: src.url, ok: false, count: 0, error: err.message });
@@ -93,7 +130,7 @@ async function main() {
   }
 
   const documented = documentedFeatherlessEntries(fetchedAt);
-  records.push(...documented);
+  rawRecords.push(...documented);
   sourceStatus.push({
     id: 'featherless',
     label: 'Featherless AI',
@@ -101,16 +138,10 @@ async function main() {
     ok: true,
     count: documented.length,
     source_type: 'documented_plan',
+    fetched_at: fetchedAt,
   });
 
-  // Sort predictably: TEE/free-tier priority within cost ascending, nulls last
-  records.sort((a, b) => {
-    const ap = a.output_usd_per_mtok ?? Number.POSITIVE_INFINITY;
-    const bp = b.output_usd_per_mtok ?? Number.POSITIVE_INFINITY;
-    if (ap !== bp) return ap - bp;
-    return a.display_name.localeCompare(b.display_name);
-  });
-
+  const records = sortCatalogRecords(rawRecords);
   if (records.length === 0) {
     throw new Error('Zero records produced across all upstream sources.');
   }
@@ -122,9 +153,12 @@ async function main() {
       {
         schema: 'uncensoredindex/v1',
         generated_at: fetchedAt,
+        snapshot_generated_at: fetchedAt,
+        malibu_generated_at: malibuGeneratedAt,
         total_records: records.length,
         sources: sourceStatus,
-        disclosure: 'Open-source MIT index maintained and sponsored by Malibu (malibu.tech). All live rates are pulled directly from upstream public endpoints.',
+        disclosure:
+          'Open-source MIT index maintained and sponsored by Malibu (malibu.tech). All live rates are pulled directly from upstream public endpoints.',
         records,
       },
       null,
@@ -132,10 +166,20 @@ async function main() {
     ),
   );
   writeFileSync(join(DATA_DIR, 'index.csv'), toCsv(records));
-  console.log(`sync: wrote ${records.length} total records to public/data/index.{json,csv}`);
+  writeFileSync(
+    join(PUBLIC_DIR, 'llms.txt'),
+    buildLlmsTxt({
+      fetchedAt,
+      totalRecords: records.length,
+      okSourcesCount: sourceStatus.filter((s) => s.ok).length,
+    }),
+  );
+  console.log(`sync: wrote ${records.length} total records to public/data/index.{json,csv} and public/llms.txt`);
 }
 
-main().catch((err) => {
-  console.error(`sync-index failed: ${err.message}`);
-  process.exit(1);
-});
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  main().catch((err) => {
+    console.error(`sync-index failed: ${err.message}`);
+    process.exit(1);
+  });
+}
