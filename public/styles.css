@@ -2134,13 +2134,19 @@ button {
     display: inline;
   }
   .workspace-tabs {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .workspace-tabs::-webkit-scrollbar {
+    display: none;
   }
   .tab-btn {
+    flex: 1 0 auto;
     justify-content: center;
-    padding: 6px 8px;
-    font-size: 0.8rem;
+    padding: 6px 9px;
+    font-size: 0.78rem;
   }
   .workspace-main {
     padding-block: 10px 84px;
@@ -2200,5 +2206,256 @@ button {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+/* Quality, KBF, ZDR & SLA Badges */
+.quality-cell {
+  min-width: 78px;
+}
+
+.quality-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background-color: var(--accent-tint);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+  white-space: nowrap;
+}
+
+.quality-pill.is-composite {
+  background-color: var(--surface-subtle);
+  color: var(--ink-2);
+  border-color: var(--border-strong);
+}
+
+.quality-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.67rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.badge-kbf {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--emerald-border);
+  background-color: var(--emerald-bg);
+  color: var(--emerald);
+  white-space: nowrap;
+}
+
+.badge-kbf:hover {
+  filter: brightness(0.96);
+}
+
+.badge-kbf.is-degraded {
+  background-color: var(--amber-bg);
+  color: var(--amber);
+  border-color: var(--amber-border);
+}
+
+.badge-kbf.is-fail {
+  background-color: var(--crimson-bg);
+  color: var(--crimson);
+  border-color: var(--crimson-border);
+}
+
+.badge-zdr {
+  background-color: var(--surface-subtle);
+  color: var(--ink-2);
+  border: 1px solid var(--border-strong);
+}
+
+.badge-sla {
+  background-color: var(--accent-tint);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Providers & SLA Directory */
+.providers-table-shell .data-table th,
+.providers-table-shell .data-table td {
+  vertical-align: middle;
+}
+
+.provider-meta-sub {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.protocol-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* API Playground */
+.api-presets-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.api-playground-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.api-url-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.api-method-badge {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background-color: var(--emerald-bg);
+  color: var(--emerald);
+  border: 1px solid var(--emerald-border);
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.api-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.api-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  background-color: var(--surface-subtle);
+  color: var(--ink-2);
+  border: 1px solid var(--border);
+}
+
+.api-status-pill.is-ok {
+  background-color: var(--emerald-bg);
+  color: var(--emerald);
+  border-color: var(--emerald-border);
+}
+
+.api-status-pill.is-err {
+  background-color: var(--crimson-bg);
+  color: var(--crimson);
+  border-color: var(--crimson-border);
+}
+
+.api-json-pre {
+  max-height: 540px;
+  overflow: auto;
+}
+
+.api-endpoints-ref h2 {
+  margin: 4px 0 8px;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.api-ref-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--ink-2);
+}
+
+.api-ref-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+}
+
+.api-ref-list code {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  background-color: var(--surface-subtle);
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: var(--ink);
+}
+
+/* KBF Receipt Dialog */
+.kbf-checks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.kbf-check-card {
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+}
+
+.kbf-check-state {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--emerald);
+}
+
+.kbf-check-state.is-fail {
+  color: var(--crimson);
+}
+
+@media (max-width: 1080px) {
+  .api-playground-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .api-url-bar {
+    flex-wrap: wrap;
+  }
+  .api-url-bar .btn-primary {
+    width: 100%;
   }
 }

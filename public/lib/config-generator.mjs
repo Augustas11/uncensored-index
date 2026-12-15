@@ -1,70 +1,11 @@
 /**
  * Pure client configuration generator for OpenAI- and Anthropic-compatible
- * uncensored inference endpoints (Malibu preset + peer routers).
+ * uncensored inference endpoints across all 17 providers.
  */
 
-export const PROVIDER_PRESETS = Object.freeze([
-  {
-    id: 'malibu',
-    label: 'Malibu',
-    baseUrl: 'https://api.malibu.tech/v1',
-    anthropicBaseUrl: 'https://api.malibu.tech',
-    defaultModel: 'deepseek-v4.1-flash-uncensored',
-    freePoolModel: 'glm-5.3-flash-uncensored',
-    docsUrl: 'https://malibu.tech/docs/guides/sillytavern',
-    keysUrl: 'https://malibu.tech/console/keys/',
-    modelsProbeUrl: 'https://api.malibu.tech/v1/models',
-    notes: '1,000,000 free daily tokens on eligible Apple Silicon pool models (no card), verifiable TEE routes at /verify/, and Malibu Plans (Starter Plan, Builder Plan, Pro Plan, Max Plan).',
-  },
-  {
-    id: 'openrouter',
-    label: 'OpenRouter',
-    baseUrl: 'https://openrouter.ai/api/v1',
-    anthropicBaseUrl: 'https://openrouter.ai/api',
-    defaultModel: 'thedrummer/cydonia-24b-v4.1',
-    modelsProbeUrl: 'https://openrouter.ai/api/v1/models',
-    notes: '5.5% card credit-purchase fee (5% crypto).',
-  },
-  {
-    id: 'venice',
-    label: 'Venice AI',
-    baseUrl: 'https://api.venice.ai/api/v1',
-    defaultModel: 'olafangensan-glm-4.7-flash-heretic',
-    modelsProbeUrl: 'https://api.venice.ai/api/v1/models',
-    notes: 'Requires paid API credits or Pro/Max tier.',
-  },
-  {
-    id: 'unrestrictable',
-    label: 'Unrestrictable',
-    baseUrl: 'https://api.unrestrictable.ai/v1',
-    defaultModel: 'glm-5.3-flash-uncensored',
-    modelsProbeUrl: 'https://unrestrictable.ai/pricing-index.json',
-    notes: 'Prepaid PAYG balance ($3+ minimum); 10 free browser turns.',
-  },
-  {
-    id: 'nanogpt',
-    label: 'NanoGPT',
-    baseUrl: 'https://nano-gpt.com/api/v1',
-    defaultModel: 'xtools-at/deepseek-v4-pro-qwen3.5-9b-uncensored-heretic',
-    modelsProbeUrl: 'https://nano-gpt.com/api/v1/models',
-    notes: 'Crypto PAYG from $0.10 min (29 coins, 0% deposit fee).',
-  },
-  {
-    id: 'near-ai',
-    label: 'NEAR AI Cloud',
-    baseUrl: 'https://cloud-api.near.ai/v1',
-    defaultModel: 'deepseek-ai/DeepSeek-V4.1-Flash-1017-abliterated',
-    modelsProbeUrl: 'https://cloud-api.near.ai/v1/models',
-    notes: 'Hardware Intel TDX & NVIDIA TEE execution.',
-  },
-  {
-    id: 'featherless',
-    label: 'Featherless AI',
-    baseUrl: 'https://api.featherless.ai/v1',
-    defaultModel: 'Qwen/Qwen3-32B',
-    notes: 'Chat Plan ($25/mo) is capped at 32K ctx and human-only interactive use; use PAYG for agents.',
-  },
-]);
+import { PROVIDER_PRESETS } from './providers.mjs';
+
+export { PROVIDER_PRESETS };
 
 export const CLIENT_TARGETS = Object.freeze([
   { id: 'claude-code', label: 'Claude Code' },

@@ -487,7 +487,7 @@ test('workload estimator, filtering, and URL query state round-trip cleanly', ()
 
 test('provider trust scores, Best Value ranking, and sort URL state work as specified', () => {
   const providers = Object.values(PROVIDER_TRUST_SCORES);
-  assert.equal(providers.length, 7);
+  assert.equal(providers.length, 17);
   for (const p of providers) {
     const sum = Number(
       (

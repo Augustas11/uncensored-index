@@ -7,6 +7,8 @@ import {
 } from '../public/lib/normalize.mjs';
 
 export const MALIBU_PRICING_INDEX_URL = 'https://malibu.tech/pricing-index.json';
+export const MALIBU_MODEL_HEALTH_URL = 'https://malibu.tech/api/model-health';
+export const MALIBU_MODEL_VERIFY_URL = 'https://malibu.tech/api/model-verify';
 export const CACHE_CONTROL_HEADER = 'public, s-maxage=300, stale-while-revalidate=600';
 
 export async function readStaticSnapshot({ readFileFn = readFile } = {}) {
@@ -26,20 +28,20 @@ export async function readStaticSnapshot({ readFileFn = readFile } = {}) {
   throw new Error(`Unable to read static index snapshot: ${lastErr?.message || 'missing file'}`);
 }
 
-export async function fetchMalibuCatalog({ fetchFn = fetch, timeoutMs = 4500 } = {}) {
+export async function fetchJsonUrl(url, { fetchFn = fetch, timeoutMs = 4500 } = {}) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const res = await fetchFn(MALIBU_PRICING_INDEX_URL, {
+    const res = await fetchFn(url, {
       headers: {
         Accept: 'application/json',
-        'User-Agent': 'UncensoredIndex/0.2 (+https://uncensoredindex.ai)',
+        'User-Agent': 'UncensoredIndex/2.0 (+https://uncensoredindex.ai)',
       },
       cache: 'no-store',
       signal: ctrl.signal,
     });
     if (!res.ok) {
-      throw new Error(`Malibu upstream HTTP ${res.status}`);
+      throw new Error(`Upstream HTTP ${res.status} (${url})`);
     }
     return await res.json();
   } finally {
@@ -47,18 +49,52 @@ export async function fetchMalibuCatalog({ fetchFn = fetch, timeoutMs = 4500 } =
   }
 }
 
+export async function fetchMalibuCatalog({ fetchFn = fetch, timeoutMs = 4500 } = {}) {
+  return fetchJsonUrl(MALIBU_PRICING_INDEX_URL, { fetchFn, timeoutMs });
+}
+
+export async function fetchMalibuVerifyBundle({ fetchFn = fetch, timeoutMs = 3500 } = {}) {
+  try {
+    return await fetchJsonUrl(MALIBU_MODEL_VERIFY_URL, { fetchFn, timeoutMs });
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchMalibuSupplementary({ fetchFn = fetch, timeoutMs = 3500 } = {}) {
+  const [healthPayload, verifyPayload] = await Promise.all([
+    fetchJsonUrl(MALIBU_MODEL_HEALTH_URL, { fetchFn, timeoutMs }).catch(() => null),
+    fetchJsonUrl(MALIBU_MODEL_VERIFY_URL, { fetchFn, timeoutMs }).catch(() => null),
+  ]);
+  return { healthPayload, verifyPayload };
+}
+
 export async function buildLiveMergedIndex({
   fetchFn = fetch,
   readFileFn = readFile,
   nowFn = () => new Date().toISOString(),
   timeoutMs = 4500,
+  includeMalibuVerify = true,
 } = {}) {
   const basePayload = await readStaticSnapshot({ readFileFn });
   const nowIso = nowFn();
 
   try {
-    const malibuPayload = await fetchMalibuCatalog({ fetchFn, timeoutMs });
-    return mergeCatalogWithMalibu(basePayload, malibuPayload, { malibuFetchedAt: nowIso });
+    const malibuPromise = fetchMalibuCatalog({ fetchFn, timeoutMs });
+    // Only fetch supplementary health/verify when using default fetch or when fetchFn routes URLs
+    const suppPromise = includeMalibuVerify
+      ? fetchMalibuSupplementary({ fetchFn, timeoutMs: Math.min(timeoutMs, 3500) })
+      : Promise.resolve({ healthPayload: null, verifyPayload: null });
+
+    const [malibuPayload, supp] = await Promise.all([malibuPromise, suppPromise]);
+    const healthPayload = supp?.healthPayload?.models ? supp.healthPayload : null;
+    const verifyPayload = supp?.verifyPayload?.services ? supp.verifyPayload : null;
+
+    return mergeCatalogWithMalibu(basePayload, malibuPayload, {
+      malibuFetchedAt: nowIso,
+      healthPayload,
+      verifyPayload,
+    });
   } catch (err) {
     console.warn('[api/index] falling back to static snapshot:', err?.message || err);
     const records = sortCatalogRecords(Array.isArray(basePayload?.records) ? basePayload.records : []);
@@ -81,8 +117,13 @@ export async function buildLiveMalibuPayload({
 } = {}) {
   const nowIso = nowFn();
   try {
-    const malibuPayload = await fetchMalibuCatalog({ fetchFn, timeoutMs });
-    const records = normalizeMalibu(malibuPayload, nowIso);
+    const [malibuPayload, supp] = await Promise.all([
+      fetchMalibuCatalog({ fetchFn, timeoutMs }),
+      fetchMalibuSupplementary({ fetchFn, timeoutMs: Math.min(timeoutMs, 3500) }),
+    ]);
+    const healthPayload = supp?.healthPayload?.models ? supp.healthPayload : null;
+    const verifyPayload = supp?.verifyPayload?.services ? supp.verifyPayload : null;
+    const records = normalizeMalibu(malibuPayload, nowIso, { healthPayload, verifyPayload });
     if (records.length === 0) {
       throw new Error('Malibu upstream returned zero uncensored records');
     }
@@ -117,11 +158,11 @@ export async function buildLiveMalibuPayload({
   }
 }
 
-export function setStandardApiHeaders(res, contentType) {
+export function setStandardApiHeaders(res, contentType, cacheControl = CACHE_CONTROL_HEADER) {
   res.setHeader('Content-Type', contentType);
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
-  res.setHeader('Cache-Control', CACHE_CONTROL_HEADER);
-  res.setHeader('Vercel-CDN-Cache-Control', CACHE_CONTROL_HEADER);
+  res.setHeader('Cache-Control', cacheControl);
+  res.setHeader('Vercel-CDN-Cache-Control', cacheControl);
   res.setHeader('X-Content-Type-Options', 'nosniff');
 }

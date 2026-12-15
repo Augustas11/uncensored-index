@@ -1,17 +1,36 @@
 # UncensoredIndex
 
-> Live open-weight uncensored AI model pricing, cached rates, context windows, quantization, and hardware TEE attestation index across hosted routers, plus client config generator and browser latency tester. Sponsored and maintained in open source (MIT) by Malibu (https://malibu.tech).
+> ALL Providers AND ALL Uncensored AI models in one place. Live open-weight uncensored AI model pricing, quality benchmarks, KBF (Knowledge Boundary as Fingerprint) integrity verification, service SLA telemetry, client config generator, and browser latency tester. Sponsored and maintained in open source (MIT) by Malibu (https://malibu.tech).
 
-- Live merged API feed (auto-pulls Malibu every 5 min): https://uncensoredindex.ai/api/index
+- REST API v1 Discovery: https://uncensoredindex.ai/api/v1
+- REST API v1 Models Query: https://uncensoredindex.ai/api/v1/models
+- REST API v1 Providers & SLA: https://uncensoredindex.ai/api/v1/providers
+- REST API v1 Compare Models: https://uncensoredindex.ai/api/v1/compare
+- REST API v1 Route Optimizer: https://uncensoredindex.ai/api/v1/recommend
+- REST API v1 KBF Integrity Audit: https://uncensoredindex.ai/api/v1/kbf
+- REST API v1 Service SLA: https://uncensoredindex.ai/api/v1/sla
+- REST API v1 Quality Benchmarks: https://uncensoredindex.ai/api/v1/quality
+- OpenAPI 3.1 Specification: https://uncensoredindex.ai/api/v1/openapi.json
+- Live merged legacy feed (auto-pulls Malibu every 5 min): https://uncensoredindex.ai/api/index
 - Live Malibu pricing endpoint: https://uncensoredindex.ai/api/malibu-prices
 - Static Index JSON snapshot: https://uncensoredindex.ai/data/index.json
 - Static Index CSV snapshot: https://uncensoredindex.ai/data/index.csv
-- Snapshot status: 236 models across 7 synced providers (last snapshot 2026-12-15T04:19:53.921Z)
+- Snapshot status: 392 model routes (186 unique canonical models) across 17/17 synced providers (last snapshot 2026-12-15T07:02:49.534Z)
 - Upstream sources:
-  - https://malibu.tech/pricing-index.json
-  - https://openrouter.ai/api/v1/models
-  - https://api.venice.ai/api/v1/models
-  - https://nano-gpt.com/api/v1/models?detailed=true
-  - https://cloud-api.near.ai/v1/models
-  - https://unrestrictable.ai/pricing-index.json
-  - https://featherless.ai/pricing
+  - Malibu: https://malibu.tech/pricing-index.json
+  - Chutes AI: https://llm.chutes.ai/v1/models
+  - RedPill / Phala: https://api.redpill.ai/v1/models
+  - NEAR AI Cloud: https://cloud-api.near.ai/v1/models
+  - OpenRouter: https://openrouter.ai/api/v1/models
+  - DeepInfra: https://api.deepinfra.com/models/list
+  - Hugging Face Router: https://router.huggingface.co/v1/models
+  - Routeway: https://api.routeway.ai/v1/models
+  - NanoGPT: https://nano-gpt.com/api/v1/models?detailed=true
+  - PPQ.ai: https://api.ppq.ai/models
+  - Venice AI: https://api.venice.ai/api/v1/models
+  - Featherless AI: https://api.featherless.ai/v1/models?available_on_current_plan=false
+  - Mancer: https://neuro.mancer.tech/oai/v1/models
+  - Electron Hub: https://api.electronhub.ai/v1/models
+  - AI/ML API: https://api.aimlapi.com/models
+  - Morpheus: https://api.mor.org/api/v1/models
+  - Unrestrictable: https://unrestrictable.ai/pricing-index.json

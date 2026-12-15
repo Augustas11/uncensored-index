@@ -3,9 +3,14 @@
   "outputDirectory": "public",
   "functions": {
     "api/*.mjs": {
-      "includeFiles": "public/data/index.json"
+      "includeFiles": "{public/data/index.json,public/openapi.json}"
     }
   },
+  "rewrites": [
+    { "source": "/api/v1", "destination": "/api/v1" },
+    { "source": "/api/v1/:path*", "destination": "/api/v1?route=:path*" },
+    { "source": "/openapi.json", "destination": "/openapi.json" }
+  ],
   "headers": [
     {
       "source": "/data/(.*)",

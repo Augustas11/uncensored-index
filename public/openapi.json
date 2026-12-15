@@ -1,0 +1,203 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "UncensoredIndex API",
+    "version": "2.0.0",
+    "description": "Public, zero-auth REST API aggregating open-weight uncensored and abliterated AI models across 17 providers. Query live token pricing, workload costs, quality benchmarks, KBF (Knowledge Boundary as Fingerprint) integrity receipts, SLA telemetry, comparisons, and optimal route recommendations.",
+    "license": {
+      "name": "MIT",
+      "url": "https://github.com/Augustas11/uncensored-index/blob/main/LICENSE"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://uncensoredindex.ai",
+      "description": "Production edge API"
+    }
+  ],
+  "paths": {
+    "/api/v1": {
+      "get": {
+        "summary": "API discovery and live index summary",
+        "responses": {
+          "200": { "description": "API metadata and endpoint directory" }
+        }
+      }
+    },
+    "/api/v1/models": {
+      "get": {
+        "summary": "Query and filter uncensored models across all providers",
+        "parameters": [
+          { "name": "q", "in": "query", "schema": { "type": "string" }, "description": "Free-text search over model ID, name, canonical slug, provider, or quantization" },
+          { "name": "model", "in": "query", "schema": { "type": "string" }, "description": "Filter to a canonical model slug (e.g. glm-5.3-flash)" },
+          { "name": "provider", "in": "query", "schema": { "type": "string" }, "description": "Comma-separated provider IDs (e.g. malibu,chutes,redpill)" },
+          { "name": "family", "in": "query", "schema": { "type": "string" }, "description": "Comma-separated model families (e.g. DeepSeek,GLM,Qwen,Gemma)" },
+          { "name": "max_input_price", "in": "query", "schema": { "type": "number" }, "description": "Maximum USD per 1M input tokens" },
+          { "name": "max_output_price", "in": "query", "schema": { "type": "number" }, "description": "Maximum USD per 1M output tokens" },
+          { "name": "max_workload_cost", "in": "query", "schema": { "type": "number" }, "description": "Maximum estimated USD cost for the selected workload" },
+          { "name": "min_context", "in": "query", "schema": { "type": "integer" }, "description": "Minimum context window in tokens" },
+          { "name": "min_quality", "in": "query", "schema": { "type": "number" }, "description": "Minimum quality score (AA Intelligence Index or composite)" },
+          { "name": "min_trust", "in": "query", "schema": { "type": "number" }, "description": "Minimum Provider Trust Score (0-5.0)" },
+          { "name": "min_uptime", "in": "query", "schema": { "type": "number" }, "description": "Minimum 24h uptime or published SLA percentage" },
+          { "name": "tee", "in": "query", "schema": { "type": "boolean" }, "description": "Require hardware TEE attestation" },
+          { "name": "kbf", "in": "query", "schema": { "type": "string", "enum": ["verified", "passing", "tracked", "degraded", "unverified"] }, "description": "Filter by Knowledge Boundary as Fingerprint verification status" },
+          { "name": "zdr", "in": "query", "schema": { "type": "boolean" }, "description": "Require Zero Data Retention policy" },
+          { "name": "free", "in": "query", "schema": { "type": "boolean" }, "description": "Require recurring free daily API quota" },
+          { "name": "cached", "in": "query", "schema": { "type": "boolean" }, "description": "Require explicit cached prompt pricing" },
+          { "name": "tools", "in": "query", "schema": { "type": "boolean" }, "description": "Require function/tool calling support" },
+          { "name": "vision", "in": "query", "schema": { "type": "boolean" }, "description": "Require image/vision input support" },
+          { "name": "reasoning", "in": "query", "schema": { "type": "boolean" }, "description": "Require reasoning/thinking mode support" },
+          { "name": "workload", "in": "query", "schema": { "type": "string", "enum": ["coding", "roleplay", "longctx", "baseline", "custom"] } },
+          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["recommended", "output", "input", "cached", "cost", "quality", "qpd", "trust", "context", "uptime", "ttft", "tps", "name", "provider"] } },
+          { "name": "dir", "in": "query", "schema": { "type": "string", "enum": ["asc", "desc"] } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 50, "maximum": 500 } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer", "default": 0 } },
+          { "name": "format", "in": "query", "schema": { "type": "string", "enum": ["json", "csv"], "default": "json" } }
+        ],
+        "responses": {
+          "200": { "description": "Paginated list of matching uncensored model routes" }
+        }
+      }
+    },
+    "/api/v1/models/{canonical_slug}": {
+      "get": {
+        "summary": "Get all provider offerings and price spread for a canonical model",
+        "parameters": [
+          { "name": "canonical_slug", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "workload", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Aggregated cross-provider model breakdown" },
+          "404": { "description": "Canonical model not found" }
+        }
+      }
+    },
+    "/api/v1/providers": {
+      "get": {
+        "summary": "List all 17 providers with Trust Score, SLA, KBF, and catalog metrics",
+        "parameters": [
+          { "name": "tee", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "zdr", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "kbf", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "x402", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "anthropic", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "free", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "min_trust", "in": "query", "schema": { "type": "number" } },
+          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["trust", "models", "cheapest", "rtt", "uptime", "name"] } }
+        ],
+        "responses": {
+          "200": { "description": "Provider directory with live sync and SLA metrics" }
+        }
+      }
+    },
+    "/api/v1/providers/{id}": {
+      "get": {
+        "summary": "Get detailed provider profile, SLA, and indexed uncensored models",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Provider detail and models" },
+          "404": { "description": "Provider not found" }
+        }
+      }
+    },
+    "/api/v1/compare": {
+      "get": {
+        "summary": "Compare offerings side-by-side with automatic winner detection",
+        "parameters": [
+          { "name": "model", "in": "query", "schema": { "type": "string" }, "description": "Canonical model slug to compare across providers" },
+          { "name": "keys", "in": "query", "schema": { "type": "string" }, "description": "Comma-separated provider:model_id keys (up to 10)" },
+          { "name": "workload", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Comparison matrix with winners and savings percentage" },
+          "400": { "description": "Missing model or keys parameter" }
+        }
+      }
+    },
+    "/api/v1/recommend": {
+      "get": {
+        "summary": "Smart route optimizer returning primary route, multi-provider fallbacks, and client config",
+        "parameters": [
+          { "name": "model", "in": "query", "schema": { "type": "string" } },
+          { "name": "family", "in": "query", "schema": { "type": "string" } },
+          { "name": "priority", "in": "query", "schema": { "type": "string", "enum": ["balanced", "cheapest", "quality", "privacy", "sla", "kbf"], "default": "balanced" } },
+          { "name": "min_context", "in": "query", "schema": { "type": "integer" } },
+          { "name": "min_quality", "in": "query", "schema": { "type": "number" } },
+          { "name": "max_output_price", "in": "query", "schema": { "type": "number" } },
+          { "name": "require_tee", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "require_kbf", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "require_zdr", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "require_free", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "require_tools", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "client", "in": "query", "schema": { "type": "string", "default": "openai-sdk" } }
+        ],
+        "responses": {
+          "200": { "description": "Recommended primary route, fallbacks, and ready-to-paste client config" }
+        }
+      }
+    },
+    "/api/v1/kbf": {
+      "get": {
+        "summary": "Knowledge Boundary as Fingerprint (KBF) integrity status and signed canary receipts",
+        "parameters": [
+          { "name": "provider", "in": "query", "schema": { "type": "string" } },
+          { "name": "model", "in": "query", "schema": { "type": "string" } },
+          { "name": "status", "in": "query", "schema": { "type": "string" } },
+          { "name": "include_receipts", "in": "query", "schema": { "type": "boolean", "default": false } }
+        ],
+        "responses": {
+          "200": { "description": "KBF methodology, provider coverage, and model verification results" }
+        }
+      }
+    },
+    "/api/v1/sla": {
+      "get": {
+        "summary": "Service SLA telemetry, uptime, TTFT, throughput, catalog RTT, and privacy guarantees",
+        "parameters": [
+          { "name": "provider", "in": "query", "schema": { "type": "string" } },
+          { "name": "model", "in": "query", "schema": { "type": "string" } },
+          { "name": "min_uptime", "in": "query", "schema": { "type": "number" } },
+          { "name": "tee", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "zdr", "in": "query", "schema": { "type": "boolean" } }
+        ],
+        "responses": {
+          "200": { "description": "Provider and per-model SLA telemetry" }
+        }
+      }
+    },
+    "/api/v1/quality": {
+      "get": {
+        "summary": "Quality benchmarks and price-performance rankings for uncensored open-weight models",
+        "parameters": [
+          { "name": "family", "in": "query", "schema": { "type": "string" } },
+          { "name": "metric", "in": "query", "schema": { "type": "string", "enum": ["intelligence", "coding", "math", "mmlu_pro", "gpqa", "hle", "livecodebench", "terminalbench", "lcr", "price_performance"], "default": "intelligence" } },
+          { "name": "min_context", "in": "query", "schema": { "type": "integer" } },
+          { "name": "tee", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "free", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 50 } }
+        ],
+        "responses": {
+          "200": { "description": "Ranked canonical uncensored models with quality benchmarks and cheapest/best-value providers" }
+        }
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "summary": "Service health and upstream feed sync status",
+        "responses": {
+          "200": { "description": "Health check summary" }
+        }
+      }
+    },
+    "/api/v1/openapi.json": {
+      "get": {
+        "summary": "OpenAPI 3.1.0 specification document",
+        "responses": {
+          "200": { "description": "OpenAPI 3.1.0 JSON" }
+        }
+      }
+    }
+  }
+}

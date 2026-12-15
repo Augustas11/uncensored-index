@@ -3,6 +3,10 @@
  * cross-provider grouping, and URL query state helpers for UncensoredIndex.
  */
 
+import { PROVIDER_TRUST_SCORES } from './providers.mjs';
+
+export { PROVIDER_TRUST_SCORES };
+
 export const TRUST_CRITERIA = Object.freeze([
   {
     key: 'pricing',
@@ -30,79 +34,6 @@ export const TRUST_CRITERIA = Object.freeze([
     description: 'OpenAI and Anthropic compatibility, live status telemetry, and endpoint reliability.',
   },
 ]);
-
-export const PROVIDER_TRUST_SCORES = Object.freeze({
-  malibu: {
-    id: 'malibu',
-    label: 'Malibu',
-    score: 4.9,
-    tier: 'high',
-    badge: 'Verified Partner',
-    criteria: { pricing: 1.0, privacy: 1.0, provenance: 1.0, onboarding: 1.0, api: 0.9 },
-    notes:
-      'Live JSON rate card with cached prompt rates and 0% Base USDC fees; hardware TEE verification at /verify/ plus signed MLX catalog; 1M free tokens/day on eligible Apple Silicon pool plus Malibu Plans (Starter Plan, Builder Plan, Pro Plan, Max Plan); OpenAI and Anthropic endpoints (-0.1 for no browser CORS on chat completions).',
-  },
-  'near-ai': {
-    id: 'near-ai',
-    label: 'NEAR AI Cloud',
-    score: 4.1,
-    tier: 'mid',
-    badge: 'TEE Verified',
-    criteria: { pricing: 0.9, privacy: 1.0, provenance: 0.9, onboarding: 0.5, api: 0.8 },
-    notes:
-      'Public /v1/models pricing with cache-read discounts, Intel TDX & NVIDIA TEE hardware attestation, clean open-weight IDs, and prepaid PAYG billing.',
-  },
-  openrouter: {
-    id: 'openrouter',
-    label: 'OpenRouter',
-    score: 3.9,
-    tier: 'mid',
-    badge: 'Established',
-    criteria: { pricing: 0.7, privacy: 0.6, provenance: 0.9, onboarding: 0.7, api: 1.0 },
-    notes:
-      'Broad multi-router compatibility with OpenAI/Anthropic APIs and browser CORS; 5.5% card deposit fee (5% crypto) and policy-based privacy without hardware TEE attestation.',
-  },
-  nanogpt: {
-    id: 'nanogpt',
-    label: 'NanoGPT',
-    score: 3.7,
-    tier: 'mid',
-    badge: 'Crypto PAYG',
-    criteria: { pricing: 0.8, privacy: 0.7, provenance: 0.8, onboarding: 0.6, api: 0.8 },
-    notes:
-      '0% crypto deposit fee from $0.10 minimum and broad open-weight uncensored selection; most entries lack cached prompt pricing and verifiable enclave endpoints.',
-  },
-  venice: {
-    id: 'venice',
-    label: 'Venice AI',
-    score: 3.6,
-    tier: 'mid',
-    badge: 'Privacy Focus',
-    criteria: { pricing: 0.7, privacy: 0.7, provenance: 0.8, onboarding: 0.6, api: 0.8 },
-    notes:
-      'Public model spec pricing with quantization metadata and limited web chat; API access requires prepaid credits or paid Pro/Max plans without public TEE verification.',
-  },
-  featherless: {
-    id: 'featherless',
-    label: 'Featherless AI',
-    score: 3.0,
-    tier: 'low',
-    badge: 'Plan Based',
-    criteria: { pricing: 0.5, privacy: 0.5, provenance: 0.8, onboarding: 0.5, api: 0.7 },
-    notes:
-      'Flat concurrency plans and broad Hugging Face checkpoint hosting; no unified per-model JSON rate card and human-only limits on the $25 Chat Plan.',
-  },
-  unrestrictable: {
-    id: 'unrestrictable',
-    label: 'Unrestrictable',
-    score: 2.7,
-    tier: 'low',
-    badge: 'Prepaid Only',
-    criteria: { pricing: 0.6, privacy: 0.5, provenance: 0.5, onboarding: 0.5, api: 0.6 },
-    notes:
-      'Public pricing JSON with cache-read rates; catalog mixes closed-wrapper variants with open weights, requires prepaid credits ($3+ min) for API calls, and has no TEE verification.',
-  },
-});
 
 export function getProviderTrust(providerId) {
   return (
@@ -167,9 +98,12 @@ export const DEFAULT_UI_STATE = Object.freeze({
   provider: '',
   family: '',
   tee: false,
+  kbf: false,
+  zdr: false,
   free: false,
   ctx1m: false,
   cached: false,
+  benchmarked: false,
   workload: 'coding',
   cin: 500_000,
   ccache: 80,
@@ -239,6 +173,25 @@ export function isFreeDailyApiRecord(record) {
   return Boolean(record.free_tier && (record.provider === 'malibu' || String(record.model_id || '').endsWith(':free')));
 }
 
+export function isKbfVerifiedOrPassing(record) {
+  const status = record?.kbf?.status;
+  return status === 'verified' || (status === 'degraded' && record?.kbf?.passed === true);
+}
+
+export function getQualityScore(record) {
+  const q = record?.quality;
+  if (!q) return null;
+  const val = q.intelligence_index ?? q.composite_score;
+  return val != null && Number.isFinite(Number(val)) ? Number(val) : null;
+}
+
+export function getUptimeScore(record) {
+  const s = record?.sla;
+  if (!s) return null;
+  const val = s.uptime_24h_pct ?? s.uptime_30m_pct ?? s.published_sla_pct;
+  return val != null && Number.isFinite(Number(val)) ? Number(val) : null;
+}
+
 export function computeBestValueScore(record) {
   if (!record) return 0;
   const trust = getProviderTrust(record.provider);
@@ -264,6 +217,9 @@ export function computeBestValueScore(record) {
   if (computeCacheSavingsPct(record) != null) capPts += 4;
   if (record.tee_verified) capPts += 5;
   if (isFreeDailyApiRecord(record)) capPts += 4;
+  if (isKbfVerifiedOrPassing(record)) capPts += 4;
+  const qScore = getQualityScore(record);
+  if (qScore != null && qScore > 0) capPts += Math.min(6, qScore / 10);
 
   let statusAdj = 0;
   if (record.status === 'off') statusAdj = -8;
@@ -293,9 +249,12 @@ export function filterAndSortRecords(records, state, workload) {
   const provider = state?.provider || '';
   const family = state?.family || '';
   const onlyTee = Boolean(state?.tee);
+  const onlyKbf = Boolean(state?.kbf);
+  const onlyZdr = Boolean(state?.zdr);
   const onlyFree = Boolean(state?.free);
   const only1M = Boolean(state?.ctx1m);
   const onlyCached = Boolean(state?.cached);
+  const onlyBench = Boolean(state?.benchmarked);
   const sortKey = state?.sort || 'recommended';
   const sortDir = state?.dir === 'desc' ? -1 : 1;
 
@@ -303,9 +262,12 @@ export function filterAndSortRecords(records, state, workload) {
     if (provider && r.provider !== provider) return false;
     if (family && r.family !== family) return false;
     if (onlyTee && !r.tee_verified) return false;
+    if (onlyKbf && !isKbfVerifiedOrPassing(r)) return false;
+    if (onlyZdr && !r.zdr) return false;
     if (onlyFree && !isFreeDailyApiRecord(r)) return false;
     if (only1M && !(Number(r.context_window) >= 1_000_000)) return false;
     if (onlyCached && (r.cached_usd_per_mtok == null || !Number.isFinite(Number(r.cached_usd_per_mtok)))) return false;
+    if (onlyBench && getQualityScore(r) == null) return false;
     if (q) {
       const hay = [
         r.model_id,
@@ -371,6 +333,12 @@ export function filterAndSortRecords(records, state, workload) {
     } else if (sortKey === 'cost') {
       va = a.workloadCost?.totalUsd ?? null;
       vb = b.workloadCost?.totalUsd ?? null;
+    } else if (sortKey === 'quality') {
+      va = getQualityScore(ra);
+      vb = getQualityScore(rb);
+    } else if (sortKey === 'uptime') {
+      va = getUptimeScore(ra);
+      vb = getUptimeScore(rb);
     } else {
       va = ra.output_usd_per_mtok;
       vb = rb.output_usd_per_mtok;
@@ -393,6 +361,8 @@ export function filterAndSortRecords(records, state, workload) {
 const VALID_SORTS = new Set([
   'recommended',
   'trust',
+  'quality',
+  'uptime',
   'output',
   'input',
   'cached',
@@ -403,12 +373,12 @@ const VALID_SORTS = new Set([
 ]);
 
 export function defaultDirForSort(sort) {
-  return ['recommended', 'trust', 'context'].includes(sort) ? 'desc' : 'asc';
+  return ['recommended', 'trust', 'context', 'quality', 'uptime'].includes(sort) ? 'desc' : 'asc';
 }
 
 export function parseStateFromSearch(search = '') {
   const params = new URLSearchParams(search);
-  const view = ['index', 'config', 'latency'].includes(params.get('view'))
+  const view = ['index', 'providers', 'api', 'config', 'latency'].includes(params.get('view'))
     ? params.get('view')
     : DEFAULT_UI_STATE.view;
   const sort = VALID_SORTS.has(params.get('sort')) ? params.get('sort') : DEFAULT_UI_STATE.sort;
@@ -431,9 +401,12 @@ export function parseStateFromSearch(search = '') {
     provider: params.get('provider') || '',
     family: params.get('family') || '',
     tee: params.get('tee') === '1',
+    kbf: params.get('kbf') === '1',
+    zdr: params.get('zdr') === '1',
     free: params.get('free') === '1',
     ctx1m: params.get('ctx1m') === '1',
     cached: params.get('cached') === '1',
+    benchmarked: params.get('benchmarked') === '1',
     workload,
     cin: params.has('cin') ? Math.max(0, Number(params.get('cin')) || 0) : DEFAULT_UI_STATE.cin,
     ccache: params.has('ccache') ? Math.max(0, Math.min(100, Number(params.get('ccache')) || 0)) : DEFAULT_UI_STATE.ccache,
@@ -451,9 +424,12 @@ export function serializeStateToSearch(state) {
   if (state.provider) params.set('provider', state.provider);
   if (state.family) params.set('family', state.family);
   if (state.tee) params.set('tee', '1');
+  if (state.kbf) params.set('kbf', '1');
+  if (state.zdr) params.set('zdr', '1');
   if (state.free) params.set('free', '1');
   if (state.ctx1m) params.set('ctx1m', '1');
   if (state.cached) params.set('cached', '1');
+  if (state.benchmarked) params.set('benchmarked', '1');
   if (state.workload && state.workload !== DEFAULT_UI_STATE.workload) params.set('workload', state.workload);
   if (state.workload === 'custom') {
     params.set('cin', String(state.cin));
