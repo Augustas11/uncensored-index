@@ -8,11 +8,15 @@ import {
   buildCanonicalRouteIndex,
   computeCacheSavingsPct,
   computeWorkloadCost,
+  defaultDirForSort,
   filterAndSortRecords,
   getEffectiveWorkload,
+  getProviderTrust,
   isFreeDailyApiRecord,
   parseStateFromSearch,
+  PROVIDER_TRUST_SCORES,
   serializeStateToSearch,
+  TRUST_CRITERIA,
 } from '/lib/index-utils.mjs';
 import {
   buildCurlBenchmarkCommand,
@@ -126,6 +130,127 @@ function setActiveView(view, { skipUrl = false } = {}) {
   }
 
   if (!skipUrl) syncUrl();
+}
+
+function createProviderLockup(record) {
+  if (record.provider === 'malibu') {
+    const wrap = el('span', 'provider-malibu-lockup');
+    const img = document.createElement('img');
+    img.src = '/malibu-logo-mark.png';
+    img.width = 15;
+    img.height = 15;
+    img.alt = '';
+    img.setAttribute('aria-hidden', 'true');
+    const wordmark = el('span', 'malibu-wordmark');
+    wordmark.setAttribute('translate', 'no');
+    wordmark.appendChild(document.createTextNode('Malibu'));
+    const dot = el('span', 'malibu-period');
+    dot.setAttribute('aria-hidden', 'true');
+    wordmark.appendChild(dot);
+    wrap.append(img, wordmark);
+    return wrap;
+  }
+  return el('span', 'provider-name', record.provider_label);
+}
+
+function createTrustPill(providerId) {
+  const trust = getProviderTrust(providerId);
+  const tierClass = trust.tier === 'high' ? 'trust-high' : trust.tier === 'mid' ? 'trust-mid' : 'trust-low';
+  const btn = el('button', `trust-pill ${tierClass}`);
+  btn.type = 'button';
+  btn.title = `${trust.label} trust score: ${trust.score.toFixed(1)}/5.0 (${trust.badge}) — click for breakdown`;
+  btn.setAttribute('aria-label', `${trust.label} trust score ${trust.score.toFixed(1)} out of 5, view breakdown`);
+  const star = el('span', null, '★');
+  star.setAttribute('aria-hidden', 'true');
+  const val = el('span', null, trust.score.toFixed(1));
+  btn.append(star, val);
+  btn.addEventListener('click', () => openTrustDialog(providerId));
+  return btn;
+}
+
+function openTrustDialog(providerId = 'malibu') {
+  const dialog = document.getElementById('trust-dialog');
+  const body = document.getElementById('trust-dialog-body');
+  const trust = getProviderTrust(providerId);
+
+  const hero = el('div', `trust-hero-card${providerId === 'malibu' ? ' is-malibu' : ''}`);
+  const head = el('div', 'trust-hero-head');
+  const titleWrap = el('div', 'trust-hero-title');
+  if (providerId === 'malibu') {
+    const img = document.createElement('img');
+    img.src = '/malibu-logo-mark.png';
+    img.width = 20;
+    img.height = 20;
+    img.alt = '';
+    img.setAttribute('aria-hidden', 'true');
+    titleWrap.appendChild(img);
+  }
+  titleWrap.appendChild(el('span', null, `${trust.label} · ${trust.badge}`));
+  const scoreBadge = el('span', 'trust-hero-score', `${trust.score.toFixed(1)} / 5.0`);
+  head.append(titleWrap, scoreBadge);
+  hero.appendChild(head);
+  hero.appendChild(el('p', 'trust-hero-notes', trust.notes));
+
+  const barsGrid = el('div', 'trust-bars');
+  for (const c of TRUST_CRITERIA) {
+    const val = trust.criteria?.[c.key] ?? 0.5;
+    const item = el('div', 'trust-bar-item');
+    const row = el('div', 'trust-bar-label-row');
+    row.append(el('span', null, c.label), el('span', 'mono tabular', `${val.toFixed(1)} / 1.0`));
+    const track = el('div', 'trust-bar-track');
+    const fill = el('div', `trust-bar-fill${val >= 0.9 ? ' is-high' : ''}`);
+    fill.style.width = `${Math.round(val * 100)}%`;
+    track.appendChild(fill);
+    item.append(row, track);
+    barsGrid.appendChild(item);
+  }
+  hero.appendChild(barsGrid);
+
+  const allTable = el('table', 'trust-all-table');
+  const thead = document.createElement('thead');
+  const hr = document.createElement('tr');
+  hr.append(
+    el('th', null, 'Provider'),
+    el('th', null, 'Tier'),
+    el('th', 'num', 'Pricing'),
+    el('th', 'num', 'Privacy'),
+    el('th', 'num', 'Provenance'),
+    el('th', 'num', 'Free Access'),
+    el('th', 'num', 'API'),
+    el('th', 'num', 'Total'),
+  );
+  thead.appendChild(hr);
+  allTable.appendChild(thead);
+
+  const tbody = document.createElement('tbody');
+  const sortedProviders = Object.values(PROVIDER_TRUST_SCORES).sort((a, b) => b.score - a.score);
+  for (const p of sortedProviders) {
+    const tr = document.createElement('tr');
+    if (p.id === providerId) tr.classList.add('is-active-provider');
+    tr.append(
+      el('td', null, p.label),
+      el('td', null, p.badge),
+      el('td', 'num', p.criteria.pricing.toFixed(1)),
+      el('td', 'num', p.criteria.privacy.toFixed(1)),
+      el('td', 'num', p.criteria.provenance.toFixed(1)),
+      el('td', 'num', p.criteria.onboarding.toFixed(1)),
+      el('td', 'num', p.criteria.api.toFixed(1)),
+      el('td', 'num', p.score.toFixed(1)),
+    );
+    tbody.appendChild(tr);
+  }
+  allTable.appendChild(tbody);
+
+  const disclosure = el(
+    'p',
+    'trust-disclosure',
+    'UncensoredIndex is MIT open-source and sponsored by Malibu. Scores reflect verifiable public pricing feeds, deposit fee clarity, hardware TEE attestation endpoints, open-weight provenance, and free API onboarding.',
+  );
+
+  body.replaceChildren(hero, allTable, disclosure);
+  if (typeof dialog.showModal === 'function') {
+    dialog.showModal();
+  }
 }
 
 function createStatusBadge(record) {
@@ -314,7 +439,7 @@ function renderRowsAndCards() {
   if (!enriched.length) {
     const tr = document.createElement('tr');
     const td = el('td', 'empty-cell', 'No matching models for these filters. Try clearing one of the active pills or search text.');
-    td.colSpan = 10;
+    td.colSpan = 11;
     tr.appendChild(td);
     tbody.replaceChildren(tr);
 
@@ -343,6 +468,7 @@ function renderRowsAndCards() {
 
     // Desktop row
     const tr = document.createElement('tr');
+    if (r.provider === 'malibu') tr.classList.add('is-malibu');
     if (isPinned) tr.classList.add('is-pinned');
 
     const pinTd = el('td', 'pin-cell');
@@ -389,8 +515,12 @@ function renderRowsAndCards() {
     tr.appendChild(modelTd);
 
     const provTd = el('td', 'provider-cell');
-    provTd.appendChild(el('span', 'provider-name', r.provider_label));
+    provTd.appendChild(createProviderLockup(r));
     tr.appendChild(provTd);
+
+    const trustTd = document.createElement('td');
+    trustTd.appendChild(createTrustPill(r.provider));
+    tr.appendChild(trustTd);
 
     tr.appendChild(renderPriceCell({ value: r.input_usd_per_mtok, cap: inCap, isLowest: false }));
 
@@ -440,7 +570,7 @@ function renderRowsAndCards() {
     frag.appendChild(tr);
 
     // Mobile card
-    const card = el('article', `mobile-card${isPinned ? ' is-pinned' : ''}`);
+    const card = el('article', `mobile-card${r.provider === 'malibu' ? ' is-malibu' : ''}${isPinned ? ' is-pinned' : ''}`);
     const cardHead = el('div', 'mobile-card-head');
     const headLeft = document.createElement('div');
     const mTitle = href ? el('a', 'model-name', r.display_name || r.model_id) : el('span', 'model-name', r.display_name || r.model_id);
@@ -451,7 +581,8 @@ function renderRowsAndCards() {
     }
     headLeft.appendChild(mTitle);
     const mSub = el('div', 'model-sub-row');
-    mSub.appendChild(el('span', 'provider-name', r.provider_label));
+    mSub.appendChild(createProviderLockup(r));
+    mSub.appendChild(createTrustPill(r.provider));
     if (statusBadge) mSub.appendChild(statusBadge.cloneNode(true));
     headLeft.appendChild(mSub);
     headLeft.appendChild(el('div', 'mono', r.model_id));
@@ -561,17 +692,26 @@ function renderCompareMatrix() {
   const validCached = rows.map((r) => r.cached_usd_per_mtok).filter((v) => v != null);
   const validCost = costs.filter((v) => v != null);
   const validCtx = rows.map((r) => r.context_window).filter((v) => v != null);
+  const trustScores = rows.map((r) => getProviderTrust(r.provider).score);
 
   const minIn = validIn.length ? Math.min(...validIn) : null;
   const minOut = validOut.length ? Math.min(...validOut) : null;
   const minCached = validCached.length ? Math.min(...validCached) : null;
   const minCost = validCost.length ? Math.min(...validCost) : null;
   const maxCtx = validCtx.length ? Math.max(...validCtx) : null;
+  const maxTrust = trustScores.length ? Math.max(...trustScores) : null;
 
   const specs = [
     {
       label: 'Provider',
       vals: rows.map((r) => r.provider_label),
+    },
+    {
+      label: 'Provider Trust Score',
+      vals: rows.map((r) => `${getProviderTrust(r.provider).score.toFixed(1)} / 5.0 (${getProviderTrust(r.provider).badge})`),
+      raw: trustScores,
+      bestVal: maxTrust,
+      mono: true,
     },
     {
       label: 'Model ID',
@@ -715,6 +855,9 @@ function updateControlsFromState() {
   }
   sortSelect.value = sortKey;
 
+  const isMalibuFiltered = uiState.provider === 'malibu';
+  document.getElementById('pill-malibu').setAttribute('aria-pressed', isMalibuFiltered ? 'true' : 'false');
+  document.getElementById('spotlight-filter-btn').setAttribute('aria-pressed', isMalibuFiltered ? 'true' : 'false');
   document.getElementById('pill-tee').setAttribute('aria-pressed', uiState.tee ? 'true' : 'false');
   document.getElementById('pill-free').setAttribute('aria-pressed', uiState.free ? 'true' : 'false');
   document.getElementById('pill-ctx1m').setAttribute('aria-pressed', uiState.ctx1m ? 'true' : 'false');
@@ -740,11 +883,13 @@ function updateControlsFromState() {
 function updateSummaryAndCounts(data) {
   document.getElementById('tab-count-models').textContent = String(allRecords.length);
 
+  const malibuCount = allRecords.filter((r) => r.provider === 'malibu').length;
   const teeCount = allRecords.filter((r) => r.tee_verified).length;
   const freeCount = allRecords.filter((r) => isFreeDailyApiRecord(r)).length;
   const ctx1mCount = allRecords.filter((r) => Number(r.context_window) >= 1_000_000).length;
   const cachedCount = allRecords.filter((r) => r.cached_usd_per_mtok != null).length;
 
+  document.getElementById('count-malibu').textContent = String(malibuCount);
   document.getElementById('count-tee').textContent = String(teeCount);
   document.getElementById('count-free').textContent = String(freeCount);
   document.getElementById('count-ctx1m').textContent = String(ctx1mCount);
@@ -877,6 +1022,8 @@ function initConfigGenerator() {
   const renderConfig = () => {
     const preset = getPreset(providerEl.value);
     noteEl.textContent = preset.notes || '';
+    const keyLink = document.getElementById('cfg-malibu-key-link');
+    if (keyLink) keyLink.hidden = preset.id !== 'malibu';
     const out = generateClientConfig({
       client: clientEl.value,
       providerId: providerEl.value,
@@ -1187,12 +1334,23 @@ function bindEvents() {
   });
 
   document.getElementById('filter-sort').addEventListener('change', (e) => {
-    const [sort, dir] = String(e.target.value || 'output:asc').split(':');
-    uiState.sort = sort || 'output';
-    uiState.dir = dir === 'desc' ? 'desc' : 'asc';
+    const [sort, dir] = String(e.target.value || 'recommended:desc').split(':');
+    uiState.sort = sort || 'recommended';
+    uiState.dir = dir === 'asc' ? 'asc' : 'desc';
     syncUrl();
     renderRowsAndCards();
   });
+
+  // Malibu spotlight & quick filter toggle
+  const toggleMalibuFilter = () => {
+    uiState.provider = uiState.provider === 'malibu' ? '' : 'malibu';
+    updateControlsFromState();
+    syncUrl();
+    renderRowsAndCards();
+  };
+  document.getElementById('pill-malibu').addEventListener('click', toggleMalibuFilter);
+  document.getElementById('spotlight-filter-btn').addEventListener('click', toggleMalibuFilter);
+  document.getElementById('spotlight-trust-btn').addEventListener('click', () => openTrustDialog('malibu'));
 
   // Facet pills
   const pillMap = [
@@ -1231,7 +1389,7 @@ function bindEvents() {
         uiState.dir = uiState.dir === 'asc' ? 'desc' : 'asc';
       } else {
         uiState.sort = key;
-        uiState.dir = key === 'context' ? 'desc' : 'asc';
+        uiState.dir = defaultDirForSort(key);
       }
       updateControlsFromState();
       syncUrl();
@@ -1280,6 +1438,13 @@ function bindEvents() {
   const dialog = document.getElementById('compare-dialog');
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog) dialog.close();
+  });
+
+  // Trust breakdown dialog
+  const trustDialog = document.getElementById('trust-dialog');
+  document.getElementById('trust-close-btn').addEventListener('click', () => trustDialog.close());
+  trustDialog.addEventListener('click', (e) => {
+    if (e.target === trustDialog) trustDialog.close();
   });
 
   // Live refresh

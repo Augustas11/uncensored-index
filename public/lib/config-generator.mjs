@@ -14,7 +14,7 @@ export const PROVIDER_PRESETS = Object.freeze([
     docsUrl: 'https://malibu.tech/docs/guides/sillytavern',
     keysUrl: 'https://malibu.tech/console/keys/',
     modelsProbeUrl: 'https://api.malibu.tech/v1/models',
-    notes: '1,000,000 free daily tokens on eligible Apple Silicon pool models (no card), plus TEE routes at /verify/.',
+    notes: '1,000,000 free daily tokens on eligible Apple Silicon pool models (no card), verifiable TEE routes at /verify/, and Malibu Plans (Starter Plan, Builder Plan, Pro Plan, Max Plan).',
   },
   {
     id: 'openrouter',

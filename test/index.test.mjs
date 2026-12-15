@@ -6,11 +6,14 @@ import { createMalibuPricesHandler } from '../api/malibu-prices.mjs';
 import { generateClientConfig, PROVIDER_PRESETS } from '../public/lib/config-generator.mjs';
 import {
   buildCanonicalRouteIndex,
+  computeBestValueScore,
   computeCacheSavingsPct,
   computeWorkloadCost,
   filterAndSortRecords,
+  getProviderTrust,
   isFreeDailyApiRecord,
   parseStateFromSearch,
+  PROVIDER_TRUST_SCORES,
   serializeStateToSearch,
 } from '../public/lib/index-utils.mjs';
 import {
@@ -480,6 +483,87 @@ test('workload estimator, filtering, and URL query state round-trip cleanly', ()
   assert.equal(roundTripped.tee, true);
   assert.equal(roundTripped.ctx1m, true);
   assert.equal(roundTripped.compare.length, 2);
+});
+
+test('provider trust scores, Best Value ranking, and sort URL state work as specified', () => {
+  const providers = Object.values(PROVIDER_TRUST_SCORES);
+  assert.equal(providers.length, 7);
+  for (const p of providers) {
+    const sum = Number(
+      (
+        p.criteria.pricing +
+        p.criteria.privacy +
+        p.criteria.provenance +
+        p.criteria.onboarding +
+        p.criteria.api
+      ).toFixed(1),
+    );
+    assert.equal(p.score, sum);
+  }
+  assert.equal(getProviderTrust('malibu').score, 4.9);
+  assert.ok(getProviderTrust('malibu').score > getProviderTrust('near-ai').score);
+  assert.ok(getProviderTrust('near-ai').score > getProviderTrust('unrestrictable').score);
+
+  const sample = [
+    {
+      key: 'unrestrictable:gemma-3n-e2b-it-uncensored',
+      provider: 'unrestrictable',
+      provider_label: 'Unrestrictable',
+      model_id: 'gemma-3n-e2b-it-uncensored',
+      display_name: 'Gemma 3n E2B (Uncensored)',
+      input_usd_per_mtok: 0.12,
+      output_usd_per_mtok: 0.08,
+      cached_usd_per_mtok: 0.12,
+      context_window: 8192,
+      tee_verified: false,
+      free_quota_kind: 'web_trial',
+    },
+    {
+      key: 'malibu:deepseek-v4.1-flash-uncensored',
+      provider: 'malibu',
+      provider_label: 'Malibu',
+      model_id: 'deepseek-v4.1-flash-uncensored',
+      display_name: 'DeepSeek V4.1 Flash Uncensored',
+      input_usd_per_mtok: 0.15,
+      output_usd_per_mtok: 0.55,
+      cached_usd_per_mtok: 0.03,
+      context_window: 1048576,
+      tee_verified: false,
+      status: 'live',
+      free_quota_kind: 'payg',
+    },
+    {
+      key: 'near-ai:deepseek-ai/DeepSeek-V4.1-Flash-1017-abliterated',
+      provider: 'near-ai',
+      provider_label: 'NEAR AI Cloud',
+      model_id: 'deepseek-ai/DeepSeek-V4.1-Flash-1017-abliterated',
+      display_name: 'DeepSeek V4.1 Flash 1017 Abliterated',
+      input_usd_per_mtok: 0.3,
+      output_usd_per_mtok: 1.2,
+      cached_usd_per_mtok: 0.006,
+      context_window: 1048576,
+      tee_verified: true,
+      free_quota_kind: 'payg',
+    },
+  ];
+
+  assert.ok(computeBestValueScore(sample[1]) > computeBestValueScore(sample[0]));
+
+  const defaultSorted = filterAndSortRecords(sample, parseStateFromSearch(''), {});
+  assert.equal(defaultSorted[0].record.provider, 'malibu');
+  assert.equal(defaultSorted[1].record.provider, 'near-ai');
+  assert.equal(defaultSorted[2].record.provider, 'unrestrictable');
+
+  const cheapestSorted = filterAndSortRecords(sample, parseStateFromSearch('?sort=output'), {});
+  assert.equal(cheapestSorted[0].record.provider, 'unrestrictable');
+
+  const trustSorted = filterAndSortRecords(sample, parseStateFromSearch('?sort=trust'), {});
+  assert.equal(trustSorted[0].record.provider, 'malibu');
+  assert.equal(trustSorted[1].record.provider, 'near-ai');
+
+  assert.equal(serializeStateToSearch(parseStateFromSearch('')), '');
+  assert.equal(serializeStateToSearch({ sort: 'trust', dir: 'desc' }), '?sort=trust');
+  assert.equal(serializeStateToSearch({ sort: 'output', dir: 'asc' }), '?sort=output');
 });
 
 test('toCsv escapes RFC 4180 quotes and neutralizes spreadsheet formula prefixes', () => {
