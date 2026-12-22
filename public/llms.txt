@@ -18,7 +18,10 @@
 - Live Malibu pricing endpoint: https://uncensoredindex.ai/api/malibu-prices
 - Static Index JSON snapshot: https://uncensoredindex.ai/data/index.json
 - Static Index CSV snapshot: https://uncensoredindex.ai/data/index.csv
-- Snapshot status: 411 model routes (199 unique canonical models) across 17/17 synced providers (last snapshot 2026-12-21T23:57:25.561Z)
+- Models Directory: https://uncensoredindex.ai/models/
+- Providers Directory: https://uncensoredindex.ai/providers/
+- Sitemap: https://uncensoredindex.ai/sitemap.xml
+- Snapshot status: 410 model routes (198 unique canonical models) across 17/17 synced providers (last snapshot 2026-12-22T05:40:34.145Z)
 - Upstream sources:
   - Malibu: https://malibu.tech/pricing-index.json
   - Chutes AI: https://llm.chutes.ai/v1/models
