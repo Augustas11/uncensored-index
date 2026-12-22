@@ -33,6 +33,7 @@ import {
 } from '../public/lib/normalize.mjs';
 import { PROVIDERS } from '../public/lib/providers.mjs';
 import { attachQualityToRecords, extractBenchmarksFromRouteway } from '../public/lib/quality.mjs';
+import { buildSeoPages } from './build-seo-pages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC_DIR = join(ROOT, 'public');
@@ -107,6 +108,9 @@ export function buildLlmsTxt({ fetchedAt, totalRecords, uniqueCanonicals, okSour
     `- Live Malibu pricing endpoint: https://uncensoredindex.ai/api/malibu-prices`,
     `- Static Index JSON snapshot: https://uncensoredindex.ai/data/index.json`,
     `- Static Index CSV snapshot: https://uncensoredindex.ai/data/index.csv`,
+    `- Models Directory: https://uncensoredindex.ai/models/`,
+    `- Providers Directory: https://uncensoredindex.ai/providers/`,
+    `- Sitemap: https://uncensoredindex.ai/sitemap.xml`,
     `- Snapshot status: ${totalRecords} model routes (${uniqueCanonicals} unique canonical models) across ${okSourcesCount}/${PROVIDERS.length} synced providers (last snapshot ${fetchedAt})`,
     '- Upstream sources:',
     ...PROVIDERS.map((p) => `  - ${p.label}: ${p.pricing_url}`),
@@ -308,6 +312,10 @@ async function main() {
   );
   console.log(
     `sync: wrote ${records.length} total records (${uniqueCanonicals} unique canonical models) across ${providersCount} providers`,
+  );
+  const seo = buildSeoPages({ rootDir: ROOT, writeHtml: true, writeSitemap: true });
+  console.log(
+    `sync: built ${seo.modelsCount} model pages, ${seo.providersCount} provider pages, ${seo.urlsCount} sitemap URLs`,
   );
 }
 

@@ -19,4 +19,5 @@ jobs:
           for f in api/*.mjs scripts/*.mjs public/lib/*.mjs public/app.mjs test/*.mjs; do
             node --check "$f"
           done
+      - run: npm run build:seo
       - run: npm test
