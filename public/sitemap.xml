@@ -157,10 +157,6 @@
     <lastmod>2026-12-24</lastmod>
   </url>
   <url>
-    <loc>https://uncensoredindex.ai/models/deepseek-r1-distill-llama-70b/</loc>
-    <lastmod>2026-12-24</lastmod>
-  </url>
-  <url>
     <loc>https://uncensoredindex.ai/models/llama-3.3-70b-instruct/</loc>
     <lastmod>2026-12-24</lastmod>
   </url>
@@ -181,11 +177,19 @@
     <lastmod>2026-12-24</lastmod>
   </url>
   <url>
+    <loc>https://uncensoredindex.ai/models/glm-5.4/</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
     <loc>https://uncensoredindex.ai/models/llama-3.1-8b-lexi-uncensored-v2/</loc>
     <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://uncensoredindex.ai/models/nemochonk-nano-95b-a7b/</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://uncensoredindex.ai/models/qwen3-32b/</loc>
     <lastmod>2026-12-24</lastmod>
   </url>
   <url>
@@ -237,15 +241,19 @@
     <lastmod>2026-12-24</lastmod>
   </url>
   <url>
+    <loc>https://uncensoredindex.ai/models/deepseek-r1-distill-llama-70b/</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
     <loc>https://uncensoredindex.ai/models/meta-llama-3-70b-instruct-abliterated-v3.5/</loc>
     <lastmod>2026-12-24</lastmod>
   </url>
   <url>
-    <loc>https://uncensoredindex.ai/models/uncensored-role-play/</loc>
+    <loc>https://uncensoredindex.ai/models/qwen4-35b/</loc>
     <lastmod>2026-12-24</lastmod>
   </url>
   <url>
-    <loc>https://uncensoredindex.ai/models/gemma-4-12b/</loc>
+    <loc>https://uncensoredindex.ai/models/uncensored-role-play/</loc>
     <lastmod>2026-12-24</lastmod>
   </url>
   <url>
@@ -254,10 +262,6 @@
   </url>
   <url>
     <loc>https://uncensoredindex.ai/models/mimo-v2.6-flash/</loc>
-    <lastmod>2026-12-24</lastmod>
-  </url>
-  <url>
-    <loc>https://uncensoredindex.ai/models/qwen3-32b/</loc>
     <lastmod>2026-12-24</lastmod>
   </url>
   <url>
@@ -277,19 +281,11 @@
     <lastmod>2026-12-24</lastmod>
   </url>
   <url>
-    <loc>https://uncensoredindex.ai/models/abliterated-model-large/</loc>
-    <lastmod>2026-12-24</lastmod>
-  </url>
-  <url>
     <loc>https://uncensoredindex.ai/models/arlen-1/</loc>
     <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://uncensoredindex.ai/models/deepseek-v4-flash/</loc>
-    <lastmod>2026-12-24</lastmod>
-  </url>
-  <url>
-    <loc>https://uncensoredindex.ai/models/qwen4-35b/</loc>
     <lastmod>2026-12-24</lastmod>
   </url>
   <url>
