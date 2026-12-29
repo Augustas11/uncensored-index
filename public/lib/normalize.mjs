@@ -131,6 +131,7 @@ function makeRecord({
   kbf = null,
   sla = null,
   quality = null,
+  uncensoredEval = null,
   provenance = null,
   sourceUrl,
   sourceType = 'live_api',
@@ -173,6 +174,7 @@ function makeRecord({
     kbf: kbf || defaultKbf(provider),
     sla: sla || defaultSla(provider),
     quality: quality || null,
+    uncensored_eval: uncensoredEval || null,
     provenance: provenance || null,
     source_url: sourceUrl,
     source_type: sourceType,
@@ -1000,10 +1002,13 @@ export function summarizeKbfMeta(verifyPayload, records = []) {
 export function mergeCatalogWithMalibu(
   basePayload,
   malibuPayload,
-  { malibuFetchedAt = new Date().toISOString(), healthPayload = null, verifyPayload = null } = {},
+  { malibuFetchedAt = new Date().toISOString(), healthPayload = null, verifyPayload = null, verifiedEvals = null } = {},
 ) {
   const baseRecords = Array.isArray(basePayload?.records) ? basePayload.records : [];
-  const nonMalibu = baseRecords
+  const evalsSource = verifiedEvals || basePayload?.verified_evals || null;
+  const benchMap = basePayload?.benchmarks && typeof basePayload.benchmarks === 'object' ? basePayload.benchmarks : {};
+
+  let nonMalibu = baseRecords
     .filter((r) => r && r.provider !== 'malibu')
     .map((r) => ({
       ...r,
@@ -1015,13 +1020,17 @@ export function mergeCatalogWithMalibu(
       capabilities: r.capabilities || { tools: null, vision: null, reasoning: null, json_mode: null, streaming: true },
     }));
 
+  if (evalsSource) {
+    nonMalibu = attachQualityToRecords(nonMalibu, benchMap, canonicalModelSlug, evalsSource);
+  }
+
   let freshMalibu = normalizeMalibu(malibuPayload, malibuFetchedAt, { healthPayload, verifyPayload });
   if (freshMalibu.length === 0) {
     throw new Error('Upstream Malibu catalog returned zero uncensored models');
   }
 
-  if (basePayload?.benchmarks && typeof basePayload.benchmarks === 'object') {
-    freshMalibu = attachQualityToRecords(freshMalibu, basePayload.benchmarks, canonicalModelSlug);
+  if (Object.keys(benchMap).length > 0 || evalsSource) {
+    freshMalibu = attachQualityToRecords(freshMalibu, benchMap, canonicalModelSlug, evalsSource);
   }
 
   const mergedRecords = sortCatalogRecords([...nonMalibu, ...freshMalibu]);
@@ -1054,6 +1063,7 @@ export function mergeCatalogWithMalibu(
 
   const uniqueCanonicals = new Set(mergedRecords.map((r) => r.canonical_model).filter(Boolean)).size;
   const providersCount = new Set(mergedRecords.map((r) => r.provider).filter(Boolean)).size;
+  const resolvedVerifiedEvals = evalsSource?.models || evalsSource || basePayload?.verified_evals || null;
 
   return {
     schema: basePayload?.schema || 'uncensoredindex/v2',
@@ -1068,6 +1078,8 @@ export function mergeCatalogWithMalibu(
     sources: updatedSources,
     kbf_meta: verifyPayload ? summarizeKbfMeta(verifyPayload, mergedRecords) : (basePayload?.kbf_meta || null),
     benchmarks: basePayload?.benchmarks || null,
+    ...(basePayload?.verified_evals_meta ? { verified_evals_meta: basePayload.verified_evals_meta } : {}),
+    ...(resolvedVerifiedEvals ? { verified_evals: resolvedVerifiedEvals } : {}),
     disclosure:
       basePayload?.disclosure ||
       'Open-source MIT index maintained and sponsored by Malibu (malibu.tech). All live rates are pulled directly from upstream public endpoints.',
@@ -1121,6 +1133,10 @@ export function toCsv(records) {
     'ttft_ms',
     'throughput_tps',
     'trust_score',
+    'refusal_rate_pct',
+    'tools_subchecks_passed',
+    'retention_score_pct',
+    'eval_tested_repo',
   ];
   const lines = [headers.join(',')];
   for (const rec of records) {
@@ -1133,6 +1149,10 @@ export function toCsv(records) {
       ttft_ms: rec.sla?.ttft_ms ?? '',
       throughput_tps: rec.sla?.throughput_tps ?? '',
       trust_score: rec.trust_score ?? '',
+      refusal_rate_pct: rec.uncensored_eval?.refusal_rate_pct ?? '',
+      tools_subchecks_passed: rec.uncensored_eval?.tools_subchecks_passed ?? '',
+      retention_score_pct: rec.uncensored_eval?.retention_score_pct ?? '',
+      eval_tested_repo: rec.uncensored_eval?.tested_repo ?? '',
     };
     lines.push(headers.map((h) => escapeCsvCell(row[h])).join(','));
   }

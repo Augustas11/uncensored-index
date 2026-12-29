@@ -1,10 +1,12 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
+  canonicalModelSlug,
   mergeCatalogWithMalibu,
   normalizeMalibu,
   sortCatalogRecords,
 } from '../public/lib/normalize.mjs';
+import { attachQualityToRecords } from '../public/lib/quality.mjs';
 
 export const MALIBU_PRICING_INDEX_URL = 'https://malibu.tech/pricing-index.json';
 export const MALIBU_MODEL_HEALTH_URL = 'https://malibu.tech/api/model-health';
@@ -26,6 +28,30 @@ export async function readStaticSnapshot({ readFileFn = readFile } = {}) {
     }
   }
   throw new Error(`Unable to read static index snapshot: ${lastErr?.message || 'missing file'}`);
+}
+
+export async function readVerifiedEvals({ readFileFn = readFile } = {}) {
+  const candidates = [
+    new URL('../public/data/verified-evals.json', import.meta.url),
+    join(process.cwd(), 'public', 'data', 'verified-evals.json'),
+  ];
+  for (const target of candidates) {
+    try {
+      const raw = await readFileFn(target, 'utf8');
+      const parsed = JSON.parse(raw);
+      if (
+        parsed &&
+        parsed.schema === 'uncensoredindex/measured-evals-v1' &&
+        parsed.models &&
+        typeof parsed.models === 'object'
+      ) {
+        return parsed;
+      }
+    } catch {
+      // try next path or return null when mocked
+    }
+  }
+  return null;
 }
 
 export async function fetchJsonUrl(url, { fetchFn = fetch, timeoutMs = 4500 } = {}) {
@@ -76,7 +102,10 @@ export async function buildLiveMergedIndex({
   timeoutMs = 4500,
   includeMalibuVerify = true,
 } = {}) {
-  const basePayload = await readStaticSnapshot({ readFileFn });
+  const [basePayload, verifiedEvals] = await Promise.all([
+    readStaticSnapshot({ readFileFn }),
+    readVerifiedEvals({ readFileFn }),
+  ]);
   const nowIso = nowFn();
 
   try {
@@ -94,12 +123,20 @@ export async function buildLiveMergedIndex({
       malibuFetchedAt: nowIso,
       healthPayload,
       verifyPayload,
+      verifiedEvals,
     });
   } catch (err) {
     console.warn('[api/index] falling back to static snapshot:', err?.message || err);
-    const records = sortCatalogRecords(Array.isArray(basePayload?.records) ? basePayload.records : []);
+    const evalsSource = verifiedEvals || basePayload?.verified_evals || null;
+    const benchMap = basePayload?.benchmarks && typeof basePayload.benchmarks === 'object' ? basePayload.benchmarks : {};
+    let rawRecords = Array.isArray(basePayload?.records) ? basePayload.records : [];
+    if (evalsSource) {
+      rawRecords = attachQualityToRecords(rawRecords, benchMap, canonicalModelSlug, evalsSource);
+    }
+    const records = sortCatalogRecords(rawRecords);
     return {
       ...basePayload,
+      ...(evalsSource ? { verified_evals: evalsSource.models || evalsSource } : {}),
       records,
       total_records: records.length,
       snapshot_generated_at: basePayload?.snapshot_generated_at || basePayload?.generated_at || null,
@@ -116,6 +153,7 @@ export async function buildLiveMalibuPayload({
   timeoutMs = 4500,
 } = {}) {
   const nowIso = nowFn();
+  const verifiedEvals = await readVerifiedEvals({ readFileFn });
   try {
     const [malibuPayload, supp] = await Promise.all([
       fetchMalibuCatalog({ fetchFn, timeoutMs }),
@@ -123,9 +161,12 @@ export async function buildLiveMalibuPayload({
     ]);
     const healthPayload = supp?.healthPayload?.models ? supp.healthPayload : null;
     const verifyPayload = supp?.verifyPayload?.services ? supp.verifyPayload : null;
-    const records = normalizeMalibu(malibuPayload, nowIso, { healthPayload, verifyPayload });
+    let records = normalizeMalibu(malibuPayload, nowIso, { healthPayload, verifyPayload });
     if (records.length === 0) {
       throw new Error('Malibu upstream returned zero uncensored records');
+    }
+    if (verifiedEvals) {
+      records = attachQualityToRecords(records, {}, canonicalModelSlug, verifiedEvals);
     }
     return {
       schema: 'uncensoredindex/malibu-v1',
@@ -141,9 +182,13 @@ export async function buildLiveMalibuPayload({
   } catch (err) {
     console.warn('[api/malibu-prices] falling back to static snapshot:', err?.message || err);
     const basePayload = await readStaticSnapshot({ readFileFn });
-    const records = (Array.isArray(basePayload?.records) ? basePayload.records : []).filter(
+    let records = (Array.isArray(basePayload?.records) ? basePayload.records : []).filter(
       (r) => r && r.provider === 'malibu',
     );
+    const evalsSource = verifiedEvals || basePayload?.verified_evals || null;
+    if (evalsSource) {
+      records = attachQualityToRecords(records, basePayload?.benchmarks || {}, canonicalModelSlug, evalsSource);
+    }
     return {
       schema: 'uncensoredindex/malibu-v1',
       generated_at: basePayload?.generated_at || nowIso,

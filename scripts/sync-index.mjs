@@ -4,7 +4,7 @@
  * across all Open-Weight Uncensored providers, normalizing entries into
  * public/data/index.json, public/data/index.csv, and public/llms.txt.
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -100,6 +100,8 @@ export function buildLlmsTxt({ fetchedAt, totalRecords, uniqueCanonicals, okSour
     `- REST API v1 KBF Integrity Audit: https://uncensoredindex.ai/api/v1/kbf`,
     `- REST API v1 Service SLA: https://uncensoredindex.ai/api/v1/sla`,
     `- REST API v1 Quality Benchmarks: https://uncensoredindex.ai/api/v1/quality`,
+    `- REST API v1 0% Refusal GPU-Verified Models: https://uncensoredindex.ai/api/v1/quality?verified_eval=true&max_refusal=0`,
+    `- Measured Post-Abliteration GGUF Verification Dataset: https://uncensoredindex.ai/data/verified-evals.json`,
     `- REST API v1 Community Votes: https://uncensoredindex.ai/api/v1/votes`,
     `- REST API v1 Rewards & Submissions: https://uncensoredindex.ai/api/v1/rewards`,
     `- REST API v1 Submit Missing Listing: https://uncensoredindex.ai/api/v1/submissions`,
@@ -124,6 +126,20 @@ async function main() {
   const sourceStatus = [];
   let malibuGeneratedAt = null;
   let benchmarkMap = {};
+
+  // Read previous snapshot so transient single-provider fetch glitches preserve last-known-good routes
+  let previousSnapshot = null;
+  const existingIndexPath = join(DATA_DIR, 'index.json');
+  if (existsSync(existingIndexPath)) {
+    try {
+      previousSnapshot = JSON.parse(readFileSync(existingIndexPath, 'utf8'));
+      if (previousSnapshot?.benchmarks && typeof previousSnapshot.benchmarks === 'object') {
+        benchmarkMap = { ...previousSnapshot.benchmarks };
+      }
+    } catch {
+      previousSnapshot = null;
+    }
+  }
 
   // Fetch Malibu supplementary KBF & health feeds in parallel with all standard catalogs
   const [malibuHealthPayload, malibuVerifyPayload, standardResults] = await Promise.all([
@@ -162,16 +178,36 @@ async function main() {
   for (const res of standardResults) {
     const { src } = res;
     if (!res.ok) {
-      sourceStatus.push({
-        id: src.id,
-        label: src.label,
-        url: src.url,
-        ok: false,
-        count: 0,
-        error: res.error,
-        catalog_rtt_ms: null,
-      });
-      console.warn(`sync: ${src.id} FAILED (${res.error})`);
+      const prevRecords = Array.isArray(previousSnapshot?.records)
+        ? previousSnapshot.records.filter((r) => r && r.provider === src.id)
+        : [];
+      if (prevRecords.length > 0) {
+        rawRecords.push(...prevRecords);
+        const prevSrc = (previousSnapshot?.sources || []).find((s) => s?.id === src.id) || {};
+        sourceStatus.push({
+          id: src.id,
+          label: src.label,
+          url: src.url,
+          ok: true,
+          cached_fallback: true,
+          count: prevRecords.length,
+          error: res.error,
+          catalog_rtt_ms: prevSrc.catalog_rtt_ms ?? null,
+          fetched_at: prevSrc.fetched_at || previousSnapshot?.generated_at || fetchedAt,
+        });
+        console.warn(`sync: ${src.id} FAILED (${res.error}); preserved ${prevRecords.length} cached snapshot entries`);
+      } else {
+        sourceStatus.push({
+          id: src.id,
+          label: src.label,
+          url: src.url,
+          ok: false,
+          count: 0,
+          error: res.error,
+          catalog_rtt_ms: null,
+        });
+        console.warn(`sync: ${src.id} FAILED (${res.error})`);
+      }
       continue;
     }
 
@@ -266,8 +302,25 @@ async function main() {
     console.warn(`sync: featherless live failed (${err.message}); using documented_plan fallback`);
   }
 
-  // Attach quality benchmarks across all records
-  const withQuality = attachQualityToRecords(rawRecords, benchmarkMap, canonicalModelSlug);
+  // Load static GPU-measured post-abliteration verification dataset (verified-evals.json)
+  const verifiedEvalsPath = join(DATA_DIR, 'verified-evals.json');
+  let verifiedEvals = null;
+  if (existsSync(verifiedEvalsPath)) {
+    try {
+      const parsed = JSON.parse(readFileSync(verifiedEvalsPath, 'utf8'));
+      if (parsed?.schema === 'uncensoredindex/measured-evals-v1' && parsed?.models) {
+        verifiedEvals = parsed;
+        console.log(
+          `sync: loaded ${parsed.canonical_models_count} canonical models (${parsed.measured_variants_count} variants) from verified-evals.json`,
+        );
+      }
+    } catch (err) {
+      console.warn(`sync: unable to parse verified-evals.json (${err.message})`);
+    }
+  }
+
+  // Attach quality benchmarks and post-abliteration GPU verification across all records
+  const withQuality = attachQualityToRecords(rawRecords, benchmarkMap, canonicalModelSlug, verifiedEvals);
   const records = sortCatalogRecords(withQuality);
   if (records.length === 0) {
     throw new Error('Zero records produced across all upstream sources.');
@@ -276,6 +329,15 @@ async function main() {
   const uniqueCanonicals = new Set(records.map((r) => r.canonical_model).filter(Boolean)).size;
   const providersCount = new Set(records.map((r) => r.provider).filter(Boolean)).size;
   const kbfMeta = summarizeKbfMeta(malibuVerifyPayload, records);
+  const verifiedEvalsMeta = verifiedEvals
+    ? {
+        schema: verifiedEvals.schema,
+        generated_at: verifiedEvals.generated_at,
+        canonical_models_count: verifiedEvals.canonical_models_count,
+        measured_variants_count: verifiedEvals.measured_variants_count,
+        matched_routes_count: records.filter((r) => r.uncensored_eval != null).length,
+      }
+    : null;
 
   mkdirSync(DATA_DIR, { recursive: true });
   writeFileSync(
@@ -291,6 +353,8 @@ async function main() {
         providers_count: providersCount,
         sources: sourceStatus,
         kbf_meta: kbfMeta,
+        ...(verifiedEvalsMeta ? { verified_evals_meta: verifiedEvalsMeta } : {}),
+        ...(verifiedEvals?.models ? { verified_evals: verifiedEvals.models } : {}),
         benchmarks: benchmarkMap,
         disclosure:
           'Open-source MIT index maintained and sponsored by Malibu (malibu.tech). All live rates are pulled directly from upstream public endpoints.',
