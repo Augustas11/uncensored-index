@@ -309,6 +309,27 @@
   color: var(--malibu-ocean);
 }
 
+.seo-badge--eval-clean {
+  background: var(--emerald-bg);
+  border-color: var(--emerald-border);
+  color: var(--emerald);
+  font-variant-numeric: tabular-nums;
+}
+
+.seo-badge--eval-warn {
+  background: var(--amber-bg);
+  border-color: var(--amber-border);
+  color: var(--amber);
+  font-variant-numeric: tabular-nums;
+}
+
+.seo-badge--eval-high {
+  background: var(--crimson-bg);
+  border-color: var(--crimson-border);
+  color: var(--crimson);
+  font-variant-numeric: tabular-nums;
+}
+
 .seo-grid-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));

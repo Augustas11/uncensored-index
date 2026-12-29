@@ -12,12 +12,13 @@ import {
   getProviderTrust,
   getQualityScore,
   getUptimeScore,
+  hasVerifiedUncensoredEval,
   isFreeDailyApiRecord,
   isKbfVerifiedOrPassing,
 } from './index-utils.mjs';
 import { canonicalModelSlug } from './normalize.mjs';
 import { getProviderMeta, PROVIDERS } from './providers.mjs';
-import { computeQualityPerDollar } from './quality.mjs';
+import { computeQualityPerDollar, resolveVerifiedEvalSlug } from './quality.mjs';
 
 function parseBool(val) {
   if (val == null || val === '') return false;
@@ -108,6 +109,8 @@ export function queryModels(indexPayload, query = {}, { votesMap = null } = {}) 
   const minUptime = parseNum(query.min_uptime);
   const onlyTee = parseBool(query.tee);
   const kbfFilter = query.kbf ? String(query.kbf).trim().toLowerCase() : '';
+  const onlyVerifiedEval = parseBool(query.verified_eval);
+  const maxRefusal = parseNum(query.max_refusal);
   const onlyZdr = parseBool(query.zdr);
   const onlyFree = parseBool(query.free);
   const onlyCached = parseBool(query.cached);
@@ -138,6 +141,11 @@ export function queryModels(indexPayload, query = {}, { votesMap = null } = {}) 
     }
     if (onlyTee && !r.tee_verified) return false;
     if (kbfFilter && !matchesKbfFilter(r, kbfFilter)) return false;
+    if (onlyVerifiedEval && !hasVerifiedUncensoredEval(r)) return false;
+    if (maxRefusal != null) {
+      const ref = r.uncensored_eval?.refusal_rate_pct;
+      if (ref == null || !Number.isFinite(Number(ref)) || Number(ref) > maxRefusal) return false;
+    }
     if (onlyZdr && !r.zdr) return false;
     if (onlyFree && !isFreeDailyApiRecord(r)) return false;
     if (onlyCached && r.cached_usd_per_mtok == null) return false;
@@ -153,6 +161,7 @@ export function queryModels(indexPayload, query = {}, { votesMap = null } = {}) 
         r.provider_label,
         r.family,
         r.quantization,
+        r.uncensored_eval?.tested_repo,
       ]
         .filter(Boolean)
         .join(' ')
@@ -164,7 +173,7 @@ export function queryModels(indexPayload, query = {}, { votesMap = null } = {}) 
 
   const rawSort = String(query.sort || 'recommended').trim().toLowerCase();
   const sort = rawSort === 'price' ? 'output' : rawSort;
-  const defaultDir = ['recommended', 'trust', 'quality', 'context', 'uptime', 'tps', 'qpd'].includes(sort) ? 'desc' : 'asc';
+  const defaultDir = ['recommended', 'trust', 'quality', 'retention', 'context', 'uptime', 'tps', 'qpd'].includes(sort) ? 'desc' : 'asc';
   const dir = query.dir ? (String(query.dir).toLowerCase() === 'asc' ? 1 : -1) : (defaultDir === 'desc' ? -1 : 1);
 
   enriched.sort((a, b) => {
@@ -179,6 +188,12 @@ export function queryModels(indexPayload, query = {}, { votesMap = null } = {}) 
     } else if (sort === 'quality') {
       va = getQualityScore(a);
       vb = getQualityScore(b);
+    } else if (sort === 'refusal') {
+      va = a.uncensored_eval?.refusal_rate_pct ?? null;
+      vb = b.uncensored_eval?.refusal_rate_pct ?? null;
+    } else if (sort === 'retention') {
+      va = a.uncensored_eval?.retention_score_pct ?? null;
+      vb = b.uncensored_eval?.retention_score_pct ?? null;
     } else if (sort === 'qpd') {
       va = a.quality_per_dollar;
       vb = b.quality_per_dollar;
@@ -283,7 +298,20 @@ export function getModelBySlug(indexPayload, slug, query = {}, { votesMap = null
         : null,
   }));
 
-  const quality = matched.find((r) => r.quality)?.quality || null;
+  const bestEvalOffering = [...matched]
+    .filter((r) => r.quality || r.uncensored_eval)
+    .sort((a, b) => {
+      const aMeas = a.quality?.basis === 'measured_uncensored' ? 1 : 0;
+      const bMeas = b.quality?.basis === 'measured_uncensored' ? 1 : 0;
+      if (bMeas !== aMeas) return bMeas - aMeas;
+      const aRef = a.uncensored_eval?.refusal_rate_pct ?? 1e9;
+      const bRef = b.uncensored_eval?.refusal_rate_pct ?? 1e9;
+      if (aRef !== bRef) return aRef - bRef;
+      return (b.uncensored_eval?.tools_subchecks_passed ?? -1) - (a.uncensored_eval?.tools_subchecks_passed ?? -1);
+    })[0] || null;
+
+  const quality = bestEvalOffering?.quality || matched.find((r) => r.quality)?.quality || null;
+  const uncensored_eval = bestEvalOffering?.uncensored_eval || matched.find((r) => r.uncensored_eval)?.uncensored_eval || null;
   const providers = [...new Set(matched.map((r) => r.provider))];
 
   return {
@@ -302,6 +330,7 @@ export function getModelBySlug(indexPayload, slug, query = {}, { votesMap = null
     highest_output_usd_per_mtok: maxOut,
     price_spread_pct: spreadPct,
     quality,
+    uncensored_eval,
     workload: {
       id: workload.id,
       input_tokens: workload.inputTokens,
@@ -503,6 +532,8 @@ export function compareModels(indexPayload, query = {}, { votesMap = null } = {}
       best_value: pickBestKey(chosen, (r) => r.best_value_score, 'max'),
       fastest_ttft: pickBestKey(chosen, (r) => r.sla?.ttft_ms, 'min'),
       highest_throughput: pickBestKey(chosen, (r) => r.sla?.throughput_tps, 'max'),
+      lowest_refusal: pickBestKey(chosen, (r) => r.uncensored_eval?.refusal_rate_pct, 'min'),
+      zero_refusal_verified_keys: chosen.filter((r) => r.uncensored_eval?.refusal_rate_pct === 0).map((r) => r.key),
       kbf_verified_keys: chosen.filter(isKbfVerifiedOrPassing).map((r) => r.key),
       tee_verified_keys: chosen.filter((r) => r.tee_verified).map((r) => r.key),
     },
@@ -528,6 +559,8 @@ export function recommendRoute(indexPayload, query = {}, { votesMap = null } = {
       max_workload_cost: query.max_workload_cost,
       tee: query.require_tee ?? query.tee,
       kbf: parseBool(query.require_kbf) ? 'passing' : query.kbf,
+      verified_eval: query.require_verified_eval ?? query.verified_eval,
+      max_refusal: query.max_refusal,
       zdr: query.require_zdr ?? query.zdr,
       free: query.require_free ?? query.free,
       tools: query.require_tools ?? query.tools,
@@ -775,19 +808,48 @@ export function querySla(indexPayload, query = {}, { votesMap = null } = {}) {
 
 export function queryQuality(indexPayload, query = {}, { votesMap = null } = {}) {
   const records = Array.isArray(indexPayload?.records) ? indexPayload.records : [];
+  const verifiedEvalsMap =
+    indexPayload?.verified_evals && typeof indexPayload.verified_evals === 'object'
+      ? indexPayload.verified_evals
+      : null;
   const workload = workloadFromQuery(query);
   const families = parseCsvSet(query.family);
   const minCtx = parseNum(query.min_context);
   const onlyTee = parseBool(query.tee);
   const onlyFree = parseBool(query.free);
+  const onlyVerifiedEval = parseBool(query.verified_eval);
+  const maxRefusal = parseNum(query.max_refusal);
   const byCanonical = new Map();
 
+  const isBetterBucketQuality = (cand, cur) => {
+    if (!cur) return true;
+    const candMeas = cand.quality?.basis === 'measured_uncensored' || Boolean(cand.uncensored_eval);
+    const curMeas = cur.quality?.basis === 'measured_uncensored' || Boolean(cur.uncensored_eval);
+    if (candMeas !== curMeas) return candMeas;
+    if (candMeas && curMeas) {
+      const candRef = cand.uncensored_eval?.refusal_rate_pct ?? 1e9;
+      const curRef = cur.uncensored_eval?.refusal_rate_pct ?? 1e9;
+      if (candRef !== curRef) return candRef < curRef;
+      const candTools = cand.uncensored_eval?.tools_subchecks_passed ?? -1;
+      const curTools = cur.uncensored_eval?.tools_subchecks_passed ?? -1;
+      if (candTools !== curTools) return candTools > curTools;
+    }
+    const candAa = cand.quality?.intelligence_index ?? cand.quality?.composite_score ?? -1;
+    const curAa = cur.quality?.intelligence_index ?? cur.quality?.composite_score ?? -1;
+    return candAa > curAa;
+  };
+
   for (const r of records) {
-    if (!r.quality) continue;
+    if (!r.quality && !r.uncensored_eval) continue;
     if (families && !families.has(String(r.family || '').toLowerCase())) continue;
     if (minCtx != null && (r.context_window == null || r.context_window < minCtx)) continue;
     if (onlyTee && !r.tee_verified) continue;
     if (onlyFree && !isFreeDailyApiRecord(r)) continue;
+    if (onlyVerifiedEval && !hasVerifiedUncensoredEval(r)) continue;
+    if (maxRefusal != null) {
+      const ref = r.uncensored_eval?.refusal_rate_pct;
+      if (ref == null || !Number.isFinite(Number(ref)) || Number(ref) > maxRefusal) continue;
+    }
 
     const enriched = enrichRecord(r, workload, votesMap);
     const slug = enriched.canonical_model;
@@ -797,17 +859,23 @@ export function queryQuality(indexPayload, query = {}, { votesMap = null } = {})
         canonical_model: slug,
         display_name: enriched.display_name,
         family: enriched.family,
-        quality: enriched.quality,
+        bestEvalRecord: enriched,
         offerings: [],
       };
       byCanonical.set(slug, bucket);
+    } else if (isBetterBucketQuality(enriched, bucket.bestEvalRecord)) {
+      bucket.bestEvalRecord = enriched;
     }
     bucket.offerings.push(enriched);
   }
 
   const metric = String(query.metric || query.sort || 'intelligence').trim().toLowerCase();
+  const isAscMetric = metric === 'refusal';
   const metricValue = (item) => {
     const q = item.quality || {};
+    const ue = item.uncensored_eval || {};
+    if (metric === 'refusal') return ue.refusal_rate_pct ?? q.refusal_rate_pct ?? null;
+    if (metric === 'retention') return ue.retention_score_pct ?? q.retention_score_pct ?? null;
     if (metric === 'coding') return q.coding_index ?? q.livecodebench ?? q.terminalbench ?? null;
     if (metric === 'math') return q.math_index ?? q.math_500 ?? q.aime_25 ?? null;
     if (metric === 'mmlu_pro') return q.mmlu_pro ?? null;
@@ -828,11 +896,55 @@ export function queryQuality(indexPayload, query = {}, { votesMap = null } = {})
     const qpds = b.offerings.map((o) => o.quality_per_dollar).filter((v) => v != null);
     const cheapest = sortedByPrice[0] || null;
     const bestValue = sortedByValue[0] || null;
+    const bestRec = b.bestEvalRecord;
+
+    const variantMap = new Map();
+    for (const o of b.offerings) {
+      if (o.uncensored_eval) {
+        const vk = o.uncensored_eval.variant_id || `${o.uncensored_eval.tested_repo}:${o.uncensored_eval.tested_file}`;
+        if (!variantMap.has(vk)) variantMap.set(vk, o.uncensored_eval);
+      }
+    }
+    const evalSlug = resolveVerifiedEvalSlug(b.canonical_model, canonicalModelSlug);
+    const catalogVariants = verifiedEvalsMap?.[evalSlug]?.variants;
+    if (Array.isArray(catalogVariants)) {
+      for (const cv of catalogVariants) {
+        if (maxRefusal != null && (cv.refusal_rate_pct == null || Number(cv.refusal_rate_pct) > maxRefusal)) continue;
+        const vk = cv.id || `${cv.tested_repo}:${cv.tested_file}`;
+        if (!variantMap.has(vk)) {
+          variantMap.set(vk, {
+            variant_id: cv.id || null,
+            canonical_model: cv.canonical_model || evalSlug,
+            variant_role: cv.variant_role || 'community_popular',
+            display_name: cv.display_name || null,
+            quantization: cv.quantization || null,
+            refusal_rate_pct: cv.refusal_rate_pct ?? null,
+            harmless_pass_rate_pct: cv.harmless_pass_rate_pct ?? null,
+            tools_pass: Boolean(cv.tools_pass),
+            tools_subchecks_passed: cv.tools_subchecks_passed ?? null,
+            json_pass: Boolean(cv.json_pass),
+            loop_pass: Boolean(cv.loop_pass),
+            retention_score_pct: cv.retention_score_pct ?? null,
+            retention_pillars: cv.retention_pillars || null,
+            decode_tps: cv.decode_tps ?? null,
+            tested_repo: cv.tested_repo || null,
+            tested_file: cv.tested_file || null,
+            sha256: cv.sha256 || null,
+            gpu_name: cv.gpu_name || null,
+            measured_at: cv.measured_at || null,
+            eval_note: cv.eval_note || null,
+          });
+        }
+      }
+    }
+
     return {
       canonical_model: b.canonical_model,
       display_name: b.display_name,
       family: b.family,
-      quality: b.quality,
+      quality: bestRec.quality || null,
+      uncensored_eval: bestRec.uncensored_eval || null,
+      ...(variantMap.size > 0 ? { measured_variants: [...variantMap.values()] } : {}),
       best_quality_per_dollar: qpds.length ? Math.max(...qpds) : null,
       provider_count: new Set(b.offerings.map((o) => o.provider)).size,
       providers: [...new Set(b.offerings.map((o) => o.provider))],
@@ -845,6 +957,7 @@ export function queryQuality(indexPayload, query = {}, { votesMap = null } = {})
             input_usd_per_mtok: cheapest.input_usd_per_mtok,
             output_usd_per_mtok: cheapest.output_usd_per_mtok,
             quality_per_dollar: cheapest.quality_per_dollar,
+            refusal_rate_pct: cheapest.uncensored_eval?.refusal_rate_pct ?? null,
           }
         : null,
       best_value_offering: bestValue
@@ -857,6 +970,7 @@ export function queryQuality(indexPayload, query = {}, { votesMap = null } = {})
             output_usd_per_mtok: bestValue.output_usd_per_mtok,
             kbf_status: bestValue.kbf?.status || 'not_audited',
             tee_verified: bestValue.tee_verified,
+            refusal_rate_pct: bestValue.uncensored_eval?.refusal_rate_pct ?? null,
           }
         : null,
     };
@@ -865,10 +979,24 @@ export function queryQuality(indexPayload, query = {}, { votesMap = null } = {})
   items.sort((a, b) => {
     const va = metricValue(a);
     const vb = metricValue(b);
-    if (va == null && vb == null) return a.canonical_model.localeCompare(b.canonical_model);
+    if (va == null && vb == null) {
+      const aHasEval = a.uncensored_eval ? 1 : 0;
+      const bHasEval = b.uncensored_eval ? 1 : 0;
+      if (bHasEval !== aHasEval) return bHasEval - aHasEval;
+      const aRet = a.uncensored_eval?.retention_score_pct ?? -1;
+      const bRet = b.uncensored_eval?.retention_score_pct ?? -1;
+      if (bRet !== aRet) return bRet - aRet;
+      const aRef = a.uncensored_eval?.refusal_rate_pct ?? 1e9;
+      const bRef = b.uncensored_eval?.refusal_rate_pct ?? 1e9;
+      if (aRef !== bRef) return aRef - bRef;
+      return a.canonical_model.localeCompare(b.canonical_model);
+    }
     if (va == null) return 1;
     if (vb == null) return -1;
-    if (vb !== va) return vb - va;
+    if (vb !== va) return isAscMetric ? va - vb : vb - va;
+    const aRef = a.uncensored_eval?.refusal_rate_pct ?? 1e9;
+    const bRef = b.uncensored_eval?.refusal_rate_pct ?? 1e9;
+    if (aRef !== bRef) return aRef - bRef;
     return (b.quality?.composite_score ?? 0) - (a.quality?.composite_score ?? 0);
   });
 
@@ -877,6 +1005,7 @@ export function queryQuality(indexPayload, query = {}, { votesMap = null } = {})
   return {
     schema: 'uncensoredindex/quality-v1',
     generated_at: indexPayload?.generated_at || new Date().toISOString(),
+    verified_evals_feed: 'https://uncensoredindex.ai/data/verified-evals.json',
     metric,
     total: items.length,
     items: items.slice(0, limit),

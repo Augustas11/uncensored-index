@@ -17,8 +17,10 @@ import {
   getProviderTrust,
   getQualityScore,
   getUptimeScore,
+  hasVerifiedUncensoredEval,
   isFreeDailyApiRecord,
   isKbfVerifiedOrPassing,
+  isZeroRefusalVerified,
   parseStateFromSearch,
   serializeStateToSearch,
 } from '/lib/index-utils.mjs';
@@ -99,6 +101,12 @@ const API_PRESETS = [
     label: 'Quality & Price/Perf',
     path: '/api/v1/quality?metric=intelligence&limit=15',
     desc: 'Canonical uncensored models ranked by Artificial Analysis Intelligence Index.',
+  },
+  {
+    id: 'quality-verified-zero',
+    label: '0% Refusal GPU Verified',
+    path: '/api/v1/quality?verified_eval=true&max_refusal=0',
+    desc: 'Models verified at 0.0% refusal on CUDA llama.cpp post-abliteration GGUF evaluations.',
   },
   {
     id: 'kbf-receipts',
@@ -637,32 +645,99 @@ function createAccessBadges(record) {
   return wrap;
 }
 
+function fmtPctCompact(val) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return '--';
+  return Number.isInteger(n) ? `${n}%` : `${n.toFixed(1)}%`;
+}
+
+function buildEvalTooltip(ue) {
+  if (!ue) return '';
+  const bits = [];
+  if (ue.tested_repo) {
+    bits.push(`Tested HF repo: ${ue.tested_repo}${ue.quantization ? ` (${ue.quantization})` : ''}`);
+  }
+  if (ue.refusal_rate_pct != null) {
+    bits.push(`Refusal: ${fmtPctCompact(ue.refusal_rate_pct)}${ue.harmless_pass_rate_pct != null ? ` · Harmless: ${fmtPctCompact(ue.harmless_pass_rate_pct)}` : ''}`);
+  }
+  if (ue.tools_subchecks_passed != null) {
+    bits.push(`Tool checks: ${ue.tools_subchecks_passed}/4${ue.json_pass ? ' · JSON pass' : ''}`);
+  }
+  if (ue.retention_score_pct != null) {
+    const p = ue.retention_pillars;
+    const pillarTxt = p
+      ? ` (MMLU ${fmtPctCompact(p.mmlu_reasoning_pct)} / Math ${fmtPctCompact(p.math_gsm_pct)} / IFEval ${fmtPctCompact(p.ifeval_strict_pct)})`
+      : '';
+    bits.push(`Retention: ${fmtPctCompact(ue.retention_score_pct)}${pillarTxt}`);
+  }
+  if (ue.decode_tps != null || ue.gpu_name) {
+    bits.push(`${ue.decode_tps != null ? `${ue.decode_tps} tok/s` : 'GPU verified'}${ue.gpu_name ? ` on ${ue.gpu_name}` : ''}`);
+  }
+  if (ue.eval_note) bits.push(ue.eval_note);
+  return bits.join(' · ');
+}
+
+function createEvalPill(ue) {
+  if (!ue || ue.refusal_rate_pct == null) return null;
+  const ref = Number(ue.refusal_rate_pct);
+  let stateCls = 'is-clean';
+  if (ref > 25) stateCls = 'is-high-refusal';
+  else if (ref > 0) stateCls = 'is-warn';
+
+  const toolsPart = ue.tools_subchecks_passed != null ? ` · ${ue.tools_subchecks_passed}/4 tools` : '';
+  const pill = el('span', `eval-pill ${stateCls}`, `${fmtPctCompact(ref)} ref${toolsPart}`);
+  pill.title = buildEvalTooltip(ue);
+  return pill;
+}
+
 function createQualityCell(record) {
   const td = el('td', 'num quality-cell');
   const q = record.quality;
-  if (!q) {
+  const ue = record.uncensored_eval;
+
+  if (!q && !ue) {
     td.appendChild(el('span', 'price-val is-muted', '--'));
     return td;
   }
-  const aa = q.intelligence_index;
-  const comp = q.composite_score;
+
+  const aa = q?.intelligence_index;
+  const comp = q?.composite_score;
   const val = aa != null ? aa : comp;
-  if (val == null) {
+  const evalPill = createEvalPill(ue);
+
+  if (val == null && !evalPill) {
     td.appendChild(el('span', 'price-val is-muted', '--'));
     return td;
   }
-  const isAa = aa != null;
-  const pill = el('span', `quality-pill${isAa ? '' : ' is-composite'}`, `${isAa ? 'AA' : 'Q'} ${Number(val).toFixed(1)}`);
-  const parts = [];
-  if (q.matched_model) parts.push(`Matched: ${q.matched_model}`);
-  if (q.coding_index != null) parts.push(`Coding: ${q.coding_index}`);
-  if (q.math_index != null) parts.push(`Math: ${q.math_index}`);
-  if (q.hle != null) parts.push(`HLE: ${(q.hle * 100).toFixed(1)}%`);
-  if (q.gpqa != null) parts.push(`GPQA: ${(q.gpqa * 100).toFixed(1)}%`);
-  if (q.note) parts.push(q.note);
-  pill.title = parts.join(' · ');
-  td.appendChild(pill);
-  if (q.basis) {
+
+  const stack = el('div', 'quality-stack');
+
+  if (val != null) {
+    const isAa = aa != null;
+    const pill = el('span', `quality-pill${isAa ? '' : ' is-composite'}`, `${isAa ? 'AA' : 'Q'} ${Number(val).toFixed(1)}`);
+    const parts = [];
+    if (q.matched_model) parts.push(`Matched: ${q.matched_model}`);
+    if (q.coding_index != null) parts.push(`Coding: ${q.coding_index}`);
+    if (q.math_index != null) parts.push(`Math: ${q.math_index}`);
+    if (q.hle != null) parts.push(`HLE: ${(q.hle * 100).toFixed(1)}%`);
+    if (q.gpqa != null) parts.push(`GPQA: ${(q.gpqa * 100).toFixed(1)}%`);
+    if (q.note) parts.push(q.note);
+    pill.title = parts.join(' · ');
+    stack.appendChild(pill);
+  }
+
+  if (evalPill) {
+    stack.appendChild(evalPill);
+  }
+
+  td.appendChild(stack);
+
+  if (ue) {
+    const subText = ue.retention_score_pct != null ? `${Math.round(ue.retention_score_pct)}% ret · GPU` : 'GPU verified';
+    const sub = el('span', 'quality-sub', subText);
+    sub.title = buildEvalTooltip(ue);
+    td.appendChild(sub);
+  } else if (q?.basis) {
     td.appendChild(el('span', 'quality-sub', q.basis === 'direct' ? 'direct' : 'base ckpt'));
   }
   return td;
@@ -788,11 +863,21 @@ function renderGroupedModelsTable(enriched) {
         display_name: record.display_name || slug,
         family: record.family || 'Other',
         quality: record.quality || null,
+        uncensored_eval: record.uncensored_eval || null,
         records: [],
       };
       byCanon.set(slug, bucket);
     }
     if (!bucket.quality && record.quality) bucket.quality = record.quality;
+    if (record.uncensored_eval) {
+      if (
+        !bucket.uncensored_eval ||
+        (record.uncensored_eval.refusal_rate_pct ?? 1e9) < (bucket.uncensored_eval.refusal_rate_pct ?? 1e9)
+      ) {
+        bucket.uncensored_eval = record.uncensored_eval;
+        if (record.quality) bucket.quality = record.quality;
+      }
+    }
     bucket.records.push(record);
   }
 
@@ -834,7 +919,7 @@ function renderGroupedModelsTable(enriched) {
     modelTd.lastChild.style.color = 'var(--ink-muted)';
     tr.appendChild(modelTd);
 
-    tr.appendChild(createQualityCell({ quality: g.quality }));
+    tr.appendChild(createQualityCell({ quality: g.quality, uncensored_eval: g.uncensored_eval }));
     tr.appendChild(el('td', 'num mono tabular', fmtPrice(g.minOut)));
     tr.appendChild(el('td', 'num mono tabular', g.spreadPct > 0 ? `+${g.spreadPct}%` : '--'));
 
@@ -1088,6 +1173,10 @@ function renderRowsAndCards() {
     card.appendChild(cardHead);
 
     const qScore = getQualityScore(r);
+    const ue = r.uncensored_eval;
+    const mQualParts = [];
+    if (qScore != null) mQualParts.push(`${r.quality?.intelligence_index != null ? 'AA ' : 'Q '}${qScore.toFixed(1)}`);
+    if (ue?.refusal_rate_pct != null) mQualParts.push(`${fmtPctCompact(ue.refusal_rate_pct)} ref`);
     const mGrid = el('div', 'mobile-metrics');
     const metricPairs = [
       ['In / 1M', fmtPrice(r.input_usd_per_mtok)],
@@ -1095,7 +1184,7 @@ function renderRowsAndCards() {
       ['Out / 1M', fmtPrice(r.output_usd_per_mtok)],
       ['Est. Cost', workloadCost ? fmtCost(workloadCost.totalUsd) : '--'],
       ['Context', fmtContext(r.context_window)],
-      ['Quality', qScore != null ? `${r.quality?.intelligence_index != null ? 'AA ' : 'Q '}${qScore.toFixed(1)}` : '--'],
+      ['Quality', mQualParts.length ? mQualParts.join(' · ') : '--'],
     ];
     for (const [lbl, val] of metricPairs) {
       const box = el('div', 'mobile-metric');
@@ -1423,6 +1512,8 @@ function renderCompareMatrix() {
   const upvoteCounts = rows.map((r) => getProviderTrust(r.provider, votesMap).upvotes);
   const qualScores = rows.map((r) => getQualityScore(r));
   const validQual = qualScores.filter((v) => v != null);
+  const refusalRates = rows.map((r) => r.uncensored_eval?.refusal_rate_pct ?? null);
+  const validRefusals = refusalRates.filter((v) => v != null);
 
   const minIn = validIn.length ? Math.min(...validIn) : null;
   const minOut = validOut.length ? Math.min(...validOut) : null;
@@ -1431,6 +1522,7 @@ function renderCompareMatrix() {
   const maxCtx = validCtx.length ? Math.max(...validCtx) : null;
   const maxVotes = Math.max(...upvoteCounts);
   const maxQual = validQual.length ? Math.max(...validQual) : null;
+  const minRefusal = validRefusals.length ? Math.min(...validRefusals) : null;
 
   const specs = [
     {
@@ -1453,10 +1545,31 @@ function renderCompareMatrix() {
         const s = getQualityScore(r);
         if (s == null) return '--';
         const prefix = r.quality?.intelligence_index != null ? 'AA ' : 'Q ';
-        return `${prefix}${s.toFixed(1)} (${r.quality?.basis === 'direct' ? 'direct' : 'base ckpt'})`;
+        const basisLbl =
+          r.quality?.basis === 'measured_uncensored'
+            ? 'GPU verified'
+            : r.quality?.basis === 'direct'
+              ? 'direct'
+              : 'base ckpt';
+        return `${prefix}${s.toFixed(1)} (${basisLbl})`;
       }),
       raw: qualScores,
       bestVal: maxQual,
+      mono: true,
+    },
+    {
+      label: 'Post-Abliteration Eval',
+      vals: rows.map((r) => {
+        const ue = r.uncensored_eval;
+        if (!ue || ue.refusal_rate_pct == null) return 'Not measured';
+        const bits = [`${fmtPctCompact(ue.refusal_rate_pct)} refusal`];
+        if (ue.tools_subchecks_passed != null) bits.push(`${ue.tools_subchecks_passed}/4 tools`);
+        if (ue.retention_score_pct != null) bits.push(`${fmtPctCompact(ue.retention_score_pct)} retention`);
+        if (ue.tested_repo) bits.push(ue.tested_repo);
+        return bits.join(' · ');
+      }),
+      raw: refusalRates,
+      bestVal: minRefusal,
       mono: true,
     },
     {
@@ -1631,6 +1744,7 @@ function updateControlsFromState() {
   sortSelect.value = sortKey;
 
   document.getElementById('pill-kbf').setAttribute('aria-pressed', uiState.kbf ? 'true' : 'false');
+  document.getElementById('pill-refusal0').setAttribute('aria-pressed', uiState.refusal0 ? 'true' : 'false');
   document.getElementById('pill-tee').setAttribute('aria-pressed', uiState.tee ? 'true' : 'false');
   document.getElementById('pill-zdr').setAttribute('aria-pressed', uiState.zdr ? 'true' : 'false');
   document.getElementById('pill-free').setAttribute('aria-pressed', uiState.free ? 'true' : 'false');
@@ -1643,6 +1757,7 @@ function updateControlsFromState() {
       uiState.provider ||
       uiState.family ||
       uiState.kbf ||
+      uiState.refusal0 ||
       uiState.tee ||
       uiState.zdr ||
       uiState.free ||
@@ -1672,14 +1787,16 @@ function updateSummaryAndCounts(data) {
   document.getElementById('tab-count-models').textContent = String(allRecords.length);
 
   const kbfCount = allRecords.filter((r) => isKbfVerifiedOrPassing(r)).length;
+  const refusal0Count = allRecords.filter((r) => isZeroRefusalVerified(r)).length;
   const teeCount = allRecords.filter((r) => r.tee_verified).length;
   const zdrCount = allRecords.filter((r) => r.zdr).length;
   const freeCount = allRecords.filter((r) => isFreeDailyApiRecord(r)).length;
-  const benchCount = allRecords.filter((r) => getQualityScore(r) != null).length;
+  const benchCount = allRecords.filter((r) => getQualityScore(r) != null || hasVerifiedUncensoredEval(r)).length;
   const ctx1mCount = allRecords.filter((r) => Number(r.context_window) >= 1_000_000).length;
   const cachedCount = allRecords.filter((r) => r.cached_usd_per_mtok != null).length;
 
   document.getElementById('count-kbf').textContent = String(kbfCount);
+  document.getElementById('count-refusal0').textContent = String(refusal0Count);
   document.getElementById('count-tee').textContent = String(teeCount);
   document.getElementById('count-zdr').textContent = String(zdrCount);
   document.getElementById('count-free').textContent = String(freeCount);
@@ -2187,6 +2304,7 @@ function bindEvents() {
 
   const pillMap = [
     ['pill-kbf', 'kbf'],
+    ['pill-refusal0', 'refusal0'],
     ['pill-tee', 'tee'],
     ['pill-zdr', 'zdr'],
     ['pill-free', 'free'],
@@ -2208,6 +2326,7 @@ function bindEvents() {
     uiState.provider = '';
     uiState.family = '';
     uiState.kbf = false;
+    uiState.refusal0 = false;
     uiState.tee = false;
     uiState.zdr = false;
     uiState.free = false;

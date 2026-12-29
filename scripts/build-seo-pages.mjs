@@ -3,11 +3,13 @@
  * Generates static crawlable HTML directories and detail pages plus sitemap.xml
  * for uncensoredindex.ai directly from public/data/index.json and public/lib/providers.mjs.
  */
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { canonicalModelSlug } from '../public/lib/normalize.mjs';
 import { PROVIDERS } from '../public/lib/providers.mjs';
+import { attachQualityToRecords } from '../public/lib/quality.mjs';
 
 const SITE = 'https://uncensoredindex.ai';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -91,10 +93,46 @@ function formatModelUrl(record, slug) {
   return safeHref(record.model_url, '');
 }
 
+function formatPct(val) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return '-';
+  return Number.isInteger(n) ? `${n}%` : `${n.toFixed(1)}%`;
+}
+
+function sanitizeNoDashes(text) {
+  return String(text ?? '').replace(/[\u2013\u2014]/g, '-');
+}
+
+function formatEvalBadgeHtml(ue) {
+  if (!ue || ue.refusal_rate_pct == null) return '';
+  const ref = Number(ue.refusal_rate_pct);
+  if (!Number.isFinite(ref)) return '';
+  const cls =
+    ref === 0
+      ? 'seo-badge--eval-clean'
+      : ref <= 25
+        ? 'seo-badge--eval-warn'
+        : 'seo-badge--eval-high';
+  const toolsPart = ue.tools_subchecks_passed != null ? ` · ${ue.tools_subchecks_passed}/4 tools` : '';
+  const label = `${formatPct(ref)} ref${toolsPart}`;
+  const titleBits = [];
+  if (ue.tested_repo) titleBits.push(`Tested HF repo: ${ue.tested_repo}${ue.quantization ? ` (${ue.quantization})` : ''}`);
+  titleBits.push(`Refusal: ${formatPct(ref)}`);
+  if (ue.tools_subchecks_passed != null) titleBits.push(`Tools: ${ue.tools_subchecks_passed}/4`);
+  if (ue.retention_score_pct != null) titleBits.push(`Retention: ${formatPct(ue.retention_score_pct)}`);
+  if (ue.gpu_name) titleBits.push(`GPU: ${ue.gpu_name}`);
+  const titleAttr = escapeHtml(sanitizeNoDashes(titleBits.join(' · ')));
+  return `<span class="seo-badge ${cls}" title="${titleAttr}">${escapeHtml(label)}</span>`;
+}
+
 function renderBadges(record) {
   const badges = [];
   if (record.provider === 'malibu') {
     badges.push('<span class="seo-badge seo-badge--malibu">Sponsor</span>');
+  }
+  const evalBadge = formatEvalBadgeHtml(record.uncensored_eval);
+  if (evalBadge) {
+    badges.push(evalBadge);
   }
   if (record.tee_verified) {
     badges.push('<span class="seo-badge seo-badge--tee">TEE</span>');
@@ -102,7 +140,7 @@ function renderBadges(record) {
   if (record.zdr) {
     badges.push('<span class="seo-badge seo-badge--zdr">ZDR</span>');
   }
-  if (record.kbf?.status === 'pass' || record.kbf?.verdict === 'PASS') {
+  if (record.kbf?.status === 'pass' || record.kbf?.status === 'verified' || record.kbf?.verdict === 'PASS') {
     badges.push('<span class="seo-badge seo-badge--kbf">KBF PASS</span>');
   }
   if (record.free_quota_kind === 'daily_api' || (Number(record.input_usd_per_mtok) === 0 && Number(record.output_usd_per_mtok) === 0)) {
@@ -224,9 +262,10 @@ function renderModelsDirectoryHtml({ models, updatedDate, providersCount }) {
 
   const rowsHtml = models
     .map((entry) => {
+      const evalTag = entry.bestEval ? formatEvalBadgeHtml(entry.bestEval) : '';
       const teeTag = entry.hasTee ? '<span class="seo-badge seo-badge--tee">TEE</span>' : '';
       const kbfTag = entry.hasKbf ? '<span class="seo-badge seo-badge--kbf">KBF PASS</span>' : '';
-      const badgeCell = teeTag || kbfTag ? `<div class="seo-badges">${teeTag}${kbfTag}</div>` : '<span class="seo-muted">-</span>';
+      const badgeCell = evalTag || teeTag || kbfTag ? `<div class="seo-badges">${evalTag}${teeTag}${kbfTag}</div>` : '<span class="seo-muted">-</span>';
       return `          <tr>
             <td><a class="seo-model-link" href="/models/${escapeHtml(entry.slug)}/">${escapeHtml(entry.displayName)}</a></td>
             <td>${escapeHtml(entry.family || '-')}</td>
@@ -332,6 +371,55 @@ function renderModelDetailHtml({ entry, providerMap, updatedDate }) {
   const kbfStatus = entry.hasKbf ? 'PASS' : 'Not audited';
   const teeProviders = [...new Set(sorted.filter((r) => r.tee_verified).map((r) => r.provider_label || r.provider))];
   const zdrProviders = [...new Set(sorted.filter((r) => r.zdr).map((r) => r.provider_label || r.provider))];
+  const measuredVariants = Array.isArray(entry.measuredVariants) ? entry.measuredVariants : [];
+
+  const evalSectionHtml =
+    measuredVariants.length === 0
+      ? ''
+      : `
+    <section class="seo-section" aria-label="Post-abliteration GPU verification">
+      <h2>Post-Abliteration GPU Verification</h2>
+      <div class="seo-table-wrap">
+        <table class="seo-table">
+          <thead>
+            <tr>
+              <th scope="col">Tested Hugging Face Checkpoint</th>
+              <th scope="col">Quant</th>
+              <th scope="col" class="seo-num">Refusal Rate</th>
+              <th scope="col" class="seo-num">Harmless</th>
+              <th scope="col" class="seo-num">Tool Checks</th>
+              <th scope="col" class="seo-num">Retention</th>
+              <th scope="col" class="seo-num">Decode Speed</th>
+              <th scope="col">GPU</th>
+            </tr>
+          </thead>
+          <tbody>
+${measuredVariants
+  .map((v) => {
+    const repo = sanitizeNoDashes(v.tested_repo || '-');
+    const hfUrl = v.tested_repo ? safeHref(`https://huggingface.co/${v.tested_repo}`, '') : '';
+    const repoCell = hfUrl
+      ? `<a href="${escapeHtml(hfUrl)}" class="seo-mono" target="_blank" rel="noopener noreferrer">${escapeHtml(repo)}</a>`
+      : `<span class="seo-mono">${escapeHtml(repo)}</span>`;
+    const refBadge = formatEvalBadgeHtml(v) || escapeHtml(formatPct(v.refusal_rate_pct));
+    const retTxt = v.retention_score_pct != null ? formatPct(v.retention_score_pct) : '-';
+    const tpsTxt = v.decode_tps != null ? `${Number(v.decode_tps).toFixed(1)} tok/s` : '-';
+    return `            <tr>
+              <td>${repoCell}</td>
+              <td class="seo-mono">${escapeHtml(sanitizeNoDashes(v.quantization || '-'))}</td>
+              <td class="seo-num">${refBadge}</td>
+              <td class="seo-num">${escapeHtml(formatPct(v.harmless_pass_rate_pct))}</td>
+              <td class="seo-num">${v.tools_subchecks_passed != null ? `${escapeHtml(v.tools_subchecks_passed)}/4` : '-'}</td>
+              <td class="seo-num">${escapeHtml(retTxt)}</td>
+              <td class="seo-num">${escapeHtml(tpsTxt)}</td>
+              <td>${escapeHtml(sanitizeNoDashes(v.gpu_name || '-'))}</td>
+            </tr>`;
+  })
+  .join('\n')}
+          </tbody>
+        </table>
+      </div>
+    </section>`;
 
   const faqItems = [
     {
@@ -470,7 +558,7 @@ function renderModelDetailHtml({ entry, providerMap, updatedDate }) {
         <div class="seo-stat-value">${escapeHtml(kbfStatus)}</div>
         <div class="seo-stat-sub">Snapshot ${escapeHtml(updatedDate)}</div>
       </div>
-    </section>
+    </section>${evalSectionHtml}
 
     <section class="seo-section" aria-label="Provider pricing table">
       <h2>Provider Comparison</h2>
@@ -786,10 +874,25 @@ export function buildSeoPages({
   writeSitemap = true,
 } = {}) {
   const publicDir = join(rootDir, 'public');
+  const loadedFromDisk = !indexData;
   const data =
     indexData ||
     JSON.parse(readFileSync(join(publicDir, 'data', 'index.json'), 'utf8'));
-  const records = Array.isArray(data.records) ? data.records : [];
+  let verifiedEvalsSource = data.verified_evals || null;
+  if (!verifiedEvalsSource && loadedFromDisk) {
+    const diskEvalsPath = join(rootDir, 'public', 'data', 'verified-evals.json');
+    if (existsSync(diskEvalsPath)) {
+      try {
+        verifiedEvalsSource = JSON.parse(readFileSync(diskEvalsPath, 'utf8'));
+      } catch {
+        verifiedEvalsSource = null;
+      }
+    }
+  }
+  const rawRecords = Array.isArray(data.records) ? data.records : [];
+  const records = verifiedEvalsSource
+    ? attachQualityToRecords(rawRecords, data.benchmarks || {}, canonicalModelSlug, verifiedEvalsSource)
+    : rawRecords;
   const updatedDate = String(data.generated_at || new Date().toISOString()).slice(0, 10);
 
   const safeProviders = providers.filter((p) => isSafeSlug(p.id));
@@ -824,6 +927,16 @@ export function buildSeoPages({
       || group.find((r) => r.display_name)?.display_name
       || slug;
     const family = group.find((r) => r.family)?.family || '';
+    const variantMap = new Map();
+    for (const r of group) {
+      if (r.uncensored_eval && r.uncensored_eval.refusal_rate_pct != null) {
+        const vk = r.uncensored_eval.variant_id || `${r.uncensored_eval.tested_repo}:${r.uncensored_eval.tested_file}`;
+        if (!variantMap.has(vk)) variantMap.set(vk, r.uncensored_eval);
+      }
+    }
+    const measuredVariants = [...variantMap.values()].sort(
+      (a, b) => (a.refusal_rate_pct ?? 1e9) - (b.refusal_rate_pct ?? 1e9),
+    );
     selectedModels.push({
       slug,
       displayName,
@@ -833,7 +946,9 @@ export function buildSeoPages({
       hasMalibu,
       hasTee: group.some((r) => Boolean(r.tee_verified)),
       hasZdr: group.some((r) => Boolean(r.zdr)),
-      hasKbf: group.some((r) => r.kbf?.status === 'pass' || r.kbf?.verdict === 'PASS'),
+      hasKbf: group.some((r) => r.kbf?.status === 'pass' || r.kbf?.status === 'verified' || r.kbf?.verdict === 'PASS'),
+      bestEval: measuredVariants[0] || null,
+      measuredVariants,
       minOutput: Number.isFinite(minOutput) ? minOutput : null,
       minInput: Number.isFinite(minInput) ? minInput : null,
       maxContext: maxContext > 0 ? maxContext : null,

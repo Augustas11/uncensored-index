@@ -83,6 +83,7 @@ export const DEFAULT_UI_STATE = Object.freeze({
   family: '',
   tee: false,
   kbf: false,
+  refusal0: false,
   zdr: false,
   free: false,
   ctx1m: false,
@@ -162,6 +163,15 @@ export function isKbfVerifiedOrPassing(record) {
   return status === 'verified' || (status === 'degraded' && record?.kbf?.passed === true);
 }
 
+export function hasVerifiedUncensoredEval(record) {
+  const ref = record?.uncensored_eval?.refusal_rate_pct;
+  return ref != null && Number.isFinite(Number(ref));
+}
+
+export function isZeroRefusalVerified(record) {
+  return hasVerifiedUncensoredEval(record) && Number(record.uncensored_eval.refusal_rate_pct) === 0;
+}
+
 export function getQualityScore(record) {
   const q = record?.quality;
   if (!q) return null;
@@ -211,11 +221,27 @@ export function computeBestValueScore(record, votesMap = null) {
   const trust = getProviderTrust(record.provider, votesMap);
   const votePts = trust.upvotes > 0 ? Math.min(10, Math.log2(1 + trust.upvotes) * 2.5) : 0;
 
+  let evalPts = 0;
+  if (hasVerifiedUncensoredEval(record)) {
+    const ref = Number(record.uncensored_eval.refusal_rate_pct);
+    const loopOk = record.uncensored_eval.loop_pass !== false;
+    if (ref === 0 && loopOk) {
+      evalPts += 3;
+      if (record.uncensored_eval.tools_pass) evalPts += 2;
+    } else if (ref > 0 && ref <= 10 && loopOk) {
+      evalPts += 1;
+    } else if (ref >= 50) {
+      evalPts -= 6;
+    } else if (ref >= 25) {
+      evalPts -= 3;
+    }
+  }
+
   let statusAdj = 0;
   if (record.status === 'off') statusAdj = -10;
   else if (record.status === 'busy') statusAdj = -2;
 
-  return Number((pricePts + ctxPts + capPts + votePts + statusAdj).toFixed(4));
+  return Number((pricePts + ctxPts + capPts + evalPts + votePts + statusAdj).toFixed(4));
 }
 
 export function buildCanonicalRouteIndex(records) {
@@ -240,6 +266,7 @@ export function filterAndSortRecords(records, state, workload, votesMap = null) 
   const family = state?.family || '';
   const onlyTee = Boolean(state?.tee);
   const onlyKbf = Boolean(state?.kbf);
+  const onlyRefusal0 = Boolean(state?.refusal0);
   const onlyZdr = Boolean(state?.zdr);
   const onlyFree = Boolean(state?.free);
   const only1M = Boolean(state?.ctx1m);
@@ -253,11 +280,12 @@ export function filterAndSortRecords(records, state, workload, votesMap = null) 
     if (family && r.family !== family) return false;
     if (onlyTee && !r.tee_verified) return false;
     if (onlyKbf && !isKbfVerifiedOrPassing(r)) return false;
+    if (onlyRefusal0 && !isZeroRefusalVerified(r)) return false;
     if (onlyZdr && !r.zdr) return false;
     if (onlyFree && !isFreeDailyApiRecord(r)) return false;
     if (only1M && !(Number(r.context_window) >= 1_000_000)) return false;
     if (onlyCached && (r.cached_usd_per_mtok == null || !Number.isFinite(Number(r.cached_usd_per_mtok)))) return false;
-    if (onlyBench && getQualityScore(r) == null) return false;
+    if (onlyBench && getQualityScore(r) == null && !hasVerifiedUncensoredEval(r)) return false;
     if (q) {
       const hay = [
         r.model_id,
@@ -267,6 +295,7 @@ export function filterAndSortRecords(records, state, workload, votesMap = null) 
         r.family,
         r.canonical_model,
         r.quantization,
+        r.uncensored_eval?.tested_repo,
       ]
         .filter(Boolean)
         .join(' ')
@@ -400,6 +429,7 @@ export function parseStateFromSearch(search = '') {
     family: params.get('family') || '',
     tee: params.get('tee') === '1',
     kbf: params.get('kbf') === '1',
+    refusal0: params.get('refusal0') === '1',
     zdr: params.get('zdr') === '1',
     free: params.get('free') === '1',
     ctx1m: params.get('ctx1m') === '1',
@@ -424,6 +454,7 @@ export function serializeStateToSearch(state) {
   if (state.family) params.set('family', state.family);
   if (state.tee) params.set('tee', '1');
   if (state.kbf) params.set('kbf', '1');
+  if (state.refusal0) params.set('refusal0', '1');
   if (state.zdr) params.set('zdr', '1');
   if (state.free) params.set('free', '1');
   if (state.ctx1m) params.set('ctx1m', '1');

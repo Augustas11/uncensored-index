@@ -4,7 +4,7 @@
   "outputDirectory": "public",
   "functions": {
     "api/*.mjs": {
-      "includeFiles": "{public/data/index.json,public/openapi.json}"
+      "includeFiles": "{public/data/index.json,public/data/verified-evals.json,public/openapi.json}"
     }
   },
   "rewrites": [

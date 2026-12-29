@@ -41,6 +41,8 @@
           { "name": "min_uptime", "in": "query", "schema": { "type": "number" }, "description": "Minimum 24h uptime or published SLA percentage" },
           { "name": "tee", "in": "query", "schema": { "type": "boolean" }, "description": "Require hardware TEE attestation" },
           { "name": "kbf", "in": "query", "schema": { "type": "string", "enum": ["verified", "passing", "tracked", "degraded", "unverified"] }, "description": "Filter by Knowledge Boundary as Fingerprint verification status" },
+          { "name": "verified_eval", "in": "query", "schema": { "type": "boolean" }, "description": "Filter to models with CUDA llama.cpp post-abliteration GPU verification (uncensored_eval)" },
+          { "name": "max_refusal", "in": "query", "schema": { "type": "number" }, "description": "Maximum measured post-abliteration refusal rate percentage (e.g. 0 for 0.0% refusal verified)" },
           { "name": "zdr", "in": "query", "schema": { "type": "boolean" }, "description": "Require Zero Data Retention policy" },
           { "name": "free", "in": "query", "schema": { "type": "boolean" }, "description": "Require recurring free daily API quota" },
           { "name": "cached", "in": "query", "schema": { "type": "boolean" }, "description": "Require explicit cached prompt pricing" },
@@ -48,7 +50,7 @@
           { "name": "vision", "in": "query", "schema": { "type": "boolean" }, "description": "Require image/vision input support" },
           { "name": "reasoning", "in": "query", "schema": { "type": "boolean" }, "description": "Require reasoning/thinking mode support" },
           { "name": "workload", "in": "query", "schema": { "type": "string", "enum": ["coding", "roleplay", "longctx", "baseline", "custom"] } },
-          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["recommended", "votes", "output", "input", "cached", "cost", "quality", "qpd", "trust", "context", "uptime", "ttft", "tps", "name", "provider"] } },
+          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["recommended", "votes", "output", "input", "cached", "cost", "quality", "refusal", "retention", "qpd", "trust", "context", "uptime", "ttft", "tps", "name", "provider"] } },
           { "name": "dir", "in": "query", "schema": { "type": "string", "enum": ["asc", "desc"] } },
           { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 50, "maximum": 500 } },
           { "name": "offset", "in": "query", "schema": { "type": "integer", "default": 0 } },
@@ -184,6 +186,8 @@
           { "name": "max_output_price", "in": "query", "schema": { "type": "number" } },
           { "name": "require_tee", "in": "query", "schema": { "type": "boolean" } },
           { "name": "require_kbf", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "require_verified_eval", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "max_refusal", "in": "query", "schema": { "type": "number" } },
           { "name": "require_zdr", "in": "query", "schema": { "type": "boolean" } },
           { "name": "require_free", "in": "query", "schema": { "type": "boolean" } },
           { "name": "require_tools", "in": "query", "schema": { "type": "boolean" } },
@@ -225,17 +229,19 @@
     },
     "/api/v1/quality": {
       "get": {
-        "summary": "Quality benchmarks and price-performance rankings for uncensored open-weight models",
+        "summary": "Quality benchmarks, post-abliteration GPU refusal/retention verification, and price-performance rankings",
         "parameters": [
           { "name": "family", "in": "query", "schema": { "type": "string" } },
-          { "name": "metric", "in": "query", "schema": { "type": "string", "enum": ["intelligence", "coding", "math", "mmlu_pro", "gpqa", "hle", "livecodebench", "terminalbench", "lcr", "price_performance"], "default": "intelligence" } },
+          { "name": "metric", "in": "query", "schema": { "type": "string", "enum": ["intelligence", "coding", "math", "mmlu_pro", "gpqa", "hle", "livecodebench", "terminalbench", "lcr", "price_performance", "retention", "refusal"], "default": "intelligence" } },
+          { "name": "verified_eval", "in": "query", "schema": { "type": "boolean" }, "description": "Filter to models with measured post-abliteration GPU verification (basis: measured_uncensored)" },
+          { "name": "max_refusal", "in": "query", "schema": { "type": "number" }, "description": "Maximum measured refusal rate percentage (e.g. 0 for 0.0% refusal verified)" },
           { "name": "min_context", "in": "query", "schema": { "type": "integer" } },
           { "name": "tee", "in": "query", "schema": { "type": "boolean" } },
           { "name": "free", "in": "query", "schema": { "type": "boolean" } },
           { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 50 } }
         ],
         "responses": {
-          "200": { "description": "Ranked canonical uncensored models with quality benchmarks and cheapest/best-value providers" }
+          "200": { "description": "Ranked canonical uncensored models with quality benchmarks, post-abliteration uncensored_eval metrics, and cheapest/best-value providers" }
         }
       }
     },

@@ -210,6 +210,11 @@
               <span class="pill-count" id="count-kbf">0</span>
             </button>
 
+            <button type="button" class="facet-pill" id="pill-refusal0" aria-pressed="false" title="Filter to models verified at 0.0% refusal on CUDA llama.cpp post-abliteration evaluations">
+              <span>0% Refusal Verified</span>
+              <span class="pill-count" id="count-refusal0">0</span>
+            </button>
+
             <button type="button" class="facet-pill" id="pill-tee" aria-pressed="false">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -627,14 +632,14 @@
           <div class="api-endpoints-ref">
             <h2>Endpoint Reference</h2>
             <ul class="api-ref-list">
-              <li><code>GET /api/v1/models</code> <span>Filter by price, quality, KBF, TEE, ZDR, context, tools, vision, reasoning</span></li>
+              <li><code>GET /api/v1/models</code> <span>Filter by price, quality, <code>verified_eval</code>, <code>max_refusal</code>, KBF, TEE, ZDR, context, tools</span></li>
               <li><code>GET /api/v1/models/{slug}</code> <span>Cross-provider offerings &amp; price spread for any canonical model</span></li>
               <li><code>GET /api/v1/providers</code> <span>All 17 providers with community rating, SLA, KBF coverage, and catalog RTT</span></li>
               <li><code>GET /api/v1/compare</code> <span>Side-by-side winners &amp; savings vs most expensive route</span></li>
               <li><code>GET /api/v1/recommend</code> <span>Primary + multi-provider fallbacks + generated client config</span></li>
               <li><code>GET /api/v1/kbf</code> <span>Knowledge Boundary as Fingerprint status &amp; Ed25519 canary receipts</span></li>
               <li><code>GET /api/v1/sla</code> <span>Measured 24h uptime, TTFT, tok/s, catalog RTT, and published SLAs</span></li>
-              <li><code>GET /api/v1/quality</code> <span>Artificial Analysis intelligence, coding, math &amp; quality-per-dollar rankings</span></li>
+              <li><code>GET /api/v1/quality</code> <span>AA indices, GPU post-abliteration refusal &amp; retention (<code>?verified_eval=true&amp;max_refusal=0</code>)</span></li>
               <li><code>GET / POST /api/v1/votes</code> <span>Read and submit community upvotes/downvotes per provider</span></li>
               <li><code>GET /api/v1/rewards</code> <span>Reward schedule, leaderboard, submissions queue, and Coin balance</span></li>
               <li><code>POST /api/v1/submissions</code> <span>Submit missing provider, missing model, or price/SLA fix</span></li>

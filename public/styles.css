@@ -2260,9 +2260,16 @@ button {
   }
 }
 
-/* Quality, KBF, ZDR & SLA Badges */
+/* Quality, Post-Abliteration Eval, KBF, ZDR & SLA Badges */
 .quality-cell {
-  min-width: 58px;
+  min-width: 72px;
+}
+
+.quality-stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
 }
 
 .quality-pill {
@@ -2287,10 +2294,44 @@ button {
   border-color: var(--border-strong);
 }
 
+.eval-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.67rem;
+  font-weight: 600;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.eval-pill.is-clean {
+  background-color: var(--emerald-bg);
+  color: var(--emerald);
+  border-color: var(--emerald-border);
+}
+
+.eval-pill.is-warn {
+  background-color: var(--amber-bg);
+  color: var(--amber);
+  border-color: var(--amber-border);
+}
+
+.eval-pill.is-high-refusal {
+  background-color: var(--crimson-bg);
+  color: var(--crimson);
+  border-color: var(--crimson-border);
+}
+
 .quality-sub {
   display: block;
   margin-top: 2px;
   font-size: 0.67rem;
+  font-variant-numeric: tabular-nums;
   color: var(--ink-muted);
   white-space: nowrap;
 }
