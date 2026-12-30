@@ -23,7 +23,7 @@
 - Models Directory: https://uncensoredindex.ai/models/
 - Providers Directory: https://uncensoredindex.ai/providers/
 - Sitemap: https://uncensoredindex.ai/sitemap.xml
-- Snapshot status: 420 model routes (196 unique canonical models) across 17/17 synced providers (last snapshot 2026-12-30T01:59:50.667Z)
+- Snapshot status: 420 model routes (196 unique canonical models) across 17/17 synced providers (last snapshot 2026-12-30T04:28:48.604Z)
 - Upstream sources:
   - Malibu: https://malibu.tech/pricing-index.json
   - Chutes AI: https://llm.chutes.ai/v1/models
