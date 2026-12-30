@@ -96,6 +96,10 @@ export const DEFAULT_UI_STATE = Object.freeze({
   sort: 'recommended',
   dir: 'desc',
   compare: [],
+  aq: '',
+  aseg: 'all',
+  asort: 'rank',
+  adir: 'asc',
 });
 
 export function getEffectiveWorkload(state) {
@@ -403,7 +407,7 @@ export function defaultDirForSort(sort) {
 
 export function parseStateFromSearch(search = '') {
   const params = new URLSearchParams(search);
-  const view = ['index', 'providers', 'rewards', 'api', 'config', 'latency'].includes(params.get('view'))
+  const view = ['index', 'audit', 'providers', 'rewards', 'api', 'config', 'latency'].includes(params.get('view'))
     ? params.get('view')
     : DEFAULT_UI_STATE.view;
   const mode = ['routes', 'grouped'].includes(params.get('mode')) ? params.get('mode') : DEFAULT_UI_STATE.mode;
@@ -420,6 +424,18 @@ export function parseStateFromSearch(search = '') {
   const compare = rawCompare
     ? rawCompare.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 4)
     : [];
+  const aseg = ['all', 'clean', 'high_ret', 'exposed'].includes(params.get('aseg'))
+    ? params.get('aseg')
+    : DEFAULT_UI_STATE.aseg;
+  const asort = ['rank', 'refusal', 'retention', 'tools', 'speed', 'price', 'model'].includes(params.get('asort'))
+    ? params.get('asort')
+    : DEFAULT_UI_STATE.asort;
+  const defaultAuditDir = ['retention', 'tools', 'speed'].includes(asort) ? 'desc' : 'asc';
+  const adir = params.has('adir')
+    ? params.get('adir') === 'desc'
+      ? 'desc'
+      : 'asc'
+    : defaultAuditDir;
 
   return {
     view,
@@ -442,6 +458,10 @@ export function parseStateFromSearch(search = '') {
     sort,
     dir,
     compare,
+    aq: params.get('aq') || '',
+    aseg,
+    asort,
+    adir,
   };
 }
 
@@ -475,6 +495,13 @@ export function serializeStateToSearch(state) {
   if (Array.isArray(state.compare) && state.compare.length > 0) {
     params.set('compare', state.compare.slice(0, 4).join(','));
   }
+  if (state.aq) params.set('aq', state.aq);
+  if (state.aseg && state.aseg !== DEFAULT_UI_STATE.aseg) params.set('aseg', state.aseg);
+  const asort = state.asort || DEFAULT_UI_STATE.asort;
+  const defaultAuditDir = ['retention', 'tools', 'speed'].includes(asort) ? 'desc' : 'asc';
+  const adir = state.adir || defaultAuditDir;
+  if (asort !== DEFAULT_UI_STATE.asort) params.set('asort', asort);
+  if (adir !== defaultAuditDir) params.set('adir', adir);
   const str = params.toString();
   return str ? `?${str}` : '';
 }

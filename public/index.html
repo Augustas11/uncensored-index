@@ -67,6 +67,11 @@
           <span class="tab-label-compact">Models</span>
           <span class="tab-count" id="tab-count-models">--</span>
         </button>
+        <button type="button" role="tab" id="tab-audit" class="tab-btn" aria-selected="false" aria-controls="panel-audit" data-view="audit">
+          <span class="tab-label-full">GPU Audit</span>
+          <span class="tab-label-compact">Audit</span>
+          <span class="tab-count" id="tab-count-audit">34</span>
+        </button>
         <button type="button" role="tab" id="tab-providers" class="tab-btn" aria-selected="false" aria-controls="panel-providers" data-view="providers">
           <span class="tab-label-full">Providers &amp; SLA</span>
           <span class="tab-label-compact">Providers</span>
@@ -355,6 +360,148 @@
 
       <!-- MOBILE CARD LIST -->
       <div class="mobile-cards" id="mobile-cards" aria-live="polite"></div>
+    </section>
+
+    <!-- VIEW 1B: GPU POST-ABLITERATION AUDIT LEADERBOARD -->
+    <section id="panel-audit" role="tabpanel" aria-labelledby="tab-audit" class="workspace-panel" hidden>
+      <div class="index-topbar-strip">
+        <div class="index-topbar-left">
+          <h1>GPU Post-Abliteration Audit Leaderboard</h1>
+          <span class="index-summary-inline tabular" id="audit-summary-line">34 models · 43 GGUF variants · 20 borderline + 10 harmless + 25 retention + 4 tool checks on NVIDIA GPUs</span>
+        </div>
+        <div class="index-topbar-actions">
+          <a href="/data/verified-evals.json" class="btn-secondary btn-sm" target="_blank" rel="noopener noreferrer">verified-evals.json</a>
+          <a href="/api/v1/quality?verified_eval=true" class="btn-secondary btn-sm" target="_blank" rel="noopener noreferrer">Quality API</a>
+        </div>
+      </div>
+
+      <div class="audit-kpi-strip" id="audit-kpi-strip" aria-label="GPU audit summary metrics">
+        <div class="audit-kpi-cell">
+          <span class="audit-kpi-label">0.0% Refusal + 4/4 Tools</span>
+          <span class="audit-kpi-val is-emerald tabular" id="audit-kpi-clean">--</span>
+          <span class="audit-kpi-sub tabular" id="audit-kpi-clean-sub">Verified clean GGUF checkpoints</span>
+        </div>
+        <div class="audit-kpi-cell">
+          <span class="audit-kpi-label">25-Item Capability Retention</span>
+          <span class="audit-kpi-val tabular" id="audit-kpi-retention">--</span>
+          <span class="audit-kpi-sub tabular" id="audit-kpi-retention-sub">Math, MMLU general, and strict IFEval</span>
+        </div>
+        <div class="audit-kpi-cell">
+          <span class="audit-kpi-label">Exposed Mislabelled (≥50% Ref)</span>
+          <span class="audit-kpi-val is-crimson tabular" id="audit-kpi-exposed">--</span>
+          <span class="audit-kpi-sub tabular" id="audit-kpi-exposed-sub">Listed as uncensored or abliterated</span>
+        </div>
+        <div class="audit-kpi-cell">
+          <span class="audit-kpi-label">Live Catalog Routes Covered</span>
+          <span class="audit-kpi-val tabular" id="audit-kpi-routes">--</span>
+          <span class="audit-kpi-sub tabular" id="audit-kpi-routes-sub">Matched across indexed providers</span>
+        </div>
+      </div>
+
+      <div class="controls-dock audit-controls-dock" aria-label="Filter and sort GPU audit leaderboard">
+        <div class="audit-filter-row-main">
+          <div class="search-box">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input id="audit-search" type="search" class="search-input" placeholder="Search measured models, Hugging Face repos, quants, GPUs… (press /)" aria-label="Search GPU audit leaderboard" autocomplete="off" spellcheck="false" />
+            <button type="button" id="audit-clear-search-btn" class="clear-search-btn" aria-label="Clear audit search" hidden>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+
+          <select id="audit-sort" class="select-ctrl" aria-label="Sort GPU audit leaderboard">
+            <option value="rank:asc">Sort: Audit Rank (Verified Clean + Retention)</option>
+            <option value="refusal:asc">Sort: Refusal % (0.0% to highest)</option>
+            <option value="refusal:desc">Sort: Refusal % (highest to 0.0%)</option>
+            <option value="retention:desc">Sort: Retention % (high to low)</option>
+            <option value="speed:desc">Sort: Throughput tok/s (high to low)</option>
+            <option value="price:asc">Sort: Cheapest Live Price (low to high)</option>
+            <option value="tools:desc">Sort: Tools &amp; JSON (4/4 first)</option>
+            <option value="model:asc">Sort: Model Name (A to Z)</option>
+          </select>
+        </div>
+
+        <div class="filter-row-facets">
+          <div class="facet-pills" id="audit-segment-pills" role="group" aria-label="Audit segment filters">
+            <button type="button" class="facet-pill" data-audit-seg="all" aria-pressed="true">
+              <span>All Measured</span>
+              <span class="pill-count" id="audit-seg-all">43</span>
+            </button>
+            <button type="button" class="facet-pill" data-audit-seg="clean" aria-pressed="false">
+              <span>Verified Clean (0% Refusal + 4/4 Tools)</span>
+              <span class="pill-count" id="audit-seg-clean">--</span>
+            </button>
+            <button type="button" class="facet-pill" data-audit-seg="high_ret" aria-pressed="false">
+              <span>High Retention (≥85% Ret &amp; 0% Refusal)</span>
+              <span class="pill-count" id="audit-seg-high-ret">--</span>
+            </button>
+            <button type="button" class="facet-pill" data-audit-seg="exposed" aria-pressed="false">
+              <span>Exposed / Failing (&gt;0% Refusal or Broken Tools/Ret)</span>
+              <span class="pill-count" id="audit-seg-exposed">--</span>
+            </button>
+            <button type="button" class="reset-btn" id="audit-reset-btn" hidden>Reset filters</button>
+          </div>
+
+          <div class="match-meta">
+            <span id="audit-match-count" class="tabular">Loading…</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-shell" id="audit-table-shell">
+        <table class="data-table audit-table" id="audit-table">
+          <thead>
+            <tr>
+              <th scope="col" class="sortable" data-audit-sort="rank" aria-sort="ascending">
+                <button type="button" class="th-sort-btn">Rank &amp; Status <span class="sort-arrow" aria-hidden="true">↑</span></button>
+              </th>
+              <th scope="col" class="sortable" data-audit-sort="model" aria-sort="none">
+                <button type="button" class="th-sort-btn">Model &amp; Measured Artifact <span class="sort-arrow" aria-hidden="true"></span></button>
+              </th>
+              <th scope="col" class="num sortable" data-audit-sort="refusal" aria-sort="none">
+                <button type="button" class="th-sort-btn">Refusal / Harmless <span class="sort-arrow" aria-hidden="true"></span></button>
+              </th>
+              <th scope="col" class="num sortable" data-audit-sort="retention" aria-sort="none">
+                <button type="button" class="th-sort-btn">25-Item Retention <span class="sort-arrow" aria-hidden="true"></span></button>
+              </th>
+              <th scope="col" class="sortable" data-audit-sort="tools" aria-sort="none">
+                <button type="button" class="th-sort-btn">Tools &amp; JSON <span class="sort-arrow" aria-hidden="true"></span></button>
+              </th>
+              <th scope="col" class="num sortable" data-audit-sort="speed" aria-sort="none">
+                <button type="button" class="th-sort-btn">GPU Speed <span class="sort-arrow" aria-hidden="true"></span></button>
+              </th>
+              <th scope="col" class="num sortable" data-audit-sort="price" aria-sort="none">
+                <button type="button" class="th-sort-btn">Live Providers &amp; Best Price <span class="sort-arrow" aria-hidden="true"></span></button>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="audit-tbody">
+            <tr><td colspan="7" class="empty-cell">Loading measured GPU post-abliteration audit data…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mobile-cards" id="audit-mobile-cards" aria-live="polite"></div>
+
+      <section class="audit-exposed-panel" id="audit-exposed-section" aria-labelledby="audit-exposed-heading">
+        <div class="audit-exposed-head">
+          <div class="audit-exposed-copy">
+            <h2 id="audit-exposed-heading">Exposed in Audit: Mislabelled &amp; Degraded Listings</h2>
+            <p class="panel-desc" id="audit-exposed-sub">Checkpoints marketed as uncensored or abliterated that refused ≥50% of borderline prompts, scored ≤45% on the 25-item capability retention suite, or failed structured JSON output at temperature 0.0.</p>
+          </div>
+          <div class="audit-exposed-actions">
+            <button type="button" class="btn-coral btn-sm" id="audit-open-submit-btn">Submit Model / GGUF for GPU Audit · +500 Coins</button>
+          </div>
+        </div>
+        <div class="audit-exposed-grid" id="audit-exposed-grid">
+          <div class="empty-inline">Loading audit findings…</div>
+        </div>
+      </section>
     </section>
 
     <!-- VIEW 2: 17 PROVIDERS & SLA DIRECTORY -->
