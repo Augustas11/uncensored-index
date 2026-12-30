@@ -152,6 +152,7 @@ function renderBadges(record) {
 function renderPageShell({ title, description, canonicalUrl, activeNav, jsonLdBlocks, bodyHtml }) {
   const navItems = [
     ['/', 'Live Index', 'index'],
+    ['/?view=audit', 'GPU Audit', 'audit'],
     ['/models/', 'Models', 'models'],
     ['/providers/', 'Providers', 'providers'],
     ['/api/v1', 'REST API v1', 'api'],
