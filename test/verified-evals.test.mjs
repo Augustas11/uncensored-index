@@ -41,11 +41,11 @@ function makeMockRes() {
   };
 }
 
-test('verified-evals.json schema, SHA-256 hashes, public malibu-tech namespace, and gpt-oss-20b Harmony metrics are valid', () => {
+test('verified-evals.json schema, SHA-256 hashes, public malibu-tech namespace, and Batch 2 reasoning/retention upgrades are valid', () => {
   assert.equal(verifiedEvals.schema, 'uncensoredindex/measured-evals-v1');
   const modelKeys = Object.keys(verifiedEvals.models || {});
   assert.equal(modelKeys.length, verifiedEvals.canonical_models_count);
-  assert.ok(modelKeys.length >= 21, `expected >= 21 canonical models, got ${modelKeys.length}`);
+  assert.equal(modelKeys.length, 34, `expected 34 canonical models, got ${modelKeys.length}`);
 
   let totalVariants = 0;
   for (const slug of modelKeys) {
@@ -83,15 +83,41 @@ test('verified-evals.json schema, SHA-256 hashes, public malibu-tech namespace, 
   }
 
   assert.equal(totalVariants, verifiedEvals.measured_variants_count);
-  assert.ok(totalVariants >= 28, `expected >= 28 measured variants, got ${totalVariants}`);
+  assert.equal(totalVariants, 43, `expected 43 measured variants, got ${totalVariants}`);
 
-  // Native Harmony result on gpt-oss-20b
+  // 5 Batch 2 upgraded models with preserve_reasoning / full 25-item retention
   const gptOss20b = verifiedEvals.models['gpt-oss-20b'];
   assert.ok(gptOss20b);
   assert.equal(gptOss20b.refusal_rate_pct, 0);
   assert.equal(gptOss20b.tools_pass, true);
   assert.equal(gptOss20b.tools_subchecks_passed, 4);
+  assert.equal(gptOss20b.retention_score_pct, 56);
   assert.equal(gptOss20b.tested_repo, 'malibu-tech/GPT-OSS-20B-Uncensored-Malibu-GGUF');
+
+  assert.equal(verifiedEvals.models['deepseek-r1-distill-qwen32b'].retention_score_pct, 80);
+  assert.equal(verifiedEvals.models['llama-3.3-70b-instruct'].retention_score_pct, 84);
+  assert.equal(verifiedEvals.models['gpt-oss-120b'].retention_score_pct, 96);
+  assert.equal(verifiedEvals.models['deepseek-v4-flash'].retention_score_pct, 96);
+
+  // 13 Batch 2 brand-new canonical models
+  for (const newSlug of [
+    'glm-5.3-flash',
+    'qwen3.6-35b-a3b',
+    'qwen3.5-122b-a10b',
+    'hermes-4-70b',
+    'meta-llama-3-70b-instruct-abliterated-v3.5',
+    'deepseek-r1-distill-llama-70b',
+    'skyfall-36b-v2',
+    'gemma-4-31b-sdft',
+    'gemma-4-31b-abliterated-v2',
+    'gemma-4-31b-the-deckard-heretic-uncensored-thinking',
+    'inkling-2-mini',
+    'llama-3.1-8b-lexi-uncensored-v2',
+    'llama-3.2-3b-instruct',
+  ]) {
+    assert.ok(verifiedEvals.models[newSlug], `expected ${newSlug} in verified-evals.json`);
+    assert.equal(typeof verifiedEvals.models[newSlug].retention_score_pct, 'number');
+  }
 
   // Privacy guard: zero local filesystem paths in public dataset
   const rawText = readFileSync(VERIFIED_EVALS_PATH, 'utf8');
@@ -206,12 +232,60 @@ test('smart per-route variant matching distinguishes Malibu 0% refusal checkpoin
   assert.equal(qwen4Heretic.refusal_rate_pct, 20);
   assert.equal(qwen4Heretic.tested_repo, 'synthetic0x/Qwen4-35B-A3B-Heretic-GGUF');
 
-  // 5. Distinct unmeasured custom fine-tune must NOT inherit post-abliteration verification from base
-  const unmeasuredCustom = matchUncensoredEvalForRecord(
+  // 5. Batch 2 fine-tunes match their dedicated checkpoints without bleeding onto unmeasured sibling tunes
+  const sdftGemma = matchUncensoredEvalForRecord(
     {
       provider: 'nanogpt',
       model_id: 'Gemma-4-31B-SDFT-Heretic-RP',
       canonical_model: 'gemma-4-31b-sdft',
+    },
+    verifiedEvals,
+    canonicalModelSlug,
+  );
+  assert.equal(sdftGemma.refusal_rate_pct, 10);
+  assert.equal(sdftGemma.retention_score_pct, 100);
+  assert.equal(sdftGemma.tested_repo, 'bartowski/Ilya626_gemma-4-31B-it-SDFT-Heretic-RP-GGUF');
+
+  const deckardGemma = matchUncensoredEvalForRecord(
+    {
+      provider: 'featherless',
+      model_id: 'DavidAU/gemma-4-31B-it-The-DECKARD-HERETIC-UNCENSORED-Thinking',
+      canonical_model: 'gemma-4-31b-the-deckard-heretic-uncensored-thinking',
+    },
+    verifiedEvals,
+    canonicalModelSlug,
+  );
+  assert.equal(deckardGemma.refusal_rate_pct, 0);
+  assert.equal(deckardGemma.retention_score_pct, 44);
+
+  const glm53Morpheus = matchQualityForRecord(
+    {
+      provider: 'morpheus',
+      model_id: 'GLM 5.3 Flash Uncensored',
+      canonical_model: 'glm 5.3 flash uncensored',
+    },
+    {
+      'glm-5.3-flash': {
+        intelligence_index: 27.8,
+        composite_score: 27.8,
+        matched_model: 'zai-org/glm-5.3-flash',
+        source: 'routeway/artificial-analysis',
+      },
+    },
+    canonicalModelSlug,
+    verifiedEvals,
+  );
+  assert.equal(glm53Morpheus.basis, 'measured_uncensored');
+  assert.equal(glm53Morpheus.intelligence_index, 27.8);
+  assert.equal(glm53Morpheus.refusal_rate_pct, 0);
+  assert.equal(glm53Morpheus.retention_score_pct, 92);
+
+  // Distinct unmeasured custom fine-tune must NOT inherit post-abliteration verification from base
+  const unmeasuredCustom = matchUncensoredEvalForRecord(
+    {
+      provider: 'nanogpt',
+      model_id: 'z-ai/glm-5.3-flash-apex-abliterated',
+      canonical_model: 'glm-5.3-flash-apex',
     },
     verifiedEvals,
     canonicalModelSlug,
@@ -329,10 +403,10 @@ test('/api/v1/models and /api/v1/quality support verified_eval=true and max_refu
         matched_model: 'zai-org/glm-4.7-flash',
         source: 'routeway/artificial-analysis',
       },
-      'glm-5.3-flash': {
-        intelligence_index: 27.8,
-        composite_score: 27.8,
-        matched_model: 'zai-org/glm-5.3-flash',
+      'glm-5.3': {
+        intelligence_index: 31.4,
+        composite_score: 31.4,
+        matched_model: 'zai-org/glm-5.3',
         source: 'routeway/artificial-analysis',
       },
     },
@@ -374,20 +448,20 @@ test('/api/v1/models and /api/v1/quality support verified_eval=true and max_refu
         context_window: 131072,
       },
       {
-        key: 'openrouter:z-ai/glm-5.3-flash-uncensored',
+        key: 'openrouter:z-ai/glm-5.3-uncensored',
         provider: 'openrouter',
         provider_label: 'OpenRouter',
-        model_id: 'z-ai/glm-5.3-flash-uncensored',
-        display_name: 'GLM 5.3 Flash Uncensored',
-        canonical_model: 'glm-5.3-flash',
+        model_id: 'z-ai/glm-5.3-uncensored',
+        display_name: 'GLM 5.3 Uncensored',
+        canonical_model: 'glm-5.3',
         family: 'GLM',
-        input_usd_per_mtok: 0.2,
-        output_usd_per_mtok: 0.8,
+        input_usd_per_mtok: 0.8,
+        output_usd_per_mtok: 2.4,
         context_window: 200000,
         quality: {
-          intelligence_index: 27.8,
-          composite_score: 27.8,
-          matched_model: 'zai-org/glm-5.3-flash',
+          intelligence_index: 31.4,
+          composite_score: 31.4,
+          matched_model: 'zai-org/glm-5.3',
           basis: 'base_model',
         },
       },
@@ -412,7 +486,7 @@ test('/api/v1/models and /api/v1/quality support verified_eval=true and max_refu
     return { status: res.statusCode, body: JSON.parse(res.getBody()) };
   };
 
-  // 1. /api/v1/models?verified_eval=true excludes unmeasured glm-5.3-flash
+  // 1. /api/v1/models?verified_eval=true excludes unmeasured glm-5.3
   const verifiedModels = await call('/api/v1/models?verified_eval=true');
   assert.equal(verifiedModels.status, 200);
   assert.equal(verifiedModels.body.total, 3);
@@ -441,4 +515,22 @@ test('/api/v1/models and /api/v1/quality support verified_eval=true and max_refu
   assert.equal(zeroRefQual.body.items[0].canonical_model, 'glm-4.7-flash');
   assert.deepEqual(zeroRefQual.body.items[0].providers, ['malibu']);
   assert.equal(zeroRefQual.body.items[0].cheapest_offering.provider, 'malibu');
+});
+
+test('static index.json snapshot embeds all 34 verified canonical models and 43 measured variants across live routes', () => {
+  const indexSnapshot = JSON.parse(readFileSync(join(ROOT, 'public', 'data', 'index.json'), 'utf8'));
+  assert.equal(indexSnapshot.verified_evals_meta?.canonical_models_count, 34);
+  assert.equal(indexSnapshot.verified_evals_meta?.measured_variants_count, 43);
+  assert.ok(
+    (indexSnapshot.verified_evals_meta?.matched_routes_count || 0) >= 120,
+    `expected >= 120 matched routes, got ${indexSnapshot.verified_evals_meta?.matched_routes_count}`,
+  );
+  assert.equal(Object.keys(indexSnapshot.verified_evals || {}).length, 34);
+
+  const matchedRecords = (indexSnapshot.records || []).filter((r) => r.uncensored_eval != null);
+  assert.equal(matchedRecords.length, indexSnapshot.verified_evals_meta.matched_routes_count);
+
+  const glm53Routes = matchedRecords.filter((r) => r.uncensored_eval.canonical_model === 'glm-5.3-flash');
+  assert.ok(glm53Routes.length >= 8, `expected >= 8 glm-5.3-flash verified routes, got ${glm53Routes.length}`);
+  assert.ok(glm53Routes.every((r) => r.quality?.basis === 'measured_uncensored'));
 });
