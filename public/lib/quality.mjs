@@ -17,6 +17,7 @@ export const VERIFIED_EVAL_SLUG_ALIASES = Object.freeze({
   'nemotron-labs-cascade-3-30b-a3b': 'nemotron-cascade-3-30b-a3b',
   'cascade-3-30b-a3b': 'nemotron-cascade-3-30b-a3b',
   'deepseek-r1-distill-qwen-32b': 'deepseek-r1-distill-qwen32b',
+  'deepseek-r1-distill-llama70b': 'deepseek-r1-distill-llama-70b',
 });
 
 const LINEAGE_TAG_WEIGHTS = Object.freeze([
@@ -24,6 +25,9 @@ const LINEAGE_TAG_WEIGHTS = Object.freeze([
   ['synthetic0x', 5],
   ['boldingbuilds', 5],
   ['davidau', 5],
+  ['atomicchat', 4],
+  ['thaurock', 4],
+  ['ilya626', 4],
   ['mradermacher', 4],
   ['liconstudio', 4],
   ['llmfan46', 4],
@@ -364,7 +368,7 @@ export function upgradeQualityWithUncensoredEval(baseQuality, uncensoredEval) {
 
 function matchBaseQualityForRecord(record, benchmarkMap = {}, canonicalFn = null) {
   if (!record) return null;
-  const slug = record.canonical_model || (canonicalFn ? canonicalFn(record.model_id) : '');
+  const slug = resolveVerifiedEvalSlug(record, canonicalFn);
   const candidates = baseModelCandidates(slug);
 
   for (const cand of candidates) {
