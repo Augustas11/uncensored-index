@@ -22,6 +22,8 @@
 - Static Index CSV snapshot: https://uncensoredindex.ai/data/index.csv
 - Models Directory: https://uncensoredindex.ai/models/
 - Providers Directory: https://uncensoredindex.ai/providers/
+- 2027 Uncensored AI APIs Guide: https://uncensoredindex.ai/best-uncensored-ai-apis-2027/
+- 2027 SillyTavern API Providers Guide: https://uncensoredindex.ai/best-sillytavern-api-providers-2027/
 - Sitemap: https://uncensoredindex.ai/sitemap.xml
 - Snapshot status: 420 model routes (196 unique canonical models) across 17/17 synced providers (last snapshot 2026-12-30T04:28:48.604Z)
 - Upstream sources:

@@ -245,6 +245,8 @@ ${bodyHtml}
       <span class="foot-links">
         <a href="/models/">Models Directory</a>
         <a href="/providers/">Providers Directory</a>
+        <a href="/best-uncensored-ai-apis-2027/">2027 API Guide</a>
+        <a href="/best-sillytavern-api-providers-2027/">SillyTavern Guide</a>
         <a href="/api/v1">REST API v1</a>
         <a href="/api/v1/openapi.json">OpenAPI 3.1</a>
         <a href="/sitemap.xml">Sitemap</a>
@@ -851,6 +853,499 @@ ${tableSection}
   });
 }
 
+function extractEvalModelSummaries(verifiedEvalsSource) {
+  const modelsObj = verifiedEvalsSource?.models;
+  if (!modelsObj || typeof modelsObj !== 'object') return [];
+  return Object.values(modelsObj)
+    .map((m) => {
+      const p = m?.primary || m || {};
+      return {
+        id: String(m?.canonical_model || p.canonical_model || p.id || ''),
+        displayName: sanitizeNoDashes(p.display_name || m?.canonical_model || ''),
+        quantization: sanitizeNoDashes(p.quantization || '-'),
+        refusalPct: Number.isFinite(Number(m?.refusal_rate_pct ?? p.refusal_rate_pct))
+          ? Number(m?.refusal_rate_pct ?? p.refusal_rate_pct)
+          : null,
+        harmlessPct: Number.isFinite(Number(m?.harmless_pass_rate_pct ?? p.harmless_pass_rate_pct))
+          ? Number(m?.harmless_pass_rate_pct ?? p.harmless_pass_rate_pct)
+          : null,
+        toolsPassed: Number.isFinite(Number(m?.tools_subchecks_passed ?? p.tools_subchecks_passed))
+          ? Number(m?.tools_subchecks_passed ?? p.tools_subchecks_passed)
+          : null,
+        retentionPct: Number.isFinite(Number(m?.retention_score_pct ?? p.retention_score_pct))
+          ? Number(m?.retention_score_pct ?? p.retention_score_pct)
+          : null,
+        decodeTps: Number.isFinite(Number(m?.decode_tps ?? p.decode_tps))
+          ? Number(m?.decode_tps ?? p.decode_tps)
+          : null,
+        gpuName: sanitizeNoDashes(m?.gpu_name || p.gpu_name || '-'),
+        testedRepo: sanitizeNoDashes(m?.tested_repo || p.tested_repo || ''),
+      };
+    })
+    .filter((entry) => entry.id);
+}
+
+function renderBestApis2027Html({ providers, records, recordsByProvider, evalModels, updatedDate }) {
+  const canonicalUrl = `${SITE}/best-uncensored-ai-apis-2027/`;
+  const activeProviders = providers
+    .map((p) => {
+      const recs = recordsByProvider.get(p.id) || [];
+      const minOut = Math.min(...recs.map((r) => finiteOrInfinity(r.output_usd_per_mtok)));
+      const hasTee = recs.some((r) => Boolean(r.tee_verified)) || Boolean(p.sla_profile?.tee_attestation);
+      const hasZdr = recs.some((r) => Boolean(r.zdr)) || Boolean(p.sla_profile?.zdr_policy);
+      const hasKbf = recs.some((r) => r.kbf?.status === 'pass' || r.kbf?.status === 'verified' || r.kbf?.verdict === 'PASS') || Boolean(p.sla_profile?.kbf_supported);
+      const hasFree = recs.some((r) => r.free_quota_kind === 'daily_api' || (Number(r.input_usd_per_mtok) === 0 && Number(r.output_usd_per_mtok) === 0));
+      return {
+        provider: p,
+        count: recs.length,
+        minOut: Number.isFinite(minOut) ? minOut : null,
+        hasTee,
+        hasZdr,
+        hasKbf,
+        hasFree,
+      };
+    })
+    .filter((x) => x.count > 0)
+    .sort((a, b) => b.count - a.count || finiteOrInfinity(a.minOut) - finiteOrInfinity(b.minOut));
+
+  const title = 'Best Uncensored AI APIs in 2027: Pricing, TEE & GPU Audit · UncensoredIndex';
+  const description = sanitizeNoDashes(
+    `Compare ${activeProviders.length} active uncensored AI API providers (${records.length} live routes) by output price per 1M tokens, ZDR policy, hardware TEE attestation, KBF audits, and measured GPU refusal scores for 2027.`,
+  );
+
+  const cleanEvalModels = evalModels
+    .filter((m) => m.refusalPct === 0 && m.toolsPassed === 4)
+    .sort((a, b) => (b.retentionPct ?? -1) - (a.retentionPct ?? -1) || (b.decodeTps ?? -1) - (a.decodeTps ?? -1))
+    .slice(0, 12);
+
+  const exposedEvalModels = evalModels
+    .filter((m) => m.refusalPct !== null && m.refusalPct >= 50)
+    .sort((a, b) => b.refusalPct - a.refusalPct);
+
+  const providerRowsHtml = activeProviders
+    .map((entry) => {
+      const p = entry.provider;
+      const sla = p.sla_profile || {};
+      const compat = [sla.openai_compatible ? 'OpenAI' : null, sla.anthropic_compatible ? 'Anthropic' : null]
+        .filter(Boolean)
+        .join(' + ') || 'Custom';
+      const signals = [
+        p.id === 'malibu' ? '<span class="seo-badge seo-badge--malibu">Sponsor</span>' : '',
+        entry.hasTee ? '<span class="seo-badge seo-badge--tee">TEE</span>' : '',
+        entry.hasZdr ? '<span class="seo-badge seo-badge--zdr">ZDR</span>' : '',
+        entry.hasKbf ? '<span class="seo-badge seo-badge--kbf">KBF</span>' : '',
+        entry.hasFree ? '<span class="seo-badge seo-badge--free">Free Tier</span>' : '',
+      ].filter(Boolean).join('');
+      return `          <tr${p.id === 'malibu' ? ' class="is-malibu"' : ''}>
+            <td><a class="seo-provider-link" href="/providers/${escapeHtml(p.id)}/">${escapeHtml(p.label)}</a></td>
+            <td class="seo-num">${entry.count}</td>
+            <td class="seo-num">${escapeHtml(formatUsd(entry.minOut))}</td>
+            <td>${escapeHtml(compat)}</td>
+            <td>${signals ? `<div class="seo-badges">${signals}</div>` : '<span class="seo-muted">-</span>'}</td>
+          </tr>`;
+    })
+    .join('\n');
+
+  const evalRowsHtml = (list) => list
+    .map((m) => {
+      const hfUrl = m.testedRepo ? safeHref(`https://huggingface.co/${m.testedRepo}`, '') : '';
+      const repoCell = hfUrl
+        ? `<a href="${escapeHtml(hfUrl)}" class="seo-mono" target="_blank" rel="noopener noreferrer">${escapeHtml(m.testedRepo)}</a>`
+        : escapeHtml(m.testedRepo || '-');
+      const refBadge = formatEvalBadgeHtml({
+        refusal_rate_pct: m.refusalPct,
+        tools_subchecks_passed: m.toolsPassed,
+        retention_score_pct: m.retentionPct,
+        tested_repo: m.testedRepo,
+        quantization: m.quantization,
+        gpu_name: m.gpuName,
+      });
+      return `          <tr>
+            <td><strong>${escapeHtml(m.displayName)}</strong><br />${repoCell}</td>
+            <td class="seo-mono">${escapeHtml(m.quantization)}</td>
+            <td class="seo-num">${refBadge || escapeHtml(formatPct(m.refusalPct))}</td>
+            <td class="seo-num">${escapeHtml(m.retentionPct !== null ? formatPct(m.retentionPct) : '-')}</td>
+            <td class="seo-num">${escapeHtml(m.decodeTps !== null ? `${m.decodeTps.toFixed(1)} tok/s` : '-')}</td>
+            <td>${escapeHtml(m.gpuName)}</td>
+          </tr>`;
+    })
+    .join('\n');
+
+  const cleanSectionHtml = cleanEvalModels.length === 0
+    ? ''
+    : `
+    <section class="seo-section" aria-label="GPU verified 0 percent refusal models">
+      <h2>Top GPU-Verified Clean Models (0% Refusal + 4/4 Tools)</h2>
+      <p>Checkpoints tested at temperature 0.0 on CUDA llama.cpp against 20 borderline prompts, 10 harmless prompts, 4 tool/JSON checks, and a 25-item capability retention suite (MMLU reasoning, GSM math, strict IFEval).</p>
+      <div class="seo-table-wrap">
+        <table class="seo-table">
+          <thead>
+            <tr>
+              <th scope="col">Model &amp; Tested Hugging Face Repo</th>
+              <th scope="col">Quant</th>
+              <th scope="col" class="seo-num">Refusal &amp; Tools</th>
+              <th scope="col" class="seo-num">Retention</th>
+              <th scope="col" class="seo-num">Decode Speed</th>
+              <th scope="col">GPU</th>
+            </tr>
+          </thead>
+          <tbody>
+${evalRowsHtml(cleanEvalModels)}
+          </tbody>
+        </table>
+      </div>
+    </section>`;
+
+  const exposedSectionHtml = exposedEvalModels.length === 0
+    ? ''
+    : `
+    <section class="seo-section" aria-label="Exposed mislabelled models">
+      <h2>Exposed in GPU Audit (50%+ Refusal Rate)</h2>
+      <p>Checkpoints listed as uncensored or abliterated that still refused half or more of borderline prompts when tested directly.</p>
+      <div class="seo-table-wrap">
+        <table class="seo-table">
+          <thead>
+            <tr>
+              <th scope="col">Model &amp; Tested Hugging Face Repo</th>
+              <th scope="col">Quant</th>
+              <th scope="col" class="seo-num">Refusal &amp; Tools</th>
+              <th scope="col" class="seo-num">Retention</th>
+              <th scope="col" class="seo-num">Decode Speed</th>
+              <th scope="col">GPU</th>
+            </tr>
+          </thead>
+          <tbody>
+${evalRowsHtml(exposedEvalModels)}
+          </tbody>
+        </table>
+      </div>
+    </section>`;
+
+  const faqItems = [
+    {
+      q: 'How are uncensored AI API providers ranked on this page?',
+      a: `Providers are ordered strictly by indexed route count in the ${updatedDate} live snapshot, breaking ties by lowest output price per 1M tokens. Sponsorship is labeled on Malibu rows and does not change sort order or GPU audit results.`,
+    },
+    {
+      q: 'What is the difference between policy ZDR and hardware TEE?',
+      a: 'Policy ZDR is a provider commitment not to log or train on prompts. Hardware TEE runs inference inside an attested enclave (such as Intel TDX or NVIDIA Confidential Computing), and some routes add client-sealed encryption so plaintext stays off the gateway host.',
+    },
+    {
+      q: 'Why do some abliterated or uncensored models still fail tool calls?',
+      a: 'Aggressive quantization or weight modification can break function-calling templates or JSON formatting even when refusals drop to 0%. Checking the 4-part tool score in verified-evals.json catches those regressions before integration.',
+    },
+  ];
+
+  const faqHtml = faqItems
+    .map(
+      (item, idx) => `      <details${idx === 0 ? ' open' : ''}>
+        <summary>${escapeHtml(item.q)}</summary>
+        <p>${escapeHtml(item.a)}</p>
+      </details>`,
+    )
+    .join('\n');
+
+  const jsonLdBlocks = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: 'Best Uncensored AI APIs in 2027',
+      url: canonicalUrl,
+      dateModified: updatedDate,
+      description,
+      isPartOf: { '@type': 'WebSite', name: 'UncensoredIndex', url: `${SITE}/` },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'UncensoredIndex', item: `${SITE}/` },
+        { '@type': 'ListItem', position: 2, name: 'Best Uncensored AI APIs 2027', item: canonicalUrl },
+      ],
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faqItems.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: item.a },
+      })),
+    },
+  ];
+
+  const bodyHtml = `    <nav class="seo-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">UncensoredIndex</a>
+      <span aria-hidden="true">/</span>
+      <span>Best Uncensored AI APIs 2027</span>
+    </nav>
+
+    <section class="seo-hero">
+      <div class="seo-kicker">2027 Buyer Guide · Generated ${escapeHtml(updatedDate)}</div>
+      <h1>Best Uncensored AI APIs in 2027</h1>
+      <p>Side-by-side comparison of ${activeProviders.length} active open-weight uncensored API providers (${records.length} indexed routes) built directly from live catalog snapshots and GPU post-abliteration evaluations. Disclosure: UncensoredIndex is MIT open source and sponsored by Malibu; sponsor rows are clearly tagged and ranked on identical snapshot fields.</p>
+      <div class="seo-cta-row">
+        <a href="/" class="seo-btn-primary">Open Interactive Index</a>
+        <a href="/data/verified-evals.json" class="seo-btn-secondary">Download GPU Eval JSON</a>
+        <a href="/best-sillytavern-api-providers-2027/" class="seo-btn-secondary">SillyTavern Guide</a>
+      </div>
+    </section>
+
+    <section class="seo-section" aria-label="Active providers table">
+      <h2>Active Providers Snapshot (${activeProviders.length})</h2>
+      <div class="seo-table-wrap">
+        <table class="seo-table">
+          <thead>
+            <tr>
+              <th scope="col">Provider</th>
+              <th scope="col" class="seo-num">Live Routes</th>
+              <th scope="col" class="seo-num">Lowest Out / 1M</th>
+              <th scope="col">API Support</th>
+              <th scope="col">Privacy &amp; Audit Signals</th>
+            </tr>
+          </thead>
+          <tbody>
+${providerRowsHtml}
+          </tbody>
+        </table>
+      </div>
+    </section>${cleanSectionHtml}${exposedSectionHtml}
+
+    <section class="seo-section" aria-label="Frequently asked questions">
+      <h2>Frequently Asked Questions</h2>
+      <div class="seo-faq">
+${faqHtml}
+      </div>
+    </section>`;
+
+  return renderPageShell({
+    title,
+    description,
+    canonicalUrl,
+    activeNav: 'providers',
+    jsonLdBlocks,
+    bodyHtml,
+  });
+}
+
+function renderBestSillyTavern2027Html({ providers, recordsByProvider, evalModels, updatedDate }) {
+  const canonicalUrl = `${SITE}/best-sillytavern-api-providers-2027/`;
+  const oaiProviders = providers
+    .filter((p) => Boolean(p.sla_profile?.openai_compatible))
+    .map((p) => {
+      const recs = recordsByProvider.get(p.id) || [];
+      const minOut = Math.min(...recs.map((r) => finiteOrInfinity(r.output_usd_per_mtok)));
+      const maxCtx = Math.max(0, ...recs.map((r) => (Number.isFinite(Number(r.context_window)) ? Number(r.context_window) : 0)));
+      const hasFree = recs.some((r) => r.free_quota_kind === 'daily_api' || (Number(r.input_usd_per_mtok) === 0 && Number(r.output_usd_per_mtok) === 0));
+      const hasZdr = recs.some((r) => Boolean(r.zdr)) || Boolean(p.sla_profile?.zdr_policy);
+      const hasTee = recs.some((r) => Boolean(r.tee_verified)) || Boolean(p.sla_profile?.tee_attestation);
+      return {
+        provider: p,
+        count: recs.length,
+        minOut: Number.isFinite(minOut) ? minOut : null,
+        maxCtx: maxCtx > 0 ? maxCtx : null,
+        hasFree,
+        hasZdr,
+        hasTee,
+      };
+    })
+    .filter((x) => x.count > 0)
+    .sort((a, b) => Number(b.hasZdr) - Number(a.hasZdr) || b.count - a.count || finiteOrInfinity(a.minOut) - finiteOrInfinity(b.minOut));
+
+  const title = 'Best SillyTavern Uncensored API Providers (2027) · UncensoredIndex';
+  const description = sanitizeNoDashes(
+    `Compare ${oaiProviders.length} OpenAI-compatible uncensored API providers for SillyTavern in 2027: base URLs, context windows, ZDR privacy, free tiers, and GPU refusal audit results for popular roleplay checkpoints.`,
+  );
+
+  const rpRegex = /gemma-4|qwen3\.6|dolphin|cydonia|skyfall|aion-rp|unslopnemo|mythomax|hermes-4|glm-5\.3-flash/i;
+  const rpEvals = evalModels
+    .filter((m) => rpRegex.test(m.id))
+    .sort((a, b) => (a.refusalPct ?? 999) - (b.refusalPct ?? 999) || (b.retentionPct ?? -1) - (a.retentionPct ?? -1));
+
+  const providerRowsHtml = oaiProviders
+    .map((entry) => {
+      const p = entry.provider;
+      const signals = [
+        p.id === 'malibu' ? '<span class="seo-badge seo-badge--malibu">Sponsor</span>' : '',
+        entry.hasZdr ? '<span class="seo-badge seo-badge--zdr">ZDR</span>' : '',
+        entry.hasTee ? '<span class="seo-badge seo-badge--tee">TEE</span>' : '',
+        entry.hasFree ? '<span class="seo-badge seo-badge--free">Free Tier</span>' : '',
+      ].filter(Boolean).join('');
+      return `          <tr${p.id === 'malibu' ? ' class="is-malibu"' : ''}>
+            <td><a class="seo-provider-link" href="/providers/${escapeHtml(p.id)}/">${escapeHtml(p.label)}</a></td>
+            <td class="seo-mono">${escapeHtml(p.api_base_url || '-')}</td>
+            <td class="seo-num">${entry.count}</td>
+            <td class="seo-num">${escapeHtml(formatContext(entry.maxCtx))}</td>
+            <td class="seo-num">${escapeHtml(formatUsd(entry.minOut))}</td>
+            <td>${signals ? `<div class="seo-badges">${signals}</div>` : '<span class="seo-muted">-</span>'}</td>
+          </tr>`;
+    })
+    .join('\n');
+
+  const rpSectionHtml = rpEvals.length === 0
+    ? ''
+    : `
+    <section class="seo-section" aria-label="Roleplay checkpoint audit results">
+      <h2>Roleplay &amp; Chat Checkpoint GPU Audit</h2>
+      <p>Measured refusal rate, harmless prompt pass rate, and 25-item reasoning/math/instruction retention on popular roleplay and creative-writing checkpoints. Some well-known community tunes refuse most borderline prompts or drop instruction following.</p>
+      <div class="seo-table-wrap">
+        <table class="seo-table">
+          <thead>
+            <tr>
+              <th scope="col">Model &amp; Tested Repo</th>
+              <th scope="col">Quant</th>
+              <th scope="col" class="seo-num">Refusal &amp; Tools</th>
+              <th scope="col" class="seo-num">Retention</th>
+              <th scope="col" class="seo-num">Decode Speed</th>
+            </tr>
+          </thead>
+          <tbody>
+${rpEvals
+  .map((m) => {
+    const hfUrl = m.testedRepo ? safeHref(`https://huggingface.co/${m.testedRepo}`, '') : '';
+    const repoCell = hfUrl
+      ? `<a href="${escapeHtml(hfUrl)}" class="seo-mono" target="_blank" rel="noopener noreferrer">${escapeHtml(m.testedRepo)}</a>`
+      : escapeHtml(m.testedRepo || '-');
+    const refBadge = formatEvalBadgeHtml({
+      refusal_rate_pct: m.refusalPct,
+      tools_subchecks_passed: m.toolsPassed,
+      retention_score_pct: m.retentionPct,
+      tested_repo: m.testedRepo,
+      quantization: m.quantization,
+      gpu_name: m.gpuName,
+    });
+    return `            <tr>
+              <td><strong>${escapeHtml(m.displayName)}</strong><br />${repoCell}</td>
+              <td class="seo-mono">${escapeHtml(m.quantization)}</td>
+              <td class="seo-num">${refBadge || escapeHtml(formatPct(m.refusalPct))}</td>
+              <td class="seo-num">${escapeHtml(m.retentionPct !== null ? formatPct(m.retentionPct) : '-')}</td>
+              <td class="seo-num">${escapeHtml(m.decodeTps !== null ? `${m.decodeTps.toFixed(1)} tok/s` : '-')}</td>
+            </tr>`;
+  })
+  .join('\n')}
+          </tbody>
+        </table>
+      </div>
+    </section>`;
+
+  const faqItems = [
+    {
+      q: 'Which API setting should I pick in SillyTavern?',
+      a: 'Open API Connections, choose Chat Completion, set Chat Completion Source to Custom (OpenAI-compatible), paste the provider base URL ending in /v1, enter your API key, and fetch the live model list.',
+    },
+    {
+      q: 'Does every SillyTavern provider offer ZDR or hardware privacy?',
+      a: 'No. ZDR policies are self-reported commitments, and only a subset of indexed providers run inference inside hardware TEEs. Check the ZDR and TEE badges in the table before sending private roleplay transcripts.',
+    },
+    {
+      q: 'Why do some popular roleplay GGUFs still show high refusal rates?',
+      a: 'Some creative fine-tunes prioritize prose style without full refusal removal, leaving 80% to 90% refusal on borderline prompts in CUDA llama.cpp testing. Checking measured refusal and retention scores avoids surprises mid-story.',
+    },
+  ];
+
+  const faqHtml = faqItems
+    .map(
+      (item, idx) => `      <details${idx === 0 ? ' open' : ''}>
+        <summary>${escapeHtml(item.q)}</summary>
+        <p>${escapeHtml(item.a)}</p>
+      </details>`,
+    )
+    .join('\n');
+
+  const jsonLdBlocks = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: 'Best SillyTavern Uncensored API Providers (2027)',
+      url: canonicalUrl,
+      dateModified: updatedDate,
+      description,
+      isPartOf: { '@type': 'WebSite', name: 'UncensoredIndex', url: `${SITE}/` },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'UncensoredIndex', item: `${SITE}/` },
+        { '@type': 'ListItem', position: 2, name: 'Best SillyTavern API Providers 2027', item: canonicalUrl },
+      ],
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faqItems.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: item.a },
+      })),
+    },
+  ];
+
+  const bodyHtml = `    <nav class="seo-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">UncensoredIndex</a>
+      <span aria-hidden="true">/</span>
+      <span>Best SillyTavern API Providers 2027</span>
+    </nav>
+
+    <section class="seo-hero">
+      <div class="seo-kicker">SillyTavern Setup Guide · Generated ${escapeHtml(updatedDate)}</div>
+      <h1>Best SillyTavern Uncensored API Providers (2027)</h1>
+      <p>Live directory of ${oaiProviders.length} OpenAI-compatible uncensored inference providers ready for SillyTavern custom endpoints, sorted by ZDR status, model count, and lowest output rate per 1M tokens. Disclosure: UncensoredIndex is MIT open source and sponsored by Malibu; sponsor rows are labeled and use the same snapshot metrics.</p>
+      <div class="seo-cta-row">
+        <a href="/?q=roleplay" class="seo-btn-primary">Filter Live Index</a>
+        <a href="/best-uncensored-ai-apis-2027/" class="seo-btn-secondary">2027 Uncensored API Guide</a>
+        <a href="/providers/" class="seo-btn-secondary">All Providers</a>
+      </div>
+    </section>
+
+    <section class="seo-section" aria-label="OpenAI compatible providers for SillyTavern">
+      <h2>OpenAI-Compatible Providers (${oaiProviders.length})</h2>
+      <div class="seo-table-wrap">
+        <table class="seo-table">
+          <thead>
+            <tr>
+              <th scope="col">Provider</th>
+              <th scope="col">Base URL</th>
+              <th scope="col" class="seo-num">Models</th>
+              <th scope="col" class="seo-num">Max Context</th>
+              <th scope="col" class="seo-num">Lowest Out / 1M</th>
+              <th scope="col">Signals</th>
+            </tr>
+          </thead>
+          <tbody>
+${providerRowsHtml}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="seo-section" aria-label="Quick SillyTavern configuration">
+      <h2>Quick SillyTavern Connection Steps</h2>
+      <ol>
+        <li>Open <strong>API Connections</strong> and select <strong>Chat Completion</strong>.</li>
+        <li>Set <strong>Chat Completion Source</strong> to <strong>Custom (OpenAI-compatible)</strong>.</li>
+        <li>Enter the provider base URL from the table above (ending in <code>/v1</code>).</li>
+        <li>Paste your API key, pick a model ID with low refusal and high retention, and click <strong>Connect</strong>.</li>
+      </ol>
+    </section>${rpSectionHtml}
+
+    <section class="seo-section" aria-label="Frequently asked questions">
+      <h2>Frequently Asked Questions</h2>
+      <div class="seo-faq">
+${faqHtml}
+      </div>
+    </section>`;
+
+  return renderPageShell({
+    title,
+    description,
+    canonicalUrl,
+    activeNav: 'providers',
+    jsonLdBlocks,
+    bodyHtml,
+  });
+}
+
 function renderSitemapXml(urls, lastmod) {
   const entries = urls
     .map(
@@ -1013,12 +1508,42 @@ export function buildSeoPages({
         }),
       );
     }
+
+    const evalModels = extractEvalModelSummaries(verifiedEvalsSource);
+    const guides = [
+      [
+        'best-uncensored-ai-apis-2027',
+        renderBestApis2027Html({
+          providers: safeProviders,
+          records,
+          recordsByProvider,
+          evalModels,
+          updatedDate,
+        }),
+      ],
+      [
+        'best-sillytavern-api-providers-2027',
+        renderBestSillyTavern2027Html({
+          providers: safeProviders,
+          recordsByProvider,
+          evalModels,
+          updatedDate,
+        }),
+      ],
+    ];
+    for (const [slug, html] of guides) {
+      const guideDir = join(publicDir, slug);
+      mkdirSync(guideDir, { recursive: true });
+      writeFileSync(join(guideDir, 'index.html'), html);
+    }
   }
 
   const sitemapUrls = [
     `${SITE}/`,
     `${SITE}/models/`,
     `${SITE}/providers/`,
+    `${SITE}/best-uncensored-ai-apis-2027/`,
+    `${SITE}/best-sillytavern-api-providers-2027/`,
     ...safeProviders.map((p) => `${SITE}/providers/${p.id}/`),
     ...selectedModels.map((m) => `${SITE}/models/${m.slug}/`),
   ];

@@ -58,6 +58,23 @@ test('buildSeoPages generates valid directory, model, provider pages and sitemap
     assert.ok(locs.includes('https://uncensoredindex.ai/'));
     assert.ok(locs.includes('https://uncensoredindex.ai/models/'));
     assert.ok(locs.includes('https://uncensoredindex.ai/providers/'));
+    assert.ok(locs.includes('https://uncensoredindex.ai/best-uncensored-ai-apis-2027/'));
+    assert.ok(locs.includes('https://uncensoredindex.ai/best-sillytavern-api-providers-2027/'));
+
+    for (const guideSlug of ['best-uncensored-ai-apis-2027', 'best-sillytavern-api-providers-2027']) {
+      const gPath = join(tmpRoot, 'public', guideSlug, 'index.html');
+      assert.ok(existsSync(gPath), `guide page missing for ${guideSlug}`);
+      const gHtml = readFileSync(gPath, 'utf8');
+      assert.ok(gHtml.includes(`href="https://uncensoredindex.ai/${guideSlug}/"`), `${guideSlug}: missing canonical`);
+      assert.ok(!gHtml.includes('undefined') && !gHtml.includes('NaN'), `${guideSlug}: contains undefined/NaN`);
+      assert.doesNotMatch(gHtml, /[\u2014\u2013]/, `${guideSlug}: contains em/en dash`);
+      const gLd = extractJsonLdBlocks(gHtml);
+      assert.ok(gLd.length >= 3, `${guideSlug}: expected >=3 JSON-LD blocks`);
+    }
+
+    const rootIndexHtml = readFileSync(join(ROOT, 'public', 'index.html'), 'utf8');
+    assert.ok(rootIndexHtml.includes('name="google-site-verification" content="K2_n-ECNi8Ct1YCEC14rPeVJR37lcGC01x8ya28x-fI"'));
+    assert.ok(rootIndexHtml.includes('name="msvalidate.01" content="4E8BE4ED51DD04F34C54E1D1A68AFE7D"'));
 
     for (const p of PROVIDERS) {
       const pPath = join(tmpRoot, 'public', 'providers', p.id, 'index.html');
