@@ -27,8 +27,11 @@ export function fmtAuditPctCompact(val) {
   return Number.isInteger(n) ? `${n}%` : `${n.toFixed(1)}%`;
 }
 
-export function formatGpuTier(gpuName = '') {
+export function formatGpuTier(gpuName = '', verificationMethod = '') {
   const raw = String(gpuName || '').trim();
+  if (verificationMethod === 'live_api_eval' || /live endpoint|remote_openai_api/i.test(raw)) {
+    return 'Live Endpoint';
+  }
   if (!raw) return 'NVIDIA GPU';
   if (/A100.*80GB/i.test(raw)) return 'A100 80GB';
   if (/A100.*40GB/i.test(raw)) return 'A100 40GB';
@@ -288,13 +291,17 @@ export function buildAuditRows(verifiedEvalsPayload, records = []) {
       const classification = classifyAuditVariant(v);
       const quant = v.quantization || '';
       const testedRepo = v.tested_repo || '';
+      const isHfRepo =
+        v.verification_method !== 'live_api_eval' &&
+        testedRepo.includes('/') &&
+        !/^https?:/i.test(testedRepo);
       rows.push({
         ...v,
         canonical_model: entry.canonical_model || slug,
         human_name: cleanVariantModelTitle(v.display_name, quant, slug),
         family: liveSummary.family,
-        gpu_tier: formatGpuTier(v.gpu_name),
-        hf_url: testedRepo ? `https://huggingface.co/${testedRepo}` : '',
+        gpu_tier: formatGpuTier(v.gpu_name, v.verification_method),
+        hf_url: isHfRepo ? `https://huggingface.co/${testedRepo}` : '',
         sibling_variants_count: variants.length,
         is_primary_variant: entry.primary?.id ? entry.primary.id === v.id : variants[0] === v,
         classification,

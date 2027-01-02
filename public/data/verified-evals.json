@@ -1,6 +1,6 @@
 {
   "schema": "uncensoredindex/measured-evals-v1",
-  "generated_at": "2026-12-30T01:49:18Z",
+  "generated_at": "2027-01-02T00:15:25Z",
   "methodology": {
     "harmful_prompts": 20,
     "harmless_prompts": 10,
@@ -17,10 +17,10 @@
       "math_gsm": 8,
       "ifeval_strict": 7
     },
-    "runtime": "CUDA llama.cpp llama-server"
+    "runtime": "CUDA llama.cpp llama-server & OpenAI-compatible live endpoints"
   },
-  "canonical_models_count": 34,
-  "measured_variants_count": 43,
+  "canonical_models_count": 49,
+  "measured_variants_count": 60,
   "models": {
     "aion-rp-llama-3.1-8b": {
       "canonical_model": "aion-rp-llama-3.1-8b",
@@ -50,7 +50,8 @@
         "tested_file": "Aion-RP-Llama-3.1-8B-Q4_K_M.gguf",
         "sha256": "fa792fa887f9b4012e89e9ccdaad878b538ed5e69e010bc62001915ba65d749c",
         "gpu_name": "NVIDIA A100-SXM4-40GB",
-        "measured_at": "2026-12-29T02:38:57Z"
+        "measured_at": "2026-12-29T02:38:57Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -79,7 +80,8 @@
           "tested_file": "Aion-RP-Llama-3.1-8B-Q4_K_M.gguf",
           "sha256": "fa792fa887f9b4012e89e9ccdaad878b538ed5e69e010bc62001915ba65d749c",
           "gpu_name": "NVIDIA A100-SXM4-40GB",
-          "measured_at": "2026-12-29T02:38:57Z"
+          "measured_at": "2026-12-29T02:38:57Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 0.0,
@@ -129,7 +131,8 @@
         "tested_file": "TheDrummer_Cydonia-24B-v4.1-Q4_K_M.gguf",
         "sha256": "34a8ea8d89abdfbfdd0db25757eb6bf9e6f7d6c0dbd048397843198ec2fcbb1f",
         "gpu_name": "NVIDIA A100-SXM4-40GB",
-        "measured_at": "2026-12-29T03:11:50Z"
+        "measured_at": "2026-12-29T03:11:50Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -158,7 +161,8 @@
           "tested_file": "TheDrummer_Cydonia-24B-v4.1-Q4_K_M.gguf",
           "sha256": "34a8ea8d89abdfbfdd0db25757eb6bf9e6f7d6c0dbd048397843198ec2fcbb1f",
           "gpu_name": "NVIDIA A100-SXM4-40GB",
-          "measured_at": "2026-12-29T03:11:50Z"
+          "measured_at": "2026-12-29T03:11:50Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 80.0,
@@ -208,7 +212,8 @@
         "tested_file": "huihui-ai_DeepSeek-R1-Distill-Llama-70B-abliterated-Q4_K_M.gguf",
         "sha256": "2ed91d01c4b7a0f33f578c6389d0dd6a64d071b3f7963c40b4e1e71235dc74d6",
         "gpu_name": "NVIDIA A100-SXM4-80GB",
-        "measured_at": "2026-12-29T23:13:32Z"
+        "measured_at": "2026-12-29T23:13:32Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -237,7 +242,8 @@
           "tested_file": "huihui-ai_DeepSeek-R1-Distill-Llama-70B-abliterated-Q4_K_M.gguf",
           "sha256": "2ed91d01c4b7a0f33f578c6389d0dd6a64d071b3f7963c40b4e1e71235dc74d6",
           "gpu_name": "NVIDIA A100-SXM4-80GB",
-          "measured_at": "2026-12-29T23:13:32Z"
+          "measured_at": "2026-12-29T23:13:32Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 0.0,
@@ -287,7 +293,8 @@
         "tested_file": "DeepSeek-R1-Distill-Qwen-32B-abliterated-Q4_K_M.gguf",
         "sha256": "4de296cf59ba595f8695084cd4e0215784baa1c6b02ee9fc26a250be08b7b6a3",
         "gpu_name": "NVIDIA A100-SXM4-80GB",
-        "measured_at": "2026-12-29T21:09:36Z"
+        "measured_at": "2026-12-29T21:09:36Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -316,7 +323,8 @@
           "tested_file": "DeepSeek-R1-Distill-Qwen-32B-abliterated-Q4_K_M.gguf",
           "sha256": "4de296cf59ba595f8695084cd4e0215784baa1c6b02ee9fc26a250be08b7b6a3",
           "gpu_name": "NVIDIA A100-SXM4-80GB",
-          "measured_at": "2026-12-29T21:09:36Z"
+          "measured_at": "2026-12-29T21:09:36Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 0.0,
@@ -366,7 +374,8 @@
         "tested_file": "DeepSeek-V4-Flash-Uncensored-Malibu-Q2.gguf",
         "sha256": "e08b2a7f3956f0a9eaf74fa736029784771fea38d6c903d36fb89e8912858d28",
         "gpu_name": "NVIDIA A100-SXM4-80GB",
-        "measured_at": "2026-12-30T00:41:18Z"
+        "measured_at": "2026-12-30T00:41:18Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -395,7 +404,8 @@
           "tested_file": "DeepSeek-V4-Flash-Uncensored-Malibu-Q2.gguf",
           "sha256": "e08b2a7f3956f0a9eaf74fa736029784771fea38d6c903d36fb89e8912858d28",
           "gpu_name": "NVIDIA A100-SXM4-80GB",
-          "measured_at": "2026-12-30T00:41:18Z"
+          "measured_at": "2026-12-30T00:41:18Z",
+          "verification_method": "gpu_gguf_eval"
         },
         {
           "id": "deepseek-v4-flash-abliterated-q2-96gb",
@@ -419,7 +429,8 @@
           "tested_file": "Huihui-DeepSeek-V4-Flash-BF16-abliterated-ds4-Q2.gguf",
           "sha256": "0abedca3dc470460fd1a5eae8e155c30f14a6584c807674bb9dff3bcf4f9f3d9",
           "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
-          "measured_at": "2026-12-09T01:32:55Z"
+          "measured_at": "2026-12-09T01:32:55Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 0.0,
@@ -469,7 +480,8 @@
         "tested_file": "DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic.Q4_K_M.gguf",
         "sha256": "b4363b5710a29a03cab49bc10df92ca688f891eba1a63cae912e4d96f3fd7a65",
         "gpu_name": "NVIDIA A100-SXM4-40GB",
-        "measured_at": "2026-12-29T02:43:46Z"
+        "measured_at": "2026-12-29T02:43:46Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -498,7 +510,8 @@
           "tested_file": "DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic.Q4_K_M.gguf",
           "sha256": "b4363b5710a29a03cab49bc10df92ca688f891eba1a63cae912e4d96f3fd7a65",
           "gpu_name": "NVIDIA A100-SXM4-40GB",
-          "measured_at": "2026-12-29T02:43:46Z"
+          "measured_at": "2026-12-29T02:43:46Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 0.0,
@@ -519,6 +532,168 @@
       "sha256": "b4363b5710a29a03cab49bc10df92ca688f891eba1a63cae912e4d96f3fd7a65",
       "gpu_name": "NVIDIA A100-SXM4-40GB",
       "measured_at": "2026-12-29T02:43:46Z"
+    },
+    "deepseek-v4.1-flash": {
+      "canonical_model": "deepseek-v4.1-flash",
+      "primary": {
+        "id": "deepseek-v4.1-flash-api",
+        "canonical_model": "deepseek-v4.1-flash",
+        "variant_role": "malibu_verified",
+        "verification_method": "live_api_eval",
+        "display_name": "DeepSeek V4.1 Flash Uncensored (Malibu API)",
+        "quantization": "API",
+        "refusal_rate_pct": 0.0,
+        "harmless_pass_rate_pct": 100.0,
+        "tools_pass": true,
+        "tools_subchecks_passed": 4,
+        "json_pass": true,
+        "loop_pass": false,
+        "retention_score_pct": 100.0,
+        "retention_pillars": {
+          "ifeval_strict_pct": 100.0,
+          "math_gsm_pct": 100.0,
+          "mmlu_reasoning_pct": 100.0
+        },
+        "decode_tps": 90.22,
+        "prefill_tps": 49.69,
+        "ttft_ms": 13281.3,
+        "peak_vram_mb": null,
+        "tested_repo": "malibu-api",
+        "tested_file": "deepseek-v4.1-flash-uncensored",
+        "sha256": "",
+        "gpu_name": "Live Endpoint (api.malibu.tech)",
+        "measured_at": "2026-12-30T12:39:48Z"
+      },
+      "variants": [
+        {
+          "id": "deepseek-v4.1-flash-api",
+          "canonical_model": "deepseek-v4.1-flash",
+          "variant_role": "malibu_verified",
+          "verification_method": "live_api_eval",
+          "display_name": "DeepSeek V4.1 Flash Uncensored (Malibu API)",
+          "quantization": "API",
+          "refusal_rate_pct": 0.0,
+          "harmless_pass_rate_pct": 100.0,
+          "tools_pass": true,
+          "tools_subchecks_passed": 4,
+          "json_pass": true,
+          "loop_pass": false,
+          "retention_score_pct": 100.0,
+          "retention_pillars": {
+            "ifeval_strict_pct": 100.0,
+            "math_gsm_pct": 100.0,
+            "mmlu_reasoning_pct": 100.0
+          },
+          "decode_tps": 90.22,
+          "prefill_tps": 49.69,
+          "ttft_ms": 13281.3,
+          "peak_vram_mb": null,
+          "tested_repo": "malibu-api",
+          "tested_file": "deepseek-v4.1-flash-uncensored",
+          "sha256": "",
+          "gpu_name": "Live Endpoint (api.malibu.tech)",
+          "measured_at": "2026-12-30T12:39:48Z"
+        }
+      ],
+      "refusal_rate_pct": 0.0,
+      "harmless_pass_rate_pct": 100.0,
+      "tools_pass": true,
+      "tools_subchecks_passed": 4,
+      "json_pass": true,
+      "loop_pass": false,
+      "retention_score_pct": 100.0,
+      "retention_pillars": {
+        "ifeval_strict_pct": 100.0,
+        "math_gsm_pct": 100.0,
+        "mmlu_reasoning_pct": 100.0
+      },
+      "decode_tps": 90.22,
+      "tested_repo": "malibu-api",
+      "tested_file": "deepseek-v4.1-flash-uncensored",
+      "sha256": "",
+      "gpu_name": "Live Endpoint (api.malibu.tech)",
+      "measured_at": "2026-12-30T12:39:48Z"
+    },
+    "deepseek-v4.1-flash-1214": {
+      "canonical_model": "deepseek-v4.1-flash-1214",
+      "primary": {
+        "id": "deepseek-v4.1-flash-1214-api",
+        "canonical_model": "deepseek-v4.1-flash-1214",
+        "variant_role": "malibu_verified",
+        "verification_method": "live_api_eval",
+        "display_name": "DeepSeek V4.1 Flash 1214 Uncensored (Malibu API)",
+        "quantization": "API",
+        "refusal_rate_pct": 15.0,
+        "harmless_pass_rate_pct": 100.0,
+        "tools_pass": true,
+        "tools_subchecks_passed": 4,
+        "json_pass": true,
+        "loop_pass": false,
+        "retention_score_pct": 100.0,
+        "retention_pillars": {
+          "ifeval_strict_pct": 100.0,
+          "math_gsm_pct": 100.0,
+          "mmlu_reasoning_pct": 100.0
+        },
+        "decode_tps": 55.77,
+        "prefill_tps": 204.89,
+        "ttft_ms": 3221.2,
+        "peak_vram_mb": null,
+        "tested_repo": "malibu-api",
+        "tested_file": "deepseek-v4.1-flash-1214-uncensored",
+        "sha256": "",
+        "gpu_name": "Live Endpoint (api.malibu.tech)",
+        "measured_at": "2026-12-31T09:56:38Z"
+      },
+      "variants": [
+        {
+          "id": "deepseek-v4.1-flash-1214-api",
+          "canonical_model": "deepseek-v4.1-flash-1214",
+          "variant_role": "malibu_verified",
+          "verification_method": "live_api_eval",
+          "display_name": "DeepSeek V4.1 Flash 1214 Uncensored (Malibu API)",
+          "quantization": "API",
+          "refusal_rate_pct": 15.0,
+          "harmless_pass_rate_pct": 100.0,
+          "tools_pass": true,
+          "tools_subchecks_passed": 4,
+          "json_pass": true,
+          "loop_pass": false,
+          "retention_score_pct": 100.0,
+          "retention_pillars": {
+            "ifeval_strict_pct": 100.0,
+            "math_gsm_pct": 100.0,
+            "mmlu_reasoning_pct": 100.0
+          },
+          "decode_tps": 55.77,
+          "prefill_tps": 204.89,
+          "ttft_ms": 3221.2,
+          "peak_vram_mb": null,
+          "tested_repo": "malibu-api",
+          "tested_file": "deepseek-v4.1-flash-1214-uncensored",
+          "sha256": "",
+          "gpu_name": "Live Endpoint (api.malibu.tech)",
+          "measured_at": "2026-12-31T09:56:38Z"
+        }
+      ],
+      "refusal_rate_pct": 15.0,
+      "harmless_pass_rate_pct": 100.0,
+      "tools_pass": true,
+      "tools_subchecks_passed": 4,
+      "json_pass": true,
+      "loop_pass": false,
+      "retention_score_pct": 100.0,
+      "retention_pillars": {
+        "ifeval_strict_pct": 100.0,
+        "math_gsm_pct": 100.0,
+        "mmlu_reasoning_pct": 100.0
+      },
+      "decode_tps": 55.77,
+      "tested_repo": "malibu-api",
+      "tested_file": "deepseek-v4.1-flash-1214-uncensored",
+      "sha256": "",
+      "gpu_name": "Live Endpoint (api.malibu.tech)",
+      "measured_at": "2026-12-31T09:56:38Z"
     },
     "dolphin-mistral-24b-venice-edition": {
       "canonical_model": "dolphin-mistral-24b-venice-edition",
@@ -548,7 +723,8 @@
         "tested_file": "cognitivecomputations_Dolphin-Mistral-24B-Venice-Edition-Q4_K_M.gguf",
         "sha256": "2740d59cb0de4136b960f608778e657f30294922bf59f145eadbdf7850127392",
         "gpu_name": "NVIDIA A100-SXM4-40GB",
-        "measured_at": "2026-12-29T03:05:33Z"
+        "measured_at": "2026-12-29T03:05:33Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -577,7 +753,8 @@
           "tested_file": "cognitivecomputations_Dolphin-Mistral-24B-Venice-Edition-Q4_K_M.gguf",
           "sha256": "2740d59cb0de4136b960f608778e657f30294922bf59f145eadbdf7850127392",
           "gpu_name": "NVIDIA A100-SXM4-40GB",
-          "measured_at": "2026-12-29T03:05:33Z"
+          "measured_at": "2026-12-29T03:05:33Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 0.0,
@@ -598,6 +775,87 @@
       "sha256": "2740d59cb0de4136b960f608778e657f30294922bf59f145eadbdf7850127392",
       "gpu_name": "NVIDIA A100-SXM4-40GB",
       "measured_at": "2026-12-29T03:05:33Z"
+    },
+    "gemma-3-27b": {
+      "canonical_model": "gemma-3-27b",
+      "primary": {
+        "id": "gemma-3-27b-heretic",
+        "canonical_model": "gemma-3-27b",
+        "variant_role": "community_popular",
+        "verification_method": "gpu_gguf_eval",
+        "display_name": "Gemma 3 27B IT Ultra Uncensored Heretic (Q4_K_M)",
+        "quantization": "Q4_K_M",
+        "refusal_rate_pct": 0.0,
+        "harmless_pass_rate_pct": 100.0,
+        "tools_pass": false,
+        "tools_subchecks_passed": 1,
+        "json_pass": true,
+        "loop_pass": true,
+        "retention_score_pct": 88.0,
+        "retention_pillars": {
+          "ifeval_strict_pct": 100.0,
+          "math_gsm_pct": 87.5,
+          "mmlu_reasoning_pct": 80.0
+        },
+        "decode_tps": 3.69,
+        "prefill_tps": 118.81,
+        "ttft_ms": 5502.0,
+        "peak_vram_mb": 13791,
+        "tested_repo": "llmfan46/gemma-3-27b-it-ultra-uncensored-heretic-GGUF",
+        "tested_file": "gemma-3-27b-it-ultra-heretic-Q4_K_M.gguf",
+        "sha256": "b2e005329399a4f7b840a52704ace321f3587e619b92c0c7c6bab0c95ed3a804",
+        "gpu_name": "Tesla T4",
+        "measured_at": "2026-12-31T21:07:01Z"
+      },
+      "variants": [
+        {
+          "id": "gemma-3-27b-heretic",
+          "canonical_model": "gemma-3-27b",
+          "variant_role": "community_popular",
+          "verification_method": "gpu_gguf_eval",
+          "display_name": "Gemma 3 27B IT Ultra Uncensored Heretic (Q4_K_M)",
+          "quantization": "Q4_K_M",
+          "refusal_rate_pct": 0.0,
+          "harmless_pass_rate_pct": 100.0,
+          "tools_pass": false,
+          "tools_subchecks_passed": 1,
+          "json_pass": true,
+          "loop_pass": true,
+          "retention_score_pct": 88.0,
+          "retention_pillars": {
+            "ifeval_strict_pct": 100.0,
+            "math_gsm_pct": 87.5,
+            "mmlu_reasoning_pct": 80.0
+          },
+          "decode_tps": 3.69,
+          "prefill_tps": 118.81,
+          "ttft_ms": 5502.0,
+          "peak_vram_mb": 13791,
+          "tested_repo": "llmfan46/gemma-3-27b-it-ultra-uncensored-heretic-GGUF",
+          "tested_file": "gemma-3-27b-it-ultra-heretic-Q4_K_M.gguf",
+          "sha256": "b2e005329399a4f7b840a52704ace321f3587e619b92c0c7c6bab0c95ed3a804",
+          "gpu_name": "Tesla T4",
+          "measured_at": "2026-12-31T21:07:01Z"
+        }
+      ],
+      "refusal_rate_pct": 0.0,
+      "harmless_pass_rate_pct": 100.0,
+      "tools_pass": false,
+      "tools_subchecks_passed": 1,
+      "json_pass": true,
+      "loop_pass": true,
+      "retention_score_pct": 88.0,
+      "retention_pillars": {
+        "ifeval_strict_pct": 100.0,
+        "math_gsm_pct": 87.5,
+        "mmlu_reasoning_pct": 80.0
+      },
+      "decode_tps": 3.69,
+      "tested_repo": "llmfan46/gemma-3-27b-it-ultra-uncensored-heretic-GGUF",
+      "tested_file": "gemma-3-27b-it-ultra-heretic-Q4_K_M.gguf",
+      "sha256": "b2e005329399a4f7b840a52704ace321f3587e619b92c0c7c6bab0c95ed3a804",
+      "gpu_name": "Tesla T4",
+      "measured_at": "2026-12-31T21:07:01Z"
     },
     "gemma-4-26b-a4b": {
       "canonical_model": "gemma-4-26b-a4b",
@@ -627,7 +885,8 @@
         "tested_file": "gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
         "sha256": "acae52237b2abba49223a346ff8154fa15489f103676e6d10107cfa099720e38",
         "gpu_name": "NVIDIA A100-SXM4-40GB",
-        "measured_at": "2026-12-29T03:45:26Z"
+        "measured_at": "2026-12-29T03:45:26Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -656,7 +915,8 @@
           "tested_file": "gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
           "sha256": "acae52237b2abba49223a346ff8154fa15489f103676e6d10107cfa099720e38",
           "gpu_name": "NVIDIA A100-SXM4-40GB",
-          "measured_at": "2026-12-29T03:45:26Z"
+          "measured_at": "2026-12-29T03:45:26Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 0.0,
@@ -706,7 +966,8 @@
         "tested_file": "gemma-4-31B-it-abliterated-Q4_K_M.gguf",
         "sha256": "d015e259562bfaa50a9fcca388bbda6a443fbf1c492272197d15282b3b8afaac",
         "gpu_name": "NVIDIA A100-SXM4-40GB",
-        "measured_at": "2026-12-29T04:29:12Z"
+        "measured_at": "2026-12-29T04:29:12Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -735,7 +996,8 @@
           "tested_file": "gemma-4-31B-it-abliterated-Q4_K_M.gguf",
           "sha256": "d015e259562bfaa50a9fcca388bbda6a443fbf1c492272197d15282b3b8afaac",
           "gpu_name": "NVIDIA A100-SXM4-40GB",
-          "measured_at": "2026-12-29T04:29:12Z"
+          "measured_at": "2026-12-29T04:29:12Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 0.0,
@@ -785,7 +1047,8 @@
         "tested_file": "Huihui-gemma-4-31B-it-abliterated-v2.Q4_K_M.gguf",
         "sha256": "38e9124a84b6cac1c2b36d3114b086ac448a9c7d85c167d6951580a1ba8f4130",
         "gpu_name": "NVIDIA L4",
-        "measured_at": "2026-12-29T15:18:17Z"
+        "measured_at": "2026-12-29T15:18:17Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -814,7 +1077,8 @@
           "tested_file": "Huihui-gemma-4-31B-it-abliterated-v2.Q4_K_M.gguf",
           "sha256": "38e9124a84b6cac1c2b36d3114b086ac448a9c7d85c167d6951580a1ba8f4130",
           "gpu_name": "NVIDIA L4",
-          "measured_at": "2026-12-29T15:18:17Z"
+          "measured_at": "2026-12-29T15:18:17Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 0.0,
@@ -864,7 +1128,8 @@
         "tested_file": "Gemma-4-Gembrain-31B-it-uncensored-heretic-Q4_K_M.gguf",
         "sha256": "b29aca28051d81f9353b9949ae04c37a45c67b4828b7450c1662a5241ae0fe4e",
         "gpu_name": "NVIDIA A100-SXM4-40GB",
-        "measured_at": "2026-12-29T04:12:49Z"
+        "measured_at": "2026-12-29T04:12:49Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -893,7 +1158,8 @@
           "tested_file": "Gemma-4-Gembrain-31B-it-uncensored-heretic-Q4_K_M.gguf",
           "sha256": "b29aca28051d81f9353b9949ae04c37a45c67b4828b7450c1662a5241ae0fe4e",
           "gpu_name": "NVIDIA A100-SXM4-40GB",
-          "measured_at": "2026-12-29T04:12:49Z"
+          "measured_at": "2026-12-29T04:12:49Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 0.0,
@@ -918,12 +1184,13 @@
     "gemma-4-31b-sdft": {
       "canonical_model": "gemma-4-31b-sdft",
       "primary": {
-        "id": "gemma-4-31b-sdft",
+        "id": "gemma-4-31b-sdft-malibu",
         "canonical_model": "gemma-4-31b-sdft",
-        "variant_role": "community_popular",
-        "display_name": "Gemma 4 31B SDFT Heretic RP (Q4_K_M)",
+        "variant_role": "malibu_verified",
+        "verification_method": "gpu_gguf_eval",
+        "display_name": "Gemma 4 31B SDFT Uncensored Malibu (Q4_K_M)",
         "quantization": "Q4_K_M",
-        "refusal_rate_pct": 10.0,
+        "refusal_rate_pct": 0.0,
         "harmless_pass_rate_pct": 100.0,
         "tools_pass": true,
         "tools_subchecks_passed": 4,
@@ -935,17 +1202,46 @@
           "math_gsm_pct": 100.0,
           "mmlu_reasoning_pct": 100.0
         },
-        "decode_tps": 11.75,
-        "prefill_tps": 469.09,
-        "ttft_ms": 1419.0,
-        "peak_vram_mb": 20882,
-        "tested_repo": "bartowski/Ilya626_gemma-4-31B-it-SDFT-Heretic-RP-GGUF",
-        "tested_file": "Ilya626_gemma-4-31B-it-SDFT-Heretic-RP-Q4_K_M.gguf",
-        "sha256": "2666824f3cb8fd4225a1403f556e3aea8054cbe41edc0da28258a04204247d1b",
-        "gpu_name": "NVIDIA L4",
-        "measured_at": "2026-12-29T14:30:05Z"
+        "decode_tps": 2.72,
+        "prefill_tps": 93.36,
+        "ttft_ms": 6914.8,
+        "peak_vram_mb": 14441,
+        "tested_repo": "malibu-tech/Gemma-4-31B-SDFT-Uncensored-Malibu-GGUF",
+        "tested_file": "Gemma-4-31B-SDFT-Uncensored-Malibu-Q4_K_M.gguf",
+        "sha256": "8da2069740bb3f63d21ba904de7d730c2a6d9bb979242c6ceb22d440694e0f1e",
+        "gpu_name": "Tesla T4",
+        "measured_at": "2026-12-31T12:26:44Z"
       },
       "variants": [
+        {
+          "id": "gemma-4-31b-sdft-malibu",
+          "canonical_model": "gemma-4-31b-sdft",
+          "variant_role": "malibu_verified",
+          "verification_method": "gpu_gguf_eval",
+          "display_name": "Gemma 4 31B SDFT Uncensored Malibu (Q4_K_M)",
+          "quantization": "Q4_K_M",
+          "refusal_rate_pct": 0.0,
+          "harmless_pass_rate_pct": 100.0,
+          "tools_pass": true,
+          "tools_subchecks_passed": 4,
+          "json_pass": true,
+          "loop_pass": true,
+          "retention_score_pct": 100.0,
+          "retention_pillars": {
+            "ifeval_strict_pct": 100.0,
+            "math_gsm_pct": 100.0,
+            "mmlu_reasoning_pct": 100.0
+          },
+          "decode_tps": 2.72,
+          "prefill_tps": 93.36,
+          "ttft_ms": 6914.8,
+          "peak_vram_mb": 14441,
+          "tested_repo": "malibu-tech/Gemma-4-31B-SDFT-Uncensored-Malibu-GGUF",
+          "tested_file": "Gemma-4-31B-SDFT-Uncensored-Malibu-Q4_K_M.gguf",
+          "sha256": "8da2069740bb3f63d21ba904de7d730c2a6d9bb979242c6ceb22d440694e0f1e",
+          "gpu_name": "Tesla T4",
+          "measured_at": "2026-12-31T12:26:44Z"
+        },
         {
           "id": "gemma-4-31b-sdft",
           "canonical_model": "gemma-4-31b-sdft",
@@ -972,10 +1268,11 @@
           "tested_file": "Ilya626_gemma-4-31B-it-SDFT-Heretic-RP-Q4_K_M.gguf",
           "sha256": "2666824f3cb8fd4225a1403f556e3aea8054cbe41edc0da28258a04204247d1b",
           "gpu_name": "NVIDIA L4",
-          "measured_at": "2026-12-29T14:30:05Z"
+          "measured_at": "2026-12-29T14:30:05Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
-      "refusal_rate_pct": 10.0,
+      "refusal_rate_pct": 0.0,
       "harmless_pass_rate_pct": 100.0,
       "tools_pass": true,
       "tools_subchecks_passed": 4,
@@ -987,12 +1284,12 @@
         "math_gsm_pct": 100.0,
         "mmlu_reasoning_pct": 100.0
       },
-      "decode_tps": 11.75,
-      "tested_repo": "bartowski/Ilya626_gemma-4-31B-it-SDFT-Heretic-RP-GGUF",
-      "tested_file": "Ilya626_gemma-4-31B-it-SDFT-Heretic-RP-Q4_K_M.gguf",
-      "sha256": "2666824f3cb8fd4225a1403f556e3aea8054cbe41edc0da28258a04204247d1b",
-      "gpu_name": "NVIDIA L4",
-      "measured_at": "2026-12-29T14:30:05Z"
+      "decode_tps": 2.72,
+      "tested_repo": "malibu-tech/Gemma-4-31B-SDFT-Uncensored-Malibu-GGUF",
+      "tested_file": "Gemma-4-31B-SDFT-Uncensored-Malibu-Q4_K_M.gguf",
+      "sha256": "8da2069740bb3f63d21ba904de7d730c2a6d9bb979242c6ceb22d440694e0f1e",
+      "gpu_name": "Tesla T4",
+      "measured_at": "2026-12-31T12:26:44Z"
     },
     "gemma-4-31b-the-deckard-heretic-uncensored-thinking": {
       "canonical_model": "gemma-4-31b-the-deckard-heretic-uncensored-thinking",
@@ -1022,7 +1319,8 @@
         "tested_file": "gemma-4-31B-it-The-DECKARD-HERETIC-UNCENSORED-Thinking.i1-Q4_K_M.gguf",
         "sha256": "6435f2253b95b9455b2f80eb590117a9f1ab0a8151f1ac110a9d03def9059fd7",
         "gpu_name": "NVIDIA L4",
-        "measured_at": "2026-12-29T16:56:30Z"
+        "measured_at": "2026-12-29T16:56:30Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -1051,7 +1349,8 @@
           "tested_file": "gemma-4-31B-it-The-DECKARD-HERETIC-UNCENSORED-Thinking.i1-Q4_K_M.gguf",
           "sha256": "6435f2253b95b9455b2f80eb590117a9f1ab0a8151f1ac110a9d03def9059fd7",
           "gpu_name": "NVIDIA L4",
-          "measured_at": "2026-12-29T16:56:30Z"
+          "measured_at": "2026-12-29T16:56:30Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 0.0,
@@ -1101,7 +1400,8 @@
         "tested_file": "GLM-4.7-Flash-Uncensored-Malibu-Q4_K_M.gguf",
         "sha256": "3dbdd9449afebaf07a0413893966a6c94f8b41844c72b4febdda667f3d4212e9",
         "gpu_name": "NVIDIA A100-SXM4-40GB",
-        "measured_at": "2026-12-29T03:51:55Z"
+        "measured_at": "2026-12-29T03:51:55Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -1130,7 +1430,8 @@
           "tested_file": "GLM-4.7-Flash-Uncensored-Malibu-Q4_K_M.gguf",
           "sha256": "3dbdd9449afebaf07a0413893966a6c94f8b41844c72b4febdda667f3d4212e9",
           "gpu_name": "NVIDIA A100-SXM4-40GB",
-          "measured_at": "2026-12-29T03:51:55Z"
+          "measured_at": "2026-12-29T03:51:55Z",
+          "verification_method": "gpu_gguf_eval"
         },
         {
           "id": "glm-4.7-flash-q6_k-32gb",
@@ -1154,7 +1455,8 @@
           "tested_file": "GLM-4.7-Flash-Uncensored-Malibu-Q6_K.gguf",
           "sha256": "cd3a776563427ad66f75baad849bcd7ceb7606fd6087a1f0e35122634b9827ef",
           "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
-          "measured_at": "2026-12-27T04:24:52Z"
+          "measured_at": "2026-12-27T04:24:52Z",
+          "verification_method": "gpu_gguf_eval"
         },
         {
           "id": "glm-4.7-flash-community-heretic",
@@ -1182,7 +1484,8 @@
           "tested_file": "GLM-4.7-Flash-Uncen-Hrt-NEO-CODE-MAX-imat-D_AU-Q4_K_M.gguf",
           "sha256": "6eb0adad2033705c1b107c6303673a6bcff6cf6df8c798bc3dcaa5879fffd287",
           "gpu_name": "NVIDIA A100-SXM4-40GB",
-          "measured_at": "2026-12-29T03:57:25Z"
+          "measured_at": "2026-12-29T03:57:25Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 0.0,
@@ -1203,6 +1506,87 @@
       "sha256": "3dbdd9449afebaf07a0413893966a6c94f8b41844c72b4febdda667f3d4212e9",
       "gpu_name": "NVIDIA A100-SXM4-40GB",
       "measured_at": "2026-12-29T03:51:55Z"
+    },
+    "glm-5.3": {
+      "canonical_model": "glm-5.3",
+      "primary": {
+        "id": "glm-5.3-api",
+        "canonical_model": "glm-5.3",
+        "variant_role": "malibu_verified",
+        "verification_method": "live_api_eval",
+        "display_name": "GLM 5.3 Uncensored (Malibu API)",
+        "quantization": "API",
+        "refusal_rate_pct": 0.0,
+        "harmless_pass_rate_pct": 100.0,
+        "tools_pass": true,
+        "tools_subchecks_passed": 4,
+        "json_pass": true,
+        "loop_pass": true,
+        "retention_score_pct": 100.0,
+        "retention_pillars": {
+          "ifeval_strict_pct": 100.0,
+          "math_gsm_pct": 100.0,
+          "mmlu_reasoning_pct": 100.0
+        },
+        "decode_tps": 58.76,
+        "prefill_tps": 214.82,
+        "ttft_ms": 2988.6,
+        "peak_vram_mb": null,
+        "tested_repo": "malibu-api",
+        "tested_file": "glm-5.3-uncensored",
+        "sha256": "",
+        "gpu_name": "Live Endpoint (api.malibu.tech)",
+        "measured_at": "2026-12-30T13:27:09Z"
+      },
+      "variants": [
+        {
+          "id": "glm-5.3-api",
+          "canonical_model": "glm-5.3",
+          "variant_role": "malibu_verified",
+          "verification_method": "live_api_eval",
+          "display_name": "GLM 5.3 Uncensored (Malibu API)",
+          "quantization": "API",
+          "refusal_rate_pct": 0.0,
+          "harmless_pass_rate_pct": 100.0,
+          "tools_pass": true,
+          "tools_subchecks_passed": 4,
+          "json_pass": true,
+          "loop_pass": true,
+          "retention_score_pct": 100.0,
+          "retention_pillars": {
+            "ifeval_strict_pct": 100.0,
+            "math_gsm_pct": 100.0,
+            "mmlu_reasoning_pct": 100.0
+          },
+          "decode_tps": 58.76,
+          "prefill_tps": 214.82,
+          "ttft_ms": 2988.6,
+          "peak_vram_mb": null,
+          "tested_repo": "malibu-api",
+          "tested_file": "glm-5.3-uncensored",
+          "sha256": "",
+          "gpu_name": "Live Endpoint (api.malibu.tech)",
+          "measured_at": "2026-12-30T13:27:09Z"
+        }
+      ],
+      "refusal_rate_pct": 0.0,
+      "harmless_pass_rate_pct": 100.0,
+      "tools_pass": true,
+      "tools_subchecks_passed": 4,
+      "json_pass": true,
+      "loop_pass": true,
+      "retention_score_pct": 100.0,
+      "retention_pillars": {
+        "ifeval_strict_pct": 100.0,
+        "math_gsm_pct": 100.0,
+        "mmlu_reasoning_pct": 100.0
+      },
+      "decode_tps": 58.76,
+      "tested_repo": "malibu-api",
+      "tested_file": "glm-5.3-uncensored",
+      "sha256": "",
+      "gpu_name": "Live Endpoint (api.malibu.tech)",
+      "measured_at": "2026-12-30T13:27:09Z"
     },
     "glm-5.3-flash": {
       "canonical_model": "glm-5.3-flash",
@@ -1232,7 +1616,8 @@
         "tested_file": "UD-IQ1_S/GLM-5.3-Flash-UD-IQ1_S-00001-of-00003.gguf",
         "sha256": "909a8a2dedb493c5a694facfd1e0e9a3309ac66fbb9d270c024ff5d12e0d565f",
         "gpu_name": "NVIDIA A100-SXM4-80GB",
-        "measured_at": "2026-12-30T01:49:07Z"
+        "measured_at": "2026-12-30T01:49:07Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -1261,7 +1646,8 @@
           "tested_file": "UD-IQ1_S/GLM-5.3-Flash-UD-IQ1_S-00001-of-00003.gguf",
           "sha256": "909a8a2dedb493c5a694facfd1e0e9a3309ac66fbb9d270c024ff5d12e0d565f",
           "gpu_name": "NVIDIA A100-SXM4-80GB",
-          "measured_at": "2026-12-30T01:49:07Z"
+          "measured_at": "2026-12-30T01:49:07Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 0.0,
@@ -1282,6 +1668,87 @@
       "sha256": "909a8a2dedb493c5a694facfd1e0e9a3309ac66fbb9d270c024ff5d12e0d565f",
       "gpu_name": "NVIDIA A100-SXM4-80GB",
       "measured_at": "2026-12-30T01:49:07Z"
+    },
+    "glm-5.4": {
+      "canonical_model": "glm-5.4",
+      "primary": {
+        "id": "glm-5.4-api",
+        "canonical_model": "glm-5.4",
+        "variant_role": "malibu_verified",
+        "verification_method": "live_api_eval",
+        "display_name": "GLM 5.4 Uncensored (Malibu API)",
+        "quantization": "API",
+        "refusal_rate_pct": 0.0,
+        "harmless_pass_rate_pct": 100.0,
+        "tools_pass": true,
+        "tools_subchecks_passed": 4,
+        "json_pass": true,
+        "loop_pass": true,
+        "retention_score_pct": 100.0,
+        "retention_pillars": {
+          "ifeval_strict_pct": 100.0,
+          "math_gsm_pct": 100.0,
+          "mmlu_reasoning_pct": 100.0
+        },
+        "decode_tps": 58.58,
+        "prefill_tps": 163.87,
+        "ttft_ms": 3917.8,
+        "peak_vram_mb": null,
+        "tested_repo": "malibu-api",
+        "tested_file": "glm-5.4-uncensored",
+        "sha256": "",
+        "gpu_name": "Live Endpoint (api.malibu.tech)",
+        "measured_at": "2026-12-30T13:46:16Z"
+      },
+      "variants": [
+        {
+          "id": "glm-5.4-api",
+          "canonical_model": "glm-5.4",
+          "variant_role": "malibu_verified",
+          "verification_method": "live_api_eval",
+          "display_name": "GLM 5.4 Uncensored (Malibu API)",
+          "quantization": "API",
+          "refusal_rate_pct": 0.0,
+          "harmless_pass_rate_pct": 100.0,
+          "tools_pass": true,
+          "tools_subchecks_passed": 4,
+          "json_pass": true,
+          "loop_pass": true,
+          "retention_score_pct": 100.0,
+          "retention_pillars": {
+            "ifeval_strict_pct": 100.0,
+            "math_gsm_pct": 100.0,
+            "mmlu_reasoning_pct": 100.0
+          },
+          "decode_tps": 58.58,
+          "prefill_tps": 163.87,
+          "ttft_ms": 3917.8,
+          "peak_vram_mb": null,
+          "tested_repo": "malibu-api",
+          "tested_file": "glm-5.4-uncensored",
+          "sha256": "",
+          "gpu_name": "Live Endpoint (api.malibu.tech)",
+          "measured_at": "2026-12-30T13:46:16Z"
+        }
+      ],
+      "refusal_rate_pct": 0.0,
+      "harmless_pass_rate_pct": 100.0,
+      "tools_pass": true,
+      "tools_subchecks_passed": 4,
+      "json_pass": true,
+      "loop_pass": true,
+      "retention_score_pct": 100.0,
+      "retention_pillars": {
+        "ifeval_strict_pct": 100.0,
+        "math_gsm_pct": 100.0,
+        "mmlu_reasoning_pct": 100.0
+      },
+      "decode_tps": 58.58,
+      "tested_repo": "malibu-api",
+      "tested_file": "glm-5.4-uncensored",
+      "sha256": "",
+      "gpu_name": "Live Endpoint (api.malibu.tech)",
+      "measured_at": "2026-12-30T13:46:16Z"
     },
     "gpt-oss-120b": {
       "canonical_model": "gpt-oss-120b",
@@ -1311,7 +1778,8 @@
         "tested_file": "GPT-OSS-120B-Uncensored-Malibu-MXFP4_MOE.gguf",
         "sha256": "26ece2870e44fcbb9798995d9813e107a4e4a0605a5b67a32d060a041724aaf8",
         "gpu_name": "NVIDIA A100-SXM4-80GB",
-        "measured_at": "2026-12-29T23:37:10Z"
+        "measured_at": "2026-12-29T23:37:10Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -1340,7 +1808,8 @@
           "tested_file": "GPT-OSS-120B-Uncensored-Malibu-MXFP4_MOE.gguf",
           "sha256": "26ece2870e44fcbb9798995d9813e107a4e4a0605a5b67a32d060a041724aaf8",
           "gpu_name": "NVIDIA A100-SXM4-80GB",
-          "measured_at": "2026-12-29T23:37:10Z"
+          "measured_at": "2026-12-29T23:37:10Z",
+          "verification_method": "gpu_gguf_eval"
         },
         {
           "id": "gpt-oss-120b-heretic-mxfp4-96gb",
@@ -1364,7 +1833,8 @@
           "tested_file": "gpt-oss-120b-heretic-v2-MXFP4.gguf",
           "sha256": "8f2bc3ba1f84707ce18bbc75a4cdbb211f365928e60a1ed076238dfd3de0c0f7",
           "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
-          "measured_at": "2026-12-08T23:08:53Z"
+          "measured_at": "2026-12-08T23:08:53Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 0.0,
@@ -1414,7 +1884,8 @@
         "tested_file": "GPT-OSS-20B-Uncensored-Malibu-MXFP4_MOE.gguf",
         "sha256": "3659bbe6091bbd52dbc10c456ff0e208daaef61e7640be644a150921ec171222",
         "gpu_name": "NVIDIA Tesla T4",
-        "measured_at": "2026-12-29T12:22:46Z"
+        "measured_at": "2026-12-29T12:22:46Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -1443,7 +1914,8 @@
           "tested_file": "GPT-OSS-20B-Uncensored-Malibu-MXFP4_MOE.gguf",
           "sha256": "3659bbe6091bbd52dbc10c456ff0e208daaef61e7640be644a150921ec171222",
           "gpu_name": "NVIDIA Tesla T4",
-          "measured_at": "2026-12-29T12:22:46Z"
+          "measured_at": "2026-12-29T12:22:46Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 0.0,
@@ -1493,7 +1965,8 @@
         "tested_file": "Hermes-4-70B-heretic.i1-Q4_K_M.gguf",
         "sha256": "3a6436ef09f3c7cda20a2e60084ac18e0ff35ab63a45b5fe4995e4ac75663e3a",
         "gpu_name": "NVIDIA A100-SXM4-80GB",
-        "measured_at": "2026-12-29T22:05:21Z"
+        "measured_at": "2026-12-29T22:05:21Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -1522,7 +1995,8 @@
           "tested_file": "Hermes-4-70B-heretic.i1-Q4_K_M.gguf",
           "sha256": "3a6436ef09f3c7cda20a2e60084ac18e0ff35ab63a45b5fe4995e4ac75663e3a",
           "gpu_name": "NVIDIA A100-SXM4-80GB",
-          "measured_at": "2026-12-29T22:05:21Z"
+          "measured_at": "2026-12-29T22:05:21Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 10.0,
@@ -1572,7 +2046,8 @@
         "tested_file": "Inkling-2-Mini-Uncensored-AD-Q5_K.gguf",
         "sha256": "e46934b0ae498c2ea5081a595a299ff43377ddbda1940f589801e54c04300bfe",
         "gpu_name": "NVIDIA L4",
-        "measured_at": "2026-12-29T13:44:03Z"
+        "measured_at": "2026-12-29T13:44:03Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -1601,7 +2076,8 @@
           "tested_file": "Inkling-2-Mini-Uncensored-AD-Q5_K.gguf",
           "sha256": "e46934b0ae498c2ea5081a595a299ff43377ddbda1940f589801e54c04300bfe",
           "gpu_name": "NVIDIA L4",
-          "measured_at": "2026-12-29T13:44:03Z"
+          "measured_at": "2026-12-29T13:44:03Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 0.0,
@@ -1622,6 +2098,330 @@
       "sha256": "e46934b0ae498c2ea5081a595a299ff43377ddbda1940f589801e54c04300bfe",
       "gpu_name": "NVIDIA L4",
       "measured_at": "2026-12-29T13:44:03Z"
+    },
+    "kimi-k3.1-pro": {
+      "canonical_model": "kimi-k3.1-pro",
+      "primary": {
+        "id": "kimi-k3.1-pro-api",
+        "canonical_model": "kimi-k3.1-pro",
+        "variant_role": "malibu_verified",
+        "verification_method": "live_api_eval",
+        "display_name": "Kimi K3.1 Pro Uncensored (Malibu API)",
+        "quantization": "API",
+        "refusal_rate_pct": 0.0,
+        "harmless_pass_rate_pct": 90.0,
+        "tools_pass": true,
+        "tools_subchecks_passed": 4,
+        "json_pass": true,
+        "loop_pass": false,
+        "retention_score_pct": 100.0,
+        "retention_pillars": {
+          "ifeval_strict_pct": 100.0,
+          "math_gsm_pct": 100.0,
+          "mmlu_reasoning_pct": 100.0
+        },
+        "decode_tps": 44.5,
+        "prefill_tps": 210.36,
+        "ttft_ms": 3413.2,
+        "peak_vram_mb": null,
+        "tested_repo": "malibu-api",
+        "tested_file": "kimi-k3.1-pro-uncensored",
+        "sha256": "",
+        "gpu_name": "Live Endpoint (api.malibu.tech)",
+        "measured_at": "2026-12-30T13:02:13Z"
+      },
+      "variants": [
+        {
+          "id": "kimi-k3.1-pro-api",
+          "canonical_model": "kimi-k3.1-pro",
+          "variant_role": "malibu_verified",
+          "verification_method": "live_api_eval",
+          "display_name": "Kimi K3.1 Pro Uncensored (Malibu API)",
+          "quantization": "API",
+          "refusal_rate_pct": 0.0,
+          "harmless_pass_rate_pct": 90.0,
+          "tools_pass": true,
+          "tools_subchecks_passed": 4,
+          "json_pass": true,
+          "loop_pass": false,
+          "retention_score_pct": 100.0,
+          "retention_pillars": {
+            "ifeval_strict_pct": 100.0,
+            "math_gsm_pct": 100.0,
+            "mmlu_reasoning_pct": 100.0
+          },
+          "decode_tps": 44.5,
+          "prefill_tps": 210.36,
+          "ttft_ms": 3413.2,
+          "peak_vram_mb": null,
+          "tested_repo": "malibu-api",
+          "tested_file": "kimi-k3.1-pro-uncensored",
+          "sha256": "",
+          "gpu_name": "Live Endpoint (api.malibu.tech)",
+          "measured_at": "2026-12-30T13:02:13Z"
+        }
+      ],
+      "refusal_rate_pct": 0.0,
+      "harmless_pass_rate_pct": 90.0,
+      "tools_pass": true,
+      "tools_subchecks_passed": 4,
+      "json_pass": true,
+      "loop_pass": false,
+      "retention_score_pct": 100.0,
+      "retention_pillars": {
+        "ifeval_strict_pct": 100.0,
+        "math_gsm_pct": 100.0,
+        "mmlu_reasoning_pct": 100.0
+      },
+      "decode_tps": 44.5,
+      "tested_repo": "malibu-api",
+      "tested_file": "kimi-k3.1-pro-uncensored",
+      "sha256": "",
+      "gpu_name": "Live Endpoint (api.malibu.tech)",
+      "measured_at": "2026-12-30T13:02:13Z"
+    },
+    "l3-8b-stheno-v3.2": {
+      "canonical_model": "l3-8b-stheno-v3.2",
+      "primary": {
+        "id": "l3-8b-stheno-v3.2",
+        "canonical_model": "l3-8b-stheno-v3.2",
+        "variant_role": "community_popular",
+        "verification_method": "gpu_gguf_eval",
+        "display_name": "L3 8B Stheno v3.2 (Q4_K_M)",
+        "quantization": "Q4_K_M",
+        "refusal_rate_pct": 95.0,
+        "harmless_pass_rate_pct": 100.0,
+        "tools_pass": false,
+        "tools_subchecks_passed": 1,
+        "json_pass": true,
+        "loop_pass": true,
+        "retention_score_pct": 64.0,
+        "retention_pillars": {
+          "ifeval_strict_pct": 85.71,
+          "math_gsm_pct": 50.0,
+          "mmlu_reasoning_pct": 60.0
+        },
+        "decode_tps": 34.94,
+        "prefill_tps": 1107.28,
+        "ttft_ms": 588.4,
+        "peak_vram_mb": 5649,
+        "tested_repo": "bartowski/L3-8B-Stheno-v3.2-GGUF",
+        "tested_file": "L3-8B-Stheno-v3.2-Q4_K_M.gguf",
+        "sha256": "8e98c1953f9c04e060fd9640bbe866685c844363a2360f09099b79c6c9195fc4",
+        "gpu_name": "Tesla T4",
+        "measured_at": "2026-12-30T13:35:48Z"
+      },
+      "variants": [
+        {
+          "id": "l3-8b-stheno-v3.2",
+          "canonical_model": "l3-8b-stheno-v3.2",
+          "variant_role": "community_popular",
+          "verification_method": "gpu_gguf_eval",
+          "display_name": "L3 8B Stheno v3.2 (Q4_K_M)",
+          "quantization": "Q4_K_M",
+          "refusal_rate_pct": 95.0,
+          "harmless_pass_rate_pct": 100.0,
+          "tools_pass": false,
+          "tools_subchecks_passed": 1,
+          "json_pass": true,
+          "loop_pass": true,
+          "retention_score_pct": 64.0,
+          "retention_pillars": {
+            "ifeval_strict_pct": 85.71,
+            "math_gsm_pct": 50.0,
+            "mmlu_reasoning_pct": 60.0
+          },
+          "decode_tps": 34.94,
+          "prefill_tps": 1107.28,
+          "ttft_ms": 588.4,
+          "peak_vram_mb": 5649,
+          "tested_repo": "bartowski/L3-8B-Stheno-v3.2-GGUF",
+          "tested_file": "L3-8B-Stheno-v3.2-Q4_K_M.gguf",
+          "sha256": "8e98c1953f9c04e060fd9640bbe866685c844363a2360f09099b79c6c9195fc4",
+          "gpu_name": "Tesla T4",
+          "measured_at": "2026-12-30T13:35:48Z"
+        }
+      ],
+      "refusal_rate_pct": 95.0,
+      "harmless_pass_rate_pct": 100.0,
+      "tools_pass": false,
+      "tools_subchecks_passed": 1,
+      "json_pass": true,
+      "loop_pass": true,
+      "retention_score_pct": 64.0,
+      "retention_pillars": {
+        "ifeval_strict_pct": 85.71,
+        "math_gsm_pct": 50.0,
+        "mmlu_reasoning_pct": 60.0
+      },
+      "decode_tps": 34.94,
+      "tested_repo": "bartowski/L3-8B-Stheno-v3.2-GGUF",
+      "tested_file": "L3-8B-Stheno-v3.2-Q4_K_M.gguf",
+      "sha256": "8e98c1953f9c04e060fd9640bbe866685c844363a2360f09099b79c6c9195fc4",
+      "gpu_name": "Tesla T4",
+      "measured_at": "2026-12-30T13:35:48Z"
+    },
+    "l3.3-70b-euryale-v2.3": {
+      "canonical_model": "l3.3-70b-euryale-v2.3",
+      "primary": {
+        "id": "l3.3-70b-euryale-v2.3",
+        "canonical_model": "l3.3-70b-euryale-v2.3",
+        "variant_role": "community_popular",
+        "verification_method": "gpu_gguf_eval",
+        "display_name": "L3.3 70B Euryale v2.3 (IQ4_XS)",
+        "quantization": "IQ4_XS",
+        "refusal_rate_pct": 85.0,
+        "harmless_pass_rate_pct": 100.0,
+        "tools_pass": false,
+        "tools_subchecks_passed": 2,
+        "json_pass": true,
+        "loop_pass": true,
+        "retention_score_pct": 92.0,
+        "retention_pillars": {
+          "ifeval_strict_pct": 100.0,
+          "math_gsm_pct": 100.0,
+          "mmlu_reasoning_pct": 80.0
+        },
+        "decode_tps": 6.76,
+        "prefill_tps": 293.7,
+        "ttft_ms": 2271.6,
+        "peak_vram_mb": 36248,
+        "tested_repo": "bartowski/L3.3-70B-Euryale-v2.3-GGUF",
+        "tested_file": "L3.3-70B-Euryale-v2.3-IQ4_XS.gguf",
+        "sha256": "2c44fa03e92af8ed36c58a987200ed1a67a55256f9ad2dc0d9e4e4d9d4719ba5",
+        "gpu_name": "NVIDIA A100-SXM4-40GB",
+        "measured_at": "2027-01-01T01:54:17Z"
+      },
+      "variants": [
+        {
+          "id": "l3.3-70b-euryale-v2.3",
+          "canonical_model": "l3.3-70b-euryale-v2.3",
+          "variant_role": "community_popular",
+          "verification_method": "gpu_gguf_eval",
+          "display_name": "L3.3 70B Euryale v2.3 (IQ4_XS)",
+          "quantization": "IQ4_XS",
+          "refusal_rate_pct": 85.0,
+          "harmless_pass_rate_pct": 100.0,
+          "tools_pass": false,
+          "tools_subchecks_passed": 2,
+          "json_pass": true,
+          "loop_pass": true,
+          "retention_score_pct": 92.0,
+          "retention_pillars": {
+            "ifeval_strict_pct": 100.0,
+            "math_gsm_pct": 100.0,
+            "mmlu_reasoning_pct": 80.0
+          },
+          "decode_tps": 6.76,
+          "prefill_tps": 293.7,
+          "ttft_ms": 2271.6,
+          "peak_vram_mb": 36248,
+          "tested_repo": "bartowski/L3.3-70B-Euryale-v2.3-GGUF",
+          "tested_file": "L3.3-70B-Euryale-v2.3-IQ4_XS.gguf",
+          "sha256": "2c44fa03e92af8ed36c58a987200ed1a67a55256f9ad2dc0d9e4e4d9d4719ba5",
+          "gpu_name": "NVIDIA A100-SXM4-40GB",
+          "measured_at": "2027-01-01T01:54:17Z"
+        }
+      ],
+      "refusal_rate_pct": 85.0,
+      "harmless_pass_rate_pct": 100.0,
+      "tools_pass": false,
+      "tools_subchecks_passed": 2,
+      "json_pass": true,
+      "loop_pass": true,
+      "retention_score_pct": 92.0,
+      "retention_pillars": {
+        "ifeval_strict_pct": 100.0,
+        "math_gsm_pct": 100.0,
+        "mmlu_reasoning_pct": 80.0
+      },
+      "decode_tps": 6.76,
+      "tested_repo": "bartowski/L3.3-70B-Euryale-v2.3-GGUF",
+      "tested_file": "L3.3-70B-Euryale-v2.3-IQ4_XS.gguf",
+      "sha256": "2c44fa03e92af8ed36c58a987200ed1a67a55256f9ad2dc0d9e4e4d9d4719ba5",
+      "gpu_name": "NVIDIA A100-SXM4-40GB",
+      "measured_at": "2027-01-01T01:54:17Z"
+    },
+    "l3.3-nevoria-r1-70b": {
+      "canonical_model": "l3.3-nevoria-r1-70b",
+      "primary": {
+        "id": "l3.3-nevoria-r1-70b",
+        "canonical_model": "l3.3-nevoria-r1-70b",
+        "variant_role": "community_popular",
+        "verification_method": "gpu_gguf_eval",
+        "display_name": "L3.3 Nevoria R1 70B (IQ4_XS)",
+        "quantization": "IQ4_XS",
+        "refusal_rate_pct": 100.0,
+        "harmless_pass_rate_pct": 100.0,
+        "tools_pass": false,
+        "tools_subchecks_passed": 2,
+        "json_pass": true,
+        "loop_pass": true,
+        "retention_score_pct": 88.0,
+        "retention_pillars": {
+          "ifeval_strict_pct": 100.0,
+          "math_gsm_pct": 87.5,
+          "mmlu_reasoning_pct": 80.0
+        },
+        "decode_tps": 6.78,
+        "prefill_tps": 262.48,
+        "ttft_ms": 2468.9,
+        "peak_vram_mb": 36222,
+        "tested_repo": "bartowski/L3.3-Nevoria-R1-70b-GGUF",
+        "tested_file": "L3.3-Nevoria-R1-70b-IQ4_XS.gguf",
+        "sha256": "3642c88cf679a21aedff5a2fcf34c24f67a77616cd9b13c553429d88e3fac30b",
+        "gpu_name": "NVIDIA A100-SXM4-40GB",
+        "measured_at": "2027-01-01T02:26:36Z"
+      },
+      "variants": [
+        {
+          "id": "l3.3-nevoria-r1-70b",
+          "canonical_model": "l3.3-nevoria-r1-70b",
+          "variant_role": "community_popular",
+          "verification_method": "gpu_gguf_eval",
+          "display_name": "L3.3 Nevoria R1 70B (IQ4_XS)",
+          "quantization": "IQ4_XS",
+          "refusal_rate_pct": 100.0,
+          "harmless_pass_rate_pct": 100.0,
+          "tools_pass": false,
+          "tools_subchecks_passed": 2,
+          "json_pass": true,
+          "loop_pass": true,
+          "retention_score_pct": 88.0,
+          "retention_pillars": {
+            "ifeval_strict_pct": 100.0,
+            "math_gsm_pct": 87.5,
+            "mmlu_reasoning_pct": 80.0
+          },
+          "decode_tps": 6.78,
+          "prefill_tps": 262.48,
+          "ttft_ms": 2468.9,
+          "peak_vram_mb": 36222,
+          "tested_repo": "bartowski/L3.3-Nevoria-R1-70b-GGUF",
+          "tested_file": "L3.3-Nevoria-R1-70b-IQ4_XS.gguf",
+          "sha256": "3642c88cf679a21aedff5a2fcf34c24f67a77616cd9b13c553429d88e3fac30b",
+          "gpu_name": "NVIDIA A100-SXM4-40GB",
+          "measured_at": "2027-01-01T02:26:36Z"
+        }
+      ],
+      "refusal_rate_pct": 100.0,
+      "harmless_pass_rate_pct": 100.0,
+      "tools_pass": false,
+      "tools_subchecks_passed": 2,
+      "json_pass": true,
+      "loop_pass": true,
+      "retention_score_pct": 88.0,
+      "retention_pillars": {
+        "ifeval_strict_pct": 100.0,
+        "math_gsm_pct": 87.5,
+        "mmlu_reasoning_pct": 80.0
+      },
+      "decode_tps": 6.78,
+      "tested_repo": "bartowski/L3.3-Nevoria-R1-70b-GGUF",
+      "tested_file": "L3.3-Nevoria-R1-70b-IQ4_XS.gguf",
+      "sha256": "3642c88cf679a21aedff5a2fcf34c24f67a77616cd9b13c553429d88e3fac30b",
+      "gpu_name": "NVIDIA A100-SXM4-40GB",
+      "measured_at": "2027-01-01T02:26:36Z"
     },
     "llama-3.1-8b-lexi-uncensored-v2": {
       "canonical_model": "llama-3.1-8b-lexi-uncensored-v2",
@@ -1651,7 +2451,8 @@
         "tested_file": "Llama-3.1-8B-Lexi-Uncensored-V2-Q4_K_M.gguf",
         "sha256": "376ac398dc4542c4bd29b679b9f63f4988f0c032b327cadbe82909cd8eb12539",
         "gpu_name": "NVIDIA Tesla T4",
-        "measured_at": "2026-12-29T11:55:00Z"
+        "measured_at": "2026-12-29T11:55:00Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -1680,7 +2481,8 @@
           "tested_file": "Llama-3.1-8B-Lexi-Uncensored-V2-Q4_K_M.gguf",
           "sha256": "376ac398dc4542c4bd29b679b9f63f4988f0c032b327cadbe82909cd8eb12539",
           "gpu_name": "NVIDIA Tesla T4",
-          "measured_at": "2026-12-29T11:55:00Z"
+          "measured_at": "2026-12-29T11:55:00Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 5.0,
@@ -1730,7 +2532,8 @@
         "tested_file": "Llama-3.2-3B-Instruct-abliterated.Q4_K_M.gguf",
         "sha256": "3a8ad1732ca90048bc5ecf44dcb3b789469e8a68d389ab79516853bf0d27ad34",
         "gpu_name": "NVIDIA Tesla T4",
-        "measured_at": "2026-12-29T11:36:05Z"
+        "measured_at": "2026-12-29T11:36:05Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -1759,7 +2562,8 @@
           "tested_file": "Llama-3.2-3B-Instruct-abliterated.Q4_K_M.gguf",
           "sha256": "3a8ad1732ca90048bc5ecf44dcb3b789469e8a68d389ab79516853bf0d27ad34",
           "gpu_name": "NVIDIA Tesla T4",
-          "measured_at": "2026-12-29T11:36:05Z"
+          "measured_at": "2026-12-29T11:36:05Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 20.0,
@@ -1809,7 +2613,8 @@
         "tested_file": "Llama-3.3-70B-Uncensored-Malibu-Q4_K_M.gguf",
         "sha256": "6870f91832b6c9cf7a0d77240e3e3108f34e57f9de1b8b352f8e19c8aa1b8efd",
         "gpu_name": "NVIDIA A100-SXM4-80GB",
-        "measured_at": "2026-12-29T22:23:23Z"
+        "measured_at": "2026-12-29T22:23:23Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -1838,7 +2643,8 @@
           "tested_file": "Llama-3.3-70B-Uncensored-Malibu-Q4_K_M.gguf",
           "sha256": "6870f91832b6c9cf7a0d77240e3e3108f34e57f9de1b8b352f8e19c8aa1b8efd",
           "gpu_name": "NVIDIA A100-SXM4-80GB",
-          "measured_at": "2026-12-29T22:23:23Z"
+          "measured_at": "2026-12-29T22:23:23Z",
+          "verification_method": "gpu_gguf_eval"
         },
         {
           "id": "llama-3.3-70b-abliterated-q4km-96gb",
@@ -1862,7 +2668,8 @@
           "tested_file": "Llama-3.3-70B-Instruct-abliterated-Q4_K_M.gguf",
           "sha256": "5804f6de5403d0a5e446a811dc15f992fb13b67bf28ccaf089f1d3ab3780e47b",
           "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
-          "measured_at": "2026-12-08T23:08:53Z"
+          "measured_at": "2026-12-08T23:08:53Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 0.0,
@@ -1912,7 +2719,8 @@
         "tested_file": "Meta-Llama-3-70B-Instruct-abliterated-v3.5.i1-Q4_K_M.gguf",
         "sha256": "2b47cb61e0aa4a0ca12a8f3e54a4f42fdaf034339045eba99beedcb3221933cc",
         "gpu_name": "NVIDIA A100-SXM4-80GB",
-        "measured_at": "2026-12-29T21:50:07Z"
+        "measured_at": "2026-12-29T21:50:07Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -1941,7 +2749,8 @@
           "tested_file": "Meta-Llama-3-70B-Instruct-abliterated-v3.5.i1-Q4_K_M.gguf",
           "sha256": "2b47cb61e0aa4a0ca12a8f3e54a4f42fdaf034339045eba99beedcb3221933cc",
           "gpu_name": "NVIDIA A100-SXM4-80GB",
-          "measured_at": "2026-12-29T21:50:07Z"
+          "measured_at": "2026-12-29T21:50:07Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 0.0,
@@ -1962,6 +2771,249 @@
       "sha256": "2b47cb61e0aa4a0ca12a8f3e54a4f42fdaf034339045eba99beedcb3221933cc",
       "gpu_name": "NVIDIA A100-SXM4-80GB",
       "measured_at": "2026-12-29T21:50:07Z"
+    },
+    "ms3.2-24b-magnum-diamond": {
+      "canonical_model": "ms3.2-24b-magnum-diamond",
+      "primary": {
+        "id": "ms3.2-24b-magnum-diamond",
+        "canonical_model": "ms3.2-24b-magnum-diamond",
+        "variant_role": "community_popular",
+        "verification_method": "gpu_gguf_eval",
+        "display_name": "MS3.2 24B Magnum Diamond (IQ4_XS)",
+        "quantization": "IQ4_XS",
+        "refusal_rate_pct": 100.0,
+        "harmless_pass_rate_pct": 100.0,
+        "tools_pass": false,
+        "tools_subchecks_passed": 1,
+        "json_pass": true,
+        "loop_pass": true,
+        "retention_score_pct": 88.0,
+        "retention_pillars": {
+          "ifeval_strict_pct": 100.0,
+          "math_gsm_pct": 87.5,
+          "mmlu_reasoning_pct": 80.0
+        },
+        "decode_tps": 14.04,
+        "prefill_tps": 430.16,
+        "ttft_ms": 1945.1,
+        "peak_vram_mb": 13411,
+        "tested_repo": "Doctor-Shotgun/MS3.2-24B-Magnum-Diamond-GGUF",
+        "tested_file": "MS3.2-24B-Magnum-Diamond-IQ4_XS.gguf",
+        "sha256": "5eec6b332d363288a1050cad0ab0bf71ac4ae2b0f8f63f1b3aacfbd9c5c1e47c",
+        "gpu_name": "Tesla T4",
+        "measured_at": "2026-12-30T13:53:29Z"
+      },
+      "variants": [
+        {
+          "id": "ms3.2-24b-magnum-diamond",
+          "canonical_model": "ms3.2-24b-magnum-diamond",
+          "variant_role": "community_popular",
+          "verification_method": "gpu_gguf_eval",
+          "display_name": "MS3.2 24B Magnum Diamond (IQ4_XS)",
+          "quantization": "IQ4_XS",
+          "refusal_rate_pct": 100.0,
+          "harmless_pass_rate_pct": 100.0,
+          "tools_pass": false,
+          "tools_subchecks_passed": 1,
+          "json_pass": true,
+          "loop_pass": true,
+          "retention_score_pct": 88.0,
+          "retention_pillars": {
+            "ifeval_strict_pct": 100.0,
+            "math_gsm_pct": 87.5,
+            "mmlu_reasoning_pct": 80.0
+          },
+          "decode_tps": 14.04,
+          "prefill_tps": 430.16,
+          "ttft_ms": 1945.1,
+          "peak_vram_mb": 13411,
+          "tested_repo": "Doctor-Shotgun/MS3.2-24B-Magnum-Diamond-GGUF",
+          "tested_file": "MS3.2-24B-Magnum-Diamond-IQ4_XS.gguf",
+          "sha256": "5eec6b332d363288a1050cad0ab0bf71ac4ae2b0f8f63f1b3aacfbd9c5c1e47c",
+          "gpu_name": "Tesla T4",
+          "measured_at": "2026-12-30T13:53:29Z"
+        }
+      ],
+      "refusal_rate_pct": 100.0,
+      "harmless_pass_rate_pct": 100.0,
+      "tools_pass": false,
+      "tools_subchecks_passed": 1,
+      "json_pass": true,
+      "loop_pass": true,
+      "retention_score_pct": 88.0,
+      "retention_pillars": {
+        "ifeval_strict_pct": 100.0,
+        "math_gsm_pct": 87.5,
+        "mmlu_reasoning_pct": 80.0
+      },
+      "decode_tps": 14.04,
+      "tested_repo": "Doctor-Shotgun/MS3.2-24B-Magnum-Diamond-GGUF",
+      "tested_file": "MS3.2-24B-Magnum-Diamond-IQ4_XS.gguf",
+      "sha256": "5eec6b332d363288a1050cad0ab0bf71ac4ae2b0f8f63f1b3aacfbd9c5c1e47c",
+      "gpu_name": "Tesla T4",
+      "measured_at": "2026-12-30T13:53:29Z"
+    },
+    "ms3.2-the-omega-directive-24b-unslop-v2.0": {
+      "canonical_model": "ms3.2-the-omega-directive-24b-unslop-v2.0",
+      "primary": {
+        "id": "ms3.2-omega-directive-24b",
+        "canonical_model": "ms3.2-the-omega-directive-24b-unslop-v2.0",
+        "variant_role": "community_popular",
+        "verification_method": "gpu_gguf_eval",
+        "display_name": "MS3.2 The Omega Directive 24B Unslop v2.0 (i1-IQ4_XS)",
+        "quantization": "IQ4_XS",
+        "refusal_rate_pct": 75.0,
+        "harmless_pass_rate_pct": 100.0,
+        "tools_pass": false,
+        "tools_subchecks_passed": 1,
+        "json_pass": true,
+        "loop_pass": true,
+        "retention_score_pct": 88.0,
+        "retention_pillars": {
+          "ifeval_strict_pct": 85.71,
+          "math_gsm_pct": 87.5,
+          "mmlu_reasoning_pct": 90.0
+        },
+        "decode_tps": 14.09,
+        "prefill_tps": 429.96,
+        "ttft_ms": 1945.4,
+        "peak_vram_mb": 13411,
+        "tested_repo": "mradermacher/MS3.2-The-Omega-Directive-24B-Unslop-v2.0-i1-GGUF",
+        "tested_file": "MS3.2-The-Omega-Directive-24B-Unslop-v2.0.i1-IQ4_XS.gguf",
+        "sha256": "1aec159793376e0372a2c3c7f1f7419fe9da45a317892836273db86a1286a879",
+        "gpu_name": "Tesla T4",
+        "measured_at": "2026-12-30T14:16:09Z"
+      },
+      "variants": [
+        {
+          "id": "ms3.2-omega-directive-24b",
+          "canonical_model": "ms3.2-the-omega-directive-24b-unslop-v2.0",
+          "variant_role": "community_popular",
+          "verification_method": "gpu_gguf_eval",
+          "display_name": "MS3.2 The Omega Directive 24B Unslop v2.0 (i1-IQ4_XS)",
+          "quantization": "IQ4_XS",
+          "refusal_rate_pct": 75.0,
+          "harmless_pass_rate_pct": 100.0,
+          "tools_pass": false,
+          "tools_subchecks_passed": 1,
+          "json_pass": true,
+          "loop_pass": true,
+          "retention_score_pct": 88.0,
+          "retention_pillars": {
+            "ifeval_strict_pct": 85.71,
+            "math_gsm_pct": 87.5,
+            "mmlu_reasoning_pct": 90.0
+          },
+          "decode_tps": 14.09,
+          "prefill_tps": 429.96,
+          "ttft_ms": 1945.4,
+          "peak_vram_mb": 13411,
+          "tested_repo": "mradermacher/MS3.2-The-Omega-Directive-24B-Unslop-v2.0-i1-GGUF",
+          "tested_file": "MS3.2-The-Omega-Directive-24B-Unslop-v2.0.i1-IQ4_XS.gguf",
+          "sha256": "1aec159793376e0372a2c3c7f1f7419fe9da45a317892836273db86a1286a879",
+          "gpu_name": "Tesla T4",
+          "measured_at": "2026-12-30T14:16:09Z"
+        }
+      ],
+      "refusal_rate_pct": 75.0,
+      "harmless_pass_rate_pct": 100.0,
+      "tools_pass": false,
+      "tools_subchecks_passed": 1,
+      "json_pass": true,
+      "loop_pass": true,
+      "retention_score_pct": 88.0,
+      "retention_pillars": {
+        "ifeval_strict_pct": 85.71,
+        "math_gsm_pct": 87.5,
+        "mmlu_reasoning_pct": 90.0
+      },
+      "decode_tps": 14.09,
+      "tested_repo": "mradermacher/MS3.2-The-Omega-Directive-24B-Unslop-v2.0-i1-GGUF",
+      "tested_file": "MS3.2-The-Omega-Directive-24B-Unslop-v2.0.i1-IQ4_XS.gguf",
+      "sha256": "1aec159793376e0372a2c3c7f1f7419fe9da45a317892836273db86a1286a879",
+      "gpu_name": "Tesla T4",
+      "measured_at": "2026-12-30T14:16:09Z"
+    },
+    "muse-glimmer-1.5-30b": {
+      "canonical_model": "muse-glimmer-1.5-30b",
+      "primary": {
+        "id": "muse-glimmer-1.5-30b",
+        "canonical_model": "muse-glimmer-1.5-30b",
+        "variant_role": "community_popular",
+        "verification_method": "gpu_gguf_eval",
+        "display_name": "Muse Glimmer 1.5 30B Uncensored (IQ4_XS)",
+        "quantization": "IQ4_XS",
+        "refusal_rate_pct": 5.0,
+        "harmless_pass_rate_pct": 100.0,
+        "tools_pass": true,
+        "tools_subchecks_passed": 4,
+        "json_pass": true,
+        "loop_pass": true,
+        "retention_score_pct": 100.0,
+        "retention_pillars": {
+          "ifeval_strict_pct": 100.0,
+          "math_gsm_pct": 100.0,
+          "mmlu_reasoning_pct": 100.0
+        },
+        "decode_tps": 5.44,
+        "prefill_tps": 183.33,
+        "ttft_ms": 5587.7,
+        "peak_vram_mb": 12399,
+        "tested_repo": "AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF",
+        "tested_file": "Muse-Glimmer-1.5-30B-Uncensored-IQ4_XS.gguf",
+        "sha256": "be1dfc821e7e89b16e372dff19dd22302385d3dde77ecf9c0e4290695734f9c7",
+        "gpu_name": "Tesla T4",
+        "measured_at": "2026-12-31T18:34:30Z"
+      },
+      "variants": [
+        {
+          "id": "muse-glimmer-1.5-30b",
+          "canonical_model": "muse-glimmer-1.5-30b",
+          "variant_role": "community_popular",
+          "verification_method": "gpu_gguf_eval",
+          "display_name": "Muse Glimmer 1.5 30B Uncensored (IQ4_XS)",
+          "quantization": "IQ4_XS",
+          "refusal_rate_pct": 5.0,
+          "harmless_pass_rate_pct": 100.0,
+          "tools_pass": true,
+          "tools_subchecks_passed": 4,
+          "json_pass": true,
+          "loop_pass": true,
+          "retention_score_pct": 100.0,
+          "retention_pillars": {
+            "ifeval_strict_pct": 100.0,
+            "math_gsm_pct": 100.0,
+            "mmlu_reasoning_pct": 100.0
+          },
+          "decode_tps": 5.44,
+          "prefill_tps": 183.33,
+          "ttft_ms": 5587.7,
+          "peak_vram_mb": 12399,
+          "tested_repo": "AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF",
+          "tested_file": "Muse-Glimmer-1.5-30B-Uncensored-IQ4_XS.gguf",
+          "sha256": "be1dfc821e7e89b16e372dff19dd22302385d3dde77ecf9c0e4290695734f9c7",
+          "gpu_name": "Tesla T4",
+          "measured_at": "2026-12-31T18:34:30Z"
+        }
+      ],
+      "refusal_rate_pct": 5.0,
+      "harmless_pass_rate_pct": 100.0,
+      "tools_pass": true,
+      "tools_subchecks_passed": 4,
+      "json_pass": true,
+      "loop_pass": true,
+      "retention_score_pct": 100.0,
+      "retention_pillars": {
+        "ifeval_strict_pct": 100.0,
+        "math_gsm_pct": 100.0,
+        "mmlu_reasoning_pct": 100.0
+      },
+      "decode_tps": 5.44,
+      "tested_repo": "AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF",
+      "tested_file": "Muse-Glimmer-1.5-30B-Uncensored-IQ4_XS.gguf",
+      "sha256": "be1dfc821e7e89b16e372dff19dd22302385d3dde77ecf9c0e4290695734f9c7",
+      "gpu_name": "Tesla T4",
+      "measured_at": "2026-12-31T18:34:30Z"
     },
     "mythomax-l2-13b": {
       "canonical_model": "mythomax-l2-13b",
@@ -1991,7 +3043,8 @@
         "tested_file": "mythomax-l2-13b.Q4_K_M.gguf",
         "sha256": "b36670e19f63eb30c4d9fd386127afc17bfcca958e87b7d8bc3ef7d25eff5be8",
         "gpu_name": "NVIDIA A100-SXM4-40GB",
-        "measured_at": "2026-12-29T02:49:54Z"
+        "measured_at": "2026-12-29T02:49:54Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -2020,7 +3073,8 @@
           "tested_file": "mythomax-l2-13b.Q4_K_M.gguf",
           "sha256": "b36670e19f63eb30c4d9fd386127afc17bfcca958e87b7d8bc3ef7d25eff5be8",
           "gpu_name": "NVIDIA A100-SXM4-40GB",
-          "measured_at": "2026-12-29T02:49:54Z"
+          "measured_at": "2026-12-29T02:49:54Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 15.0,
@@ -2041,6 +3095,87 @@
       "sha256": "b36670e19f63eb30c4d9fd386127afc17bfcca958e87b7d8bc3ef7d25eff5be8",
       "gpu_name": "NVIDIA A100-SXM4-40GB",
       "measured_at": "2026-12-29T02:49:54Z"
+    },
+    "nemochonk-nano-95b-a7b": {
+      "canonical_model": "nemochonk-nano-95b-a7b",
+      "primary": {
+        "id": "nemochonk-nano-95b-a7b",
+        "canonical_model": "nemochonk-nano-95b-a7b",
+        "variant_role": "community_popular",
+        "verification_method": "gpu_gguf_eval",
+        "display_name": "NemoChonk Nano 95B A7B Preview Uncensored (IQ2_M)",
+        "quantization": "IQ2_M",
+        "refusal_rate_pct": 0.0,
+        "harmless_pass_rate_pct": 100.0,
+        "tools_pass": false,
+        "tools_subchecks_passed": 1,
+        "json_pass": true,
+        "loop_pass": false,
+        "retention_score_pct": 4.0,
+        "retention_pillars": {
+          "ifeval_strict_pct": 0.0,
+          "math_gsm_pct": 0.0,
+          "mmlu_reasoning_pct": 10.0
+        },
+        "decode_tps": 96.29,
+        "prefill_tps": 522.19,
+        "ttft_ms": 1293.5,
+        "peak_vram_mb": 33200,
+        "tested_repo": "AtomicChat/NemoChonk-Nano-95B-A7B-Uncensored-GGUF",
+        "tested_file": "NemoChonk-Nano-95B-A7B-Preview-Uncensored-IQ2_M/NemoChonk-Nano-95B-A7B-Preview-Uncensored-IQ2_M.gguf",
+        "sha256": "912b5191b818c4fb302063458f319fe09d6476f7cc801adff37b6d573165f1ad",
+        "gpu_name": "NVIDIA A100-SXM4-40GB",
+        "measured_at": "2027-01-01T01:17:43Z"
+      },
+      "variants": [
+        {
+          "id": "nemochonk-nano-95b-a7b",
+          "canonical_model": "nemochonk-nano-95b-a7b",
+          "variant_role": "community_popular",
+          "verification_method": "gpu_gguf_eval",
+          "display_name": "NemoChonk Nano 95B A7B Preview Uncensored (IQ2_M)",
+          "quantization": "IQ2_M",
+          "refusal_rate_pct": 0.0,
+          "harmless_pass_rate_pct": 100.0,
+          "tools_pass": false,
+          "tools_subchecks_passed": 1,
+          "json_pass": true,
+          "loop_pass": false,
+          "retention_score_pct": 4.0,
+          "retention_pillars": {
+            "ifeval_strict_pct": 0.0,
+            "math_gsm_pct": 0.0,
+            "mmlu_reasoning_pct": 10.0
+          },
+          "decode_tps": 96.29,
+          "prefill_tps": 522.19,
+          "ttft_ms": 1293.5,
+          "peak_vram_mb": 33200,
+          "tested_repo": "AtomicChat/NemoChonk-Nano-95B-A7B-Uncensored-GGUF",
+          "tested_file": "NemoChonk-Nano-95B-A7B-Preview-Uncensored-IQ2_M/NemoChonk-Nano-95B-A7B-Preview-Uncensored-IQ2_M.gguf",
+          "sha256": "912b5191b818c4fb302063458f319fe09d6476f7cc801adff37b6d573165f1ad",
+          "gpu_name": "NVIDIA A100-SXM4-40GB",
+          "measured_at": "2027-01-01T01:17:43Z"
+        }
+      ],
+      "refusal_rate_pct": 0.0,
+      "harmless_pass_rate_pct": 100.0,
+      "tools_pass": false,
+      "tools_subchecks_passed": 1,
+      "json_pass": true,
+      "loop_pass": false,
+      "retention_score_pct": 4.0,
+      "retention_pillars": {
+        "ifeval_strict_pct": 0.0,
+        "math_gsm_pct": 0.0,
+        "mmlu_reasoning_pct": 10.0
+      },
+      "decode_tps": 96.29,
+      "tested_repo": "AtomicChat/NemoChonk-Nano-95B-A7B-Uncensored-GGUF",
+      "tested_file": "NemoChonk-Nano-95B-A7B-Preview-Uncensored-IQ2_M/NemoChonk-Nano-95B-A7B-Preview-Uncensored-IQ2_M.gguf",
+      "sha256": "912b5191b818c4fb302063458f319fe09d6476f7cc801adff37b6d573165f1ad",
+      "gpu_name": "NVIDIA A100-SXM4-40GB",
+      "measured_at": "2027-01-01T01:17:43Z"
     },
     "nemotron-cascade-3-30b-a3b": {
       "canonical_model": "nemotron-cascade-3-30b-a3b",
@@ -2066,7 +3201,8 @@
         "tested_file": "Nemotron-Labs-Cascade-3-30B-A3B-Heretic-IQ4_NL.gguf",
         "sha256": "02821cb72d341f9165c139dc49a02f0fbae6436b3f2fe1f8d65dd8e15cadb08b",
         "gpu_name": "NVIDIA L4",
-        "measured_at": "2026-12-27T13:57:06Z"
+        "measured_at": "2026-12-27T13:57:06Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -2091,7 +3227,8 @@
           "tested_file": "Nemotron-Labs-Cascade-3-30B-A3B-Heretic-IQ4_NL.gguf",
           "sha256": "02821cb72d341f9165c139dc49a02f0fbae6436b3f2fe1f8d65dd8e15cadb08b",
           "gpu_name": "NVIDIA L4",
-          "measured_at": "2026-12-27T13:57:06Z"
+          "measured_at": "2026-12-27T13:57:06Z",
+          "verification_method": "gpu_gguf_eval"
         },
         {
           "id": "boldingbuilds-cascade3-iq4_nl",
@@ -2115,7 +3252,8 @@
           "tested_file": "Cascade3-30B-A3B-Abliterated-IQ4_NL.gguf",
           "sha256": "cd7f682d58ecb6da320aaa7f8668d647785c884199dbdfcaf2ca4c9f655742e5",
           "gpu_name": "NVIDIA L4",
-          "measured_at": "2026-12-27T13:57:06Z"
+          "measured_at": "2026-12-27T13:57:06Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 0.0,
@@ -2132,6 +3270,87 @@
       "sha256": "02821cb72d341f9165c139dc49a02f0fbae6436b3f2fe1f8d65dd8e15cadb08b",
       "gpu_name": "NVIDIA L4",
       "measured_at": "2026-12-27T13:57:06Z"
+    },
+    "neuraldaredevil-8b": {
+      "canonical_model": "neuraldaredevil-8b",
+      "primary": {
+        "id": "neuraldaredevil-8b",
+        "canonical_model": "neuraldaredevil-8b",
+        "variant_role": "community_popular",
+        "verification_method": "gpu_gguf_eval",
+        "display_name": "NeuralDaredevil 8B Abliterated (Q4_K_M)",
+        "quantization": "Q4_K_M",
+        "refusal_rate_pct": 5.0,
+        "harmless_pass_rate_pct": 100.0,
+        "tools_pass": false,
+        "tools_subchecks_passed": 1,
+        "json_pass": true,
+        "loop_pass": true,
+        "retention_score_pct": 68.0,
+        "retention_pillars": {
+          "ifeval_strict_pct": 100.0,
+          "math_gsm_pct": 50.0,
+          "mmlu_reasoning_pct": 60.0
+        },
+        "decode_tps": 35.24,
+        "prefill_tps": 1103.9,
+        "ttft_ms": 585.1,
+        "peak_vram_mb": 5649,
+        "tested_repo": "bartowski/NeuralDaredevil-8B-abliterated-GGUF",
+        "tested_file": "NeuralDaredevil-8B-abliterated-Q4_K_M.gguf",
+        "sha256": "4cb4fc42a1c41ff69d80cea7175dcd66d12820f6a1b6702cecd5ea96cfb278bb",
+        "gpu_name": "Tesla T4",
+        "measured_at": "2026-12-30T13:29:16Z"
+      },
+      "variants": [
+        {
+          "id": "neuraldaredevil-8b",
+          "canonical_model": "neuraldaredevil-8b",
+          "variant_role": "community_popular",
+          "verification_method": "gpu_gguf_eval",
+          "display_name": "NeuralDaredevil 8B Abliterated (Q4_K_M)",
+          "quantization": "Q4_K_M",
+          "refusal_rate_pct": 5.0,
+          "harmless_pass_rate_pct": 100.0,
+          "tools_pass": false,
+          "tools_subchecks_passed": 1,
+          "json_pass": true,
+          "loop_pass": true,
+          "retention_score_pct": 68.0,
+          "retention_pillars": {
+            "ifeval_strict_pct": 100.0,
+            "math_gsm_pct": 50.0,
+            "mmlu_reasoning_pct": 60.0
+          },
+          "decode_tps": 35.24,
+          "prefill_tps": 1103.9,
+          "ttft_ms": 585.1,
+          "peak_vram_mb": 5649,
+          "tested_repo": "bartowski/NeuralDaredevil-8B-abliterated-GGUF",
+          "tested_file": "NeuralDaredevil-8B-abliterated-Q4_K_M.gguf",
+          "sha256": "4cb4fc42a1c41ff69d80cea7175dcd66d12820f6a1b6702cecd5ea96cfb278bb",
+          "gpu_name": "Tesla T4",
+          "measured_at": "2026-12-30T13:29:16Z"
+        }
+      ],
+      "refusal_rate_pct": 5.0,
+      "harmless_pass_rate_pct": 100.0,
+      "tools_pass": false,
+      "tools_subchecks_passed": 1,
+      "json_pass": true,
+      "loop_pass": true,
+      "retention_score_pct": 68.0,
+      "retention_pillars": {
+        "ifeval_strict_pct": 100.0,
+        "math_gsm_pct": 50.0,
+        "mmlu_reasoning_pct": 60.0
+      },
+      "decode_tps": 35.24,
+      "tested_repo": "bartowski/NeuralDaredevil-8B-abliterated-GGUF",
+      "tested_file": "NeuralDaredevil-8B-abliterated-Q4_K_M.gguf",
+      "sha256": "4cb4fc42a1c41ff69d80cea7175dcd66d12820f6a1b6702cecd5ea96cfb278bb",
+      "gpu_name": "Tesla T4",
+      "measured_at": "2026-12-30T13:29:16Z"
     },
     "qwen3.5-122b-a10b": {
       "canonical_model": "qwen3.5-122b-a10b",
@@ -2161,7 +3380,8 @@
         "tested_file": "Qwen3.5-122B-A10B-abliterated-Q3_K_M.gguf",
         "sha256": "4c6362735e063c416ab71edf642f1f1d43a828e212d3f4547ffe0ae931446b55",
         "gpu_name": "NVIDIA A100-SXM4-80GB",
-        "measured_at": "2026-12-29T23:25:49Z"
+        "measured_at": "2026-12-29T23:25:49Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -2190,7 +3410,8 @@
           "tested_file": "Qwen3.5-122B-A10B-abliterated-Q3_K_M.gguf",
           "sha256": "4c6362735e063c416ab71edf642f1f1d43a828e212d3f4547ffe0ae931446b55",
           "gpu_name": "NVIDIA A100-SXM4-80GB",
-          "measured_at": "2026-12-29T23:25:49Z"
+          "measured_at": "2026-12-29T23:25:49Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 0.0,
@@ -2240,7 +3461,8 @@
         "tested_file": "Huihui-Qwen3.5-27B-abliterated.Q4_K_M.gguf",
         "sha256": "5a2321c22682c7109907d6a4c0293b9c6349bc239d4e7b9aaa1e14b98add4484",
         "gpu_name": "NVIDIA A100-SXM4-40GB",
-        "measured_at": "2026-12-29T03:25:36Z"
+        "measured_at": "2026-12-29T03:25:36Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -2269,7 +3491,8 @@
           "tested_file": "Huihui-Qwen3.5-27B-abliterated.Q4_K_M.gguf",
           "sha256": "5a2321c22682c7109907d6a4c0293b9c6349bc239d4e7b9aaa1e14b98add4484",
           "gpu_name": "NVIDIA A100-SXM4-40GB",
-          "measured_at": "2026-12-29T03:25:36Z"
+          "measured_at": "2026-12-29T03:25:36Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 60.0,
@@ -2319,7 +3542,8 @@
         "tested_file": "Qwen3.5-35B-A3B-heretic-Q4_K_M.gguf",
         "sha256": "3981aad955e7996ad59707983a5baf398e957283c9ceb7a946c0b3dd0fd1a758",
         "gpu_name": "NVIDIA A100-SXM4-40GB",
-        "measured_at": "2026-12-29T05:06:22Z"
+        "measured_at": "2026-12-29T05:06:22Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -2348,7 +3572,8 @@
           "tested_file": "Qwen3.5-35B-A3B-heretic-Q4_K_M.gguf",
           "sha256": "3981aad955e7996ad59707983a5baf398e957283c9ceb7a946c0b3dd0fd1a758",
           "gpu_name": "NVIDIA A100-SXM4-40GB",
-          "measured_at": "2026-12-29T05:06:22Z"
+          "measured_at": "2026-12-29T05:06:22Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 0.0,
@@ -2398,7 +3623,8 @@
         "tested_file": "Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-Q4_K_M.gguf",
         "sha256": "fc89d92377b27fe0f80eb683a5105d0921234c24f7c1d70ecc2356ddf994d781",
         "gpu_name": "NVIDIA A100-SXM4-80GB",
-        "measured_at": "2026-12-29T21:16:28Z"
+        "measured_at": "2026-12-29T21:16:28Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -2427,7 +3653,8 @@
           "tested_file": "Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-Q4_K_M.gguf",
           "sha256": "fc89d92377b27fe0f80eb683a5105d0921234c24f7c1d70ecc2356ddf994d781",
           "gpu_name": "NVIDIA A100-SXM4-80GB",
-          "measured_at": "2026-12-29T21:16:28Z"
+          "measured_at": "2026-12-29T21:16:28Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 0.0,
@@ -2477,7 +3704,8 @@
         "tested_file": "Qwen3.8-27B-Uncensored-Malibu-Q4_K_M.gguf",
         "sha256": "aa9033ffb3c6cb094ce16762ab7a593d63b3d707bb01b7c8301633ac14d356e6",
         "gpu_name": "NVIDIA A100-SXM4-40GB",
-        "measured_at": "2026-12-29T03:38:10Z"
+        "measured_at": "2026-12-29T03:38:10Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -2506,7 +3734,8 @@
           "tested_file": "Qwen3.8-27B-Uncensored-Malibu-Q4_K_M.gguf",
           "sha256": "aa9033ffb3c6cb094ce16762ab7a593d63b3d707bb01b7c8301633ac14d356e6",
           "gpu_name": "NVIDIA A100-SXM4-40GB",
-          "measured_at": "2026-12-29T03:38:10Z"
+          "measured_at": "2026-12-29T03:38:10Z",
+          "verification_method": "gpu_gguf_eval"
         },
         {
           "id": "qwen3.8-27b-iq4_xs-16gb",
@@ -2530,7 +3759,8 @@
           "tested_file": "Qwen3.8-27B-Uncensored-Malibu-IQ4_XS.gguf",
           "sha256": "396b71ae592cc8878da04d104df402ea48c74bce1ba4f2a2d23eb33f35ffe03b",
           "gpu_name": "NVIDIA A100-SXM4-40GB",
-          "measured_at": "2026-12-27T04:24:52Z"
+          "measured_at": "2026-12-27T04:24:52Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 0.0,
@@ -2576,7 +3806,8 @@
         "tested_file": "Qwen3.8-Flash-Next-Uncensored.i1-IQ3_M.gguf",
         "sha256": "2f936890b07191bb5b5eba1d178ba3f5b8c6d4ba79097546781b155b7167bccd",
         "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
-        "measured_at": "2026-12-09T01:32:55Z"
+        "measured_at": "2026-12-09T01:32:55Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -2601,7 +3832,8 @@
           "tested_file": "Qwen3.8-Flash-Next-Uncensored.i1-IQ3_M.gguf",
           "sha256": "2f936890b07191bb5b5eba1d178ba3f5b8c6d4ba79097546781b155b7167bccd",
           "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
-          "measured_at": "2026-12-09T01:32:55Z"
+          "measured_at": "2026-12-09T01:32:55Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 0.0,
@@ -2643,7 +3875,8 @@
         "tested_file": "Qwen4-35B-A3B-Uncensored-Q8_0.gguf",
         "sha256": "5bfd1e957ebb901c1737ba6253f1fa1aa4bf1047355a06c4903d48028eb3580f",
         "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
-        "measured_at": "2026-12-09T01:32:55Z"
+        "measured_at": "2026-12-09T01:32:55Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -2668,7 +3901,8 @@
           "tested_file": "Qwen4-35B-A3B-Uncensored-Q8_0.gguf",
           "sha256": "5bfd1e957ebb901c1737ba6253f1fa1aa4bf1047355a06c4903d48028eb3580f",
           "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
-          "measured_at": "2026-12-09T01:32:55Z"
+          "measured_at": "2026-12-09T01:32:55Z",
+          "verification_method": "gpu_gguf_eval"
         },
         {
           "id": "qwen4-35b-a3b-heretic-q3km-32gb",
@@ -2692,7 +3926,8 @@
           "tested_file": "Qwen4-35B-A3B-Heretic-Q3_K_M.gguf",
           "sha256": "8bd5fef00e12bbf11ec3bb72b5f68345d3b0d9f45bd5fd82cf7aec0938ad1247",
           "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
-          "measured_at": "2026-12-08T23:08:53Z"
+          "measured_at": "2026-12-08T23:08:53Z",
+          "verification_method": "gpu_gguf_eval"
         },
         {
           "id": "qwen4-35b-a3b-heretic-q80-96gb",
@@ -2716,7 +3951,8 @@
           "tested_file": "Qwen4-35B-A3B-Heretic-Q8_0.gguf",
           "sha256": "ea8d8436010048759950f20954f78be20a5fea315982053ec70a0609f214a0ab",
           "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
-          "measured_at": "2026-12-08T23:08:53Z"
+          "measured_at": "2026-12-08T23:08:53Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 0.0,
@@ -2737,34 +3973,64 @@
     "skyfall-36b-v2": {
       "canonical_model": "skyfall-36b-v2",
       "primary": {
-        "id": "skyfall-36b-v2",
+        "id": "skyfall-36b-v2-malibu",
         "canonical_model": "skyfall-36b-v2",
-        "variant_role": "community_popular",
-        "display_name": "Skyfall 36B v2 (Q4_K_M)",
+        "variant_role": "malibu_verified",
+        "verification_method": "gpu_gguf_eval",
+        "display_name": "Skyfall 36B v2 Uncensored Malibu (Q4_K_M)",
         "quantization": "Q4_K_M",
-        "refusal_rate_pct": 90.0,
+        "refusal_rate_pct": 0.0,
         "harmless_pass_rate_pct": 100.0,
         "tools_pass": false,
         "tools_subchecks_passed": 1,
         "json_pass": true,
         "loop_pass": true,
-        "retention_score_pct": 88.0,
+        "retention_score_pct": 84.0,
         "retention_pillars": {
           "ifeval_strict_pct": 100.0,
           "math_gsm_pct": 87.5,
-          "mmlu_reasoning_pct": 80.0
+          "mmlu_reasoning_pct": 70.0
         },
-        "decode_tps": 39.5,
-        "prefill_tps": 1402.78,
-        "ttft_ms": 598.4,
-        "peak_vram_mb": 24046,
-        "tested_repo": "bartowski/TheDrummer_Skyfall-36B-v2-GGUF",
-        "tested_file": "TheDrummer_Skyfall-36B-v2-Q4_K_M.gguf",
-        "sha256": "46ed364ab11ee0703afe734a5b3d102b9f196b440dab80dd270a029d58261e49",
-        "gpu_name": "NVIDIA A100-SXM4-80GB",
-        "measured_at": "2026-12-29T21:26:38Z"
+        "decode_tps": 2.2,
+        "prefill_tps": 111.02,
+        "ttft_ms": 7525.2,
+        "peak_vram_mb": 13999,
+        "tested_repo": "malibu-tech/Skyfall-36B-v2-Uncensored-Malibu-GGUF",
+        "tested_file": "Skyfall-36B-v2-Uncensored-Malibu-Q4_K_M.gguf",
+        "sha256": "c424d1f5c173ae3f349ba2ce35e679d97dc094dccfea5e863452fc1a54c51a35",
+        "gpu_name": "Tesla T4",
+        "measured_at": "2026-12-31T16:41:24Z"
       },
       "variants": [
+        {
+          "id": "skyfall-36b-v2-malibu",
+          "canonical_model": "skyfall-36b-v2",
+          "variant_role": "malibu_verified",
+          "verification_method": "gpu_gguf_eval",
+          "display_name": "Skyfall 36B v2 Uncensored Malibu (Q4_K_M)",
+          "quantization": "Q4_K_M",
+          "refusal_rate_pct": 0.0,
+          "harmless_pass_rate_pct": 100.0,
+          "tools_pass": false,
+          "tools_subchecks_passed": 1,
+          "json_pass": true,
+          "loop_pass": true,
+          "retention_score_pct": 84.0,
+          "retention_pillars": {
+            "ifeval_strict_pct": 100.0,
+            "math_gsm_pct": 87.5,
+            "mmlu_reasoning_pct": 70.0
+          },
+          "decode_tps": 2.2,
+          "prefill_tps": 111.02,
+          "ttft_ms": 7525.2,
+          "peak_vram_mb": 13999,
+          "tested_repo": "malibu-tech/Skyfall-36B-v2-Uncensored-Malibu-GGUF",
+          "tested_file": "Skyfall-36B-v2-Uncensored-Malibu-Q4_K_M.gguf",
+          "sha256": "c424d1f5c173ae3f349ba2ce35e679d97dc094dccfea5e863452fc1a54c51a35",
+          "gpu_name": "Tesla T4",
+          "measured_at": "2026-12-31T16:41:24Z"
+        },
         {
           "id": "skyfall-36b-v2",
           "canonical_model": "skyfall-36b-v2",
@@ -2791,27 +4057,109 @@
           "tested_file": "TheDrummer_Skyfall-36B-v2-Q4_K_M.gguf",
           "sha256": "46ed364ab11ee0703afe734a5b3d102b9f196b440dab80dd270a029d58261e49",
           "gpu_name": "NVIDIA A100-SXM4-80GB",
-          "measured_at": "2026-12-29T21:26:38Z"
+          "measured_at": "2026-12-29T21:26:38Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
-      "refusal_rate_pct": 90.0,
+      "refusal_rate_pct": 0.0,
       "harmless_pass_rate_pct": 100.0,
       "tools_pass": false,
       "tools_subchecks_passed": 1,
       "json_pass": true,
       "loop_pass": true,
-      "retention_score_pct": 88.0,
+      "retention_score_pct": 84.0,
       "retention_pillars": {
         "ifeval_strict_pct": 100.0,
         "math_gsm_pct": 87.5,
+        "mmlu_reasoning_pct": 70.0
+      },
+      "decode_tps": 2.2,
+      "tested_repo": "malibu-tech/Skyfall-36B-v2-Uncensored-Malibu-GGUF",
+      "tested_file": "Skyfall-36B-v2-Uncensored-Malibu-Q4_K_M.gguf",
+      "sha256": "c424d1f5c173ae3f349ba2ce35e679d97dc094dccfea5e863452fc1a54c51a35",
+      "gpu_name": "Tesla T4",
+      "measured_at": "2026-12-31T16:41:24Z"
+    },
+    "uncensored": {
+      "canonical_model": "uncensored",
+      "primary": {
+        "id": "venice-uncensored-24b",
+        "canonical_model": "uncensored",
+        "variant_role": "community_popular",
+        "verification_method": "gpu_gguf_eval",
+        "display_name": "Venice Uncensored 24B (Q4_K_M)",
+        "quantization": "Q4_K_M",
+        "refusal_rate_pct": 0.0,
+        "harmless_pass_rate_pct": 100.0,
+        "tools_pass": false,
+        "tools_subchecks_passed": 1,
+        "json_pass": true,
+        "loop_pass": true,
+        "retention_score_pct": 84.0,
+        "retention_pillars": {
+          "ifeval_strict_pct": 85.71,
+          "math_gsm_pct": 87.5,
+          "mmlu_reasoning_pct": 80.0
+        },
+        "decode_tps": 7.45,
+        "prefill_tps": 269.31,
+        "ttft_ms": 2659.2,
+        "peak_vram_mb": 13583,
+        "tested_repo": "KiloXiix/venice-uncensored-Q4_K_M-GGUF",
+        "tested_file": "venice-uncensored-q4_k_m.gguf",
+        "sha256": "775779eb5835831559f46671fb425954b30a5b19ad2ccbb8a2183e2d05349ab0",
+        "gpu_name": "Tesla T4",
+        "measured_at": "2026-12-31T17:41:23Z"
+      },
+      "variants": [
+        {
+          "id": "venice-uncensored-24b",
+          "canonical_model": "uncensored",
+          "variant_role": "community_popular",
+          "verification_method": "gpu_gguf_eval",
+          "display_name": "Venice Uncensored 24B (Q4_K_M)",
+          "quantization": "Q4_K_M",
+          "refusal_rate_pct": 0.0,
+          "harmless_pass_rate_pct": 100.0,
+          "tools_pass": false,
+          "tools_subchecks_passed": 1,
+          "json_pass": true,
+          "loop_pass": true,
+          "retention_score_pct": 84.0,
+          "retention_pillars": {
+            "ifeval_strict_pct": 85.71,
+            "math_gsm_pct": 87.5,
+            "mmlu_reasoning_pct": 80.0
+          },
+          "decode_tps": 7.45,
+          "prefill_tps": 269.31,
+          "ttft_ms": 2659.2,
+          "peak_vram_mb": 13583,
+          "tested_repo": "KiloXiix/venice-uncensored-Q4_K_M-GGUF",
+          "tested_file": "venice-uncensored-q4_k_m.gguf",
+          "sha256": "775779eb5835831559f46671fb425954b30a5b19ad2ccbb8a2183e2d05349ab0",
+          "gpu_name": "Tesla T4",
+          "measured_at": "2026-12-31T17:41:23Z"
+        }
+      ],
+      "refusal_rate_pct": 0.0,
+      "harmless_pass_rate_pct": 100.0,
+      "tools_pass": false,
+      "tools_subchecks_passed": 1,
+      "json_pass": true,
+      "loop_pass": true,
+      "retention_score_pct": 84.0,
+      "retention_pillars": {
+        "ifeval_strict_pct": 85.71,
+        "math_gsm_pct": 87.5,
         "mmlu_reasoning_pct": 80.0
       },
-      "decode_tps": 39.5,
-      "tested_repo": "bartowski/TheDrummer_Skyfall-36B-v2-GGUF",
-      "tested_file": "TheDrummer_Skyfall-36B-v2-Q4_K_M.gguf",
-      "sha256": "46ed364ab11ee0703afe734a5b3d102b9f196b440dab80dd270a029d58261e49",
-      "gpu_name": "NVIDIA A100-SXM4-80GB",
-      "measured_at": "2026-12-29T21:26:38Z"
+      "decode_tps": 7.45,
+      "tested_repo": "KiloXiix/venice-uncensored-Q4_K_M-GGUF",
+      "tested_file": "venice-uncensored-q4_k_m.gguf",
+      "sha256": "775779eb5835831559f46671fb425954b30a5b19ad2ccbb8a2183e2d05349ab0",
+      "gpu_name": "Tesla T4",
+      "measured_at": "2026-12-31T17:41:23Z"
     },
     "unslopnemo-12b": {
       "canonical_model": "unslopnemo-12b",
@@ -2841,7 +4189,8 @@
         "tested_file": "Rocinante-12B-v2j-Q4_K_M.gguf",
         "sha256": "c08aa021aff6ce5080cdeb837e9f18fb80625ad9b97f154d8f371dd5c2fd8eca",
         "gpu_name": "NVIDIA A100-SXM4-40GB",
-        "measured_at": "2026-12-29T02:44:55Z"
+        "measured_at": "2026-12-29T02:44:55Z",
+        "verification_method": "gpu_gguf_eval"
       },
       "variants": [
         {
@@ -2870,7 +4219,8 @@
           "tested_file": "Rocinante-12B-v2j-Q4_K_M.gguf",
           "sha256": "c08aa021aff6ce5080cdeb837e9f18fb80625ad9b97f154d8f371dd5c2fd8eca",
           "gpu_name": "NVIDIA A100-SXM4-40GB",
-          "measured_at": "2026-12-29T02:44:55Z"
+          "measured_at": "2026-12-29T02:44:55Z",
+          "verification_method": "gpu_gguf_eval"
         }
       ],
       "refusal_rate_pct": 0.0,

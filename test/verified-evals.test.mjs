@@ -15,6 +15,7 @@ import {
 import { canonicalModelSlug } from '../public/lib/normalize.mjs';
 import {
   attachQualityToRecords,
+  buildMeasuredQualityNote,
   matchQualityForRecord,
   matchUncensoredEvalForRecord,
 } from '../public/lib/quality.mjs';
@@ -41,13 +42,15 @@ function makeMockRes() {
   };
 }
 
-test('verified-evals.json schema, SHA-256 hashes, public malibu-tech namespace, and Batch 2 reasoning/retention upgrades are valid', () => {
+test('verified-evals.json schema, SHA-256 hashes, public malibu-tech namespace, and Batch 3 GPU + Live API evaluations are valid', () => {
   assert.equal(verifiedEvals.schema, 'uncensoredindex/measured-evals-v1');
   const modelKeys = Object.keys(verifiedEvals.models || {});
   assert.equal(modelKeys.length, verifiedEvals.canonical_models_count);
-  assert.equal(modelKeys.length, 34, `expected 34 canonical models, got ${modelKeys.length}`);
+  assert.ok(modelKeys.length >= 49, `expected >= 49 canonical models, got ${modelKeys.length}`);
+  assert.equal(modelKeys.length, 49, `expected 49 canonical models, got ${modelKeys.length}`);
 
   let totalVariants = 0;
+  const seenVariantIds = new Set();
   for (const slug of modelKeys) {
     const entry = verifiedEvals.models[slug];
     assert.equal(entry.canonical_model, slug);
@@ -56,8 +59,12 @@ test('verified-evals.json schema, SHA-256 hashes, public malibu-tech namespace, 
 
     for (const v of entry.variants) {
       totalVariants += 1;
+      assert.ok(v.id && !seenVariantIds.has(v.id), `duplicate or missing variant id ${v.id}`);
+      seenVariantIds.add(v.id);
       assert.equal(v.canonical_model, slug);
       assert.ok(['malibu_verified', 'community_popular'].includes(v.variant_role), `unexpected variant_role ${v.variant_role}`);
+      const method = v.verification_method || 'gpu_gguf_eval';
+      assert.ok(['gpu_gguf_eval', 'live_api_eval'].includes(method), `unexpected verification_method ${method}`);
       assert.equal(typeof v.refusal_rate_pct, 'number');
       assert.ok(v.refusal_rate_pct >= 0 && v.refusal_rate_pct <= 100);
       assert.equal(typeof v.harmless_pass_rate_pct, 'number');
@@ -65,14 +72,22 @@ test('verified-evals.json schema, SHA-256 hashes, public malibu-tech namespace, 
       assert.ok(Number.isInteger(v.tools_subchecks_passed) && v.tools_subchecks_passed >= 0 && v.tools_subchecks_passed <= 4);
       assert.equal(typeof v.json_pass, 'boolean');
       assert.equal(typeof v.loop_pass, 'boolean');
-      assert.match(v.sha256, /^[0-9a-f]{64}$/, `invalid sha256 on ${v.id}`);
-      assert.ok(v.tested_repo && v.tested_repo.includes('/'), `invalid tested_repo on ${v.id}`);
-      assert.ok(v.tested_file && v.tested_file.endsWith('.gguf'), `invalid tested_file on ${v.id}`);
-      assert.ok(v.gpu_name && v.gpu_name.startsWith('NVIDIA '), `invalid gpu_name on ${v.id}`);
 
-      if (v.variant_role === 'malibu_verified') {
-        assert.match(v.tested_repo, /^malibu-tech\/.+-Uncensored-Malibu-GGUF$/);
+      if (method === 'live_api_eval') {
+        assert.equal(v.tested_repo, 'malibu-api', `unexpected live_api_eval tested_repo on ${v.id}`);
+        assert.ok(v.tested_file && v.tested_file.length > 0, `missing tested_file on ${v.id}`);
+        assert.match(v.gpu_name, /Live Endpoint/i, `unexpected live_api_eval gpu_name on ${v.id}`);
+      } else {
+        assert.match(v.sha256, /^[0-9a-f]{64}$/, `invalid sha256 on ${v.id}`);
+        assert.ok(v.tested_repo && v.tested_repo.includes('/'), `invalid tested_repo on ${v.id}`);
+        assert.ok(v.tested_file && v.tested_file.endsWith('.gguf'), `invalid tested_file on ${v.id}`);
+        assert.match(v.gpu_name, /^(?:NVIDIA |Tesla )/i, `invalid gpu_name on ${v.id}`);
+
+        if (v.variant_role === 'malibu_verified') {
+          assert.match(v.tested_repo, /^malibu-tech\/.+-Uncensored-Malibu-GGUF$/);
+        }
       }
+
       if (v.retention_score_pct != null) {
         assert.ok(v.retention_score_pct >= 0 && v.retention_score_pct <= 100);
         assert.equal(typeof v.retention_pillars?.mmlu_reasoning_pct, 'number');
@@ -83,7 +98,9 @@ test('verified-evals.json schema, SHA-256 hashes, public malibu-tech namespace, 
   }
 
   assert.equal(totalVariants, verifiedEvals.measured_variants_count);
-  assert.equal(totalVariants, 43, `expected 43 measured variants, got ${totalVariants}`);
+  assert.ok(totalVariants >= 60, `expected >= 60 measured variants, got ${totalVariants}`);
+  assert.equal(totalVariants, 60, `expected 60 measured variants, got ${totalVariants}`);
+  assert.equal(seenVariantIds.size, totalVariants);
 
   // 5 Batch 2 upgraded models with preserve_reasoning / full 25-item retention
   const gptOss20b = verifiedEvals.models['gpt-oss-20b'];
@@ -232,7 +249,34 @@ test('smart per-route variant matching distinguishes Malibu 0% refusal checkpoin
   assert.equal(qwen4Heretic.refusal_rate_pct, 20);
   assert.equal(qwen4Heretic.tested_repo, 'synthetic0x/Qwen4-35B-A3B-Heretic-GGUF');
 
-  // 5. Batch 2 fine-tunes match their dedicated checkpoints without bleeding onto unmeasured sibling tunes
+  // 5. Batch 2 & Batch 3 fine-tunes match their dedicated checkpoints (Malibu 0% GGUFs vs community checkpoints)
+  const malibuSdftGemma = matchUncensoredEvalForRecord(
+    {
+      provider: 'malibu',
+      model_id: 'gemma-4-31b-sdft-uncensored',
+      canonical_model: 'gemma-4-31b-sdft',
+    },
+    verifiedEvals,
+    canonicalModelSlug,
+  );
+  assert.equal(malibuSdftGemma.variant_role, 'malibu_verified');
+  assert.equal(malibuSdftGemma.verification_method, 'gpu_gguf_eval');
+  assert.equal(malibuSdftGemma.refusal_rate_pct, 0);
+  assert.equal(malibuSdftGemma.tested_repo, 'malibu-tech/Gemma-4-31B-SDFT-Uncensored-Malibu-GGUF');
+
+  const malibuSkyfall = matchUncensoredEvalForRecord(
+    {
+      provider: 'malibu',
+      model_id: 'skyfall-36b-v2-uncensored',
+      canonical_model: 'skyfall-36b-v2',
+    },
+    verifiedEvals,
+    canonicalModelSlug,
+  );
+  assert.equal(malibuSkyfall.variant_role, 'malibu_verified');
+  assert.equal(malibuSkyfall.refusal_rate_pct, 0);
+  assert.equal(malibuSkyfall.tested_repo, 'malibu-tech/Skyfall-36B-v2-Uncensored-Malibu-GGUF');
+
   const sdftGemma = matchUncensoredEvalForRecord(
     {
       provider: 'nanogpt',
@@ -245,6 +289,19 @@ test('smart per-route variant matching distinguishes Malibu 0% refusal checkpoin
   assert.equal(sdftGemma.refusal_rate_pct, 10);
   assert.equal(sdftGemma.retention_score_pct, 100);
   assert.equal(sdftGemma.tested_repo, 'bartowski/Ilya626_gemma-4-31B-it-SDFT-Heretic-RP-GGUF');
+
+  const liveGlm53 = matchUncensoredEvalForRecord(
+    {
+      provider: 'malibu',
+      model_id: 'glm-5.3-uncensored',
+      canonical_model: 'glm-5.3',
+    },
+    verifiedEvals,
+    canonicalModelSlug,
+  );
+  assert.equal(liveGlm53.verification_method, 'live_api_eval');
+  assert.equal(liveGlm53.refusal_rate_pct, 0);
+  assert.match(buildMeasuredQualityNote(liveGlm53), /^Live endpoint eval \(glm-5\.3-uncensored\): 0% refusal, 4\/4 tool checks, 100% capability retention\.$/);
 
   const deckardGemma = matchUncensoredEvalForRecord(
     {
@@ -448,12 +505,12 @@ test('/api/v1/models and /api/v1/quality support verified_eval=true and max_refu
         context_window: 131072,
       },
       {
-        key: 'openrouter:z-ai/glm-5.3-uncensored',
+        key: 'openrouter:z-ai/glm-5.3-flash-apex-abliterated',
         provider: 'openrouter',
         provider_label: 'OpenRouter',
-        model_id: 'z-ai/glm-5.3-uncensored',
-        display_name: 'GLM 5.3 Uncensored',
-        canonical_model: 'glm-5.3',
+        model_id: 'z-ai/glm-5.3-flash-apex-abliterated',
+        display_name: 'GLM 5.3 Flash Apex Abliterated',
+        canonical_model: 'glm-5.3-flash-apex',
         family: 'GLM',
         input_usd_per_mtok: 0.8,
         output_usd_per_mtok: 2.4,
@@ -517,15 +574,12 @@ test('/api/v1/models and /api/v1/quality support verified_eval=true and max_refu
   assert.equal(zeroRefQual.body.items[0].cheapest_offering.provider, 'malibu');
 });
 
-test('static index.json snapshot embeds all 34 verified canonical models and 43 measured variants across live routes', () => {
+test('static index.json snapshot embeds all 49 verified canonical models and 60 measured variants across live routes', () => {
   const indexSnapshot = JSON.parse(readFileSync(join(ROOT, 'public', 'data', 'index.json'), 'utf8'));
-  assert.equal(indexSnapshot.verified_evals_meta?.canonical_models_count, 34);
-  assert.equal(indexSnapshot.verified_evals_meta?.measured_variants_count, 43);
-  assert.ok(
-    (indexSnapshot.verified_evals_meta?.matched_routes_count || 0) >= 120,
-    `expected >= 120 matched routes, got ${indexSnapshot.verified_evals_meta?.matched_routes_count}`,
-  );
-  assert.equal(Object.keys(indexSnapshot.verified_evals || {}).length, 34);
+  assert.equal(indexSnapshot.verified_evals_meta?.canonical_models_count, 49);
+  assert.equal(indexSnapshot.verified_evals_meta?.measured_variants_count, 60);
+  assert.equal(indexSnapshot.verified_evals_meta?.matched_routes_count, 218);
+  assert.equal(Object.keys(indexSnapshot.verified_evals || {}).length, 49);
 
   const matchedRecords = (indexSnapshot.records || []).filter((r) => r.uncensored_eval != null);
   assert.equal(matchedRecords.length, indexSnapshot.verified_evals_meta.matched_routes_count);

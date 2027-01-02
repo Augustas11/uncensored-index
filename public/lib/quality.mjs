@@ -295,6 +295,7 @@ export function matchUncensoredEvalForRecord(record, verifiedEvals, canonicalFn 
     variant_id: v.id || null,
     canonical_model: entry.canonical_model || slug,
     variant_role: v.variant_role || 'community_popular',
+    verification_method: v.verification_method || 'gpu_gguf_eval',
     match_basis: picked.matchBasis,
     display_name: v.display_name || null,
     quantization: v.quantization || null,
@@ -339,6 +340,9 @@ export function buildMeasuredQualityNote(uncensoredEval, baseQuality = null) {
   const basePart = baseQuality?.matched_model
     ? ` Base intelligence index from ${baseQuality.matched_model}.`
     : '';
+  if (uncensoredEval.verification_method === 'live_api_eval') {
+    return `Live endpoint eval (${uncensoredEval.tested_file || uncensoredEval.canonical_model}): ${ref}, ${tools}${ret}.${basePart}`;
+  }
   return `Post-abliteration GPU eval on ${uncensoredEval.tested_repo}${quant}: ${ref}, ${tools}${ret}.${basePart}`;
 }
 
