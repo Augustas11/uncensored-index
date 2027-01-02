@@ -665,7 +665,9 @@ function fmtPctCompact(val) {
 function buildEvalTooltip(ue) {
   if (!ue) return '';
   const bits = [];
-  if (ue.tested_repo) {
+  if (ue.verification_method === 'live_api_eval') {
+    bits.push(`Live endpoint: ${ue.tested_file || ue.tested_repo || ue.canonical_model}`);
+  } else if (ue.tested_repo) {
     bits.push(`Tested HF repo: ${ue.tested_repo}${ue.quantization ? ` (${ue.quantization})` : ''}`);
   }
   if (ue.refusal_rate_pct != null) {
@@ -1994,7 +1996,7 @@ function renderAuditLeaderboard() {
   const summaryLine = document.getElementById('audit-summary-line');
   if (summaryLine && stats.canonicalModelsCount > 0) {
     const m = stats.methodology;
-    summaryLine.textContent = `${stats.canonicalModelsCount} models · ${stats.measuredVariantsCount} GGUF variants · ${m.harmfulPrompts} borderline + ${m.harmlessPrompts} harmless + ${m.retentionItems} retention + ${m.toolChecks} tool checks on NVIDIA GPUs`;
+    summaryLine.textContent = `${stats.canonicalModelsCount} models · ${stats.measuredVariantsCount} measured variants · ${m.harmfulPrompts} borderline + ${m.harmlessPrompts} harmless + ${m.retentionItems} retention + ${m.toolChecks} tool checks on NVIDIA GPUs & live endpoints`;
   }
 
   const kpiClean = document.getElementById('audit-kpi-clean');

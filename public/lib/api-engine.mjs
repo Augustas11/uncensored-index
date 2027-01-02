@@ -916,6 +916,7 @@ export function queryQuality(indexPayload, query = {}, { votesMap = null } = {})
             variant_id: cv.id || null,
             canonical_model: cv.canonical_model || evalSlug,
             variant_role: cv.variant_role || 'community_popular',
+            verification_method: cv.verification_method || 'gpu_gguf_eval',
             display_name: cv.display_name || null,
             quantization: cv.quantization || null,
             refusal_rate_pct: cv.refusal_rate_pct ?? null,

@@ -103,6 +103,13 @@ function sanitizeNoDashes(text) {
   return String(text ?? '').replace(/[\u2013\u2014]/g, '-');
 }
 
+function buildHfRepoHref(testedRepo, verificationMethod = '') {
+  if (verificationMethod === 'live_api_eval') return '';
+  const raw = String(testedRepo || '').trim();
+  if (!raw || !raw.includes('/') || /^https?:/i.test(raw)) return '';
+  return safeHref(`https://huggingface.co/${raw}`, '');
+}
+
 function formatEvalBadgeHtml(ue) {
   if (!ue || ue.refusal_rate_pct == null) return '';
   const ref = Number(ue.refusal_rate_pct);
@@ -116,7 +123,11 @@ function formatEvalBadgeHtml(ue) {
   const toolsPart = ue.tools_subchecks_passed != null ? ` · ${ue.tools_subchecks_passed}/4 tools` : '';
   const label = `${formatPct(ref)} ref${toolsPart}`;
   const titleBits = [];
-  if (ue.tested_repo) titleBits.push(`Tested HF repo: ${ue.tested_repo}${ue.quantization ? ` (${ue.quantization})` : ''}`);
+  if (ue.verification_method === 'live_api_eval') {
+    titleBits.push(`Live endpoint: ${ue.tested_file || ue.tested_repo || ue.canonical_model}`);
+  } else if (ue.tested_repo) {
+    titleBits.push(`Tested HF repo: ${ue.tested_repo}${ue.quantization ? ` (${ue.quantization})` : ''}`);
+  }
   titleBits.push(`Refusal: ${formatPct(ref)}`);
   if (ue.tools_subchecks_passed != null) titleBits.push(`Tools: ${ue.tools_subchecks_passed}/4`);
   if (ue.retention_score_pct != null) titleBits.push(`Retention: ${formatPct(ue.retention_score_pct)}`);
@@ -399,8 +410,12 @@ function renderModelDetailHtml({ entry, providerMap, updatedDate }) {
           <tbody>
 ${measuredVariants
   .map((v) => {
-    const repo = sanitizeNoDashes(v.tested_repo || '-');
-    const hfUrl = v.tested_repo ? safeHref(`https://huggingface.co/${v.tested_repo}`, '') : '';
+    const repo = sanitizeNoDashes(
+      v.verification_method === 'live_api_eval'
+        ? v.tested_file || v.tested_repo || '-'
+        : v.tested_repo || '-',
+    );
+    const hfUrl = buildHfRepoHref(v.tested_repo, v.verification_method);
     const repoCell = hfUrl
       ? `<a href="${escapeHtml(hfUrl)}" class="seo-mono" target="_blank" rel="noopener noreferrer">${escapeHtml(repo)}</a>`
       : `<span class="seo-mono">${escapeHtml(repo)}</span>`;
@@ -880,6 +895,8 @@ function extractEvalModelSummaries(verifiedEvalsSource) {
           : null,
         gpuName: sanitizeNoDashes(m?.gpu_name || p.gpu_name || '-'),
         testedRepo: sanitizeNoDashes(m?.tested_repo || p.tested_repo || ''),
+        testedFile: sanitizeNoDashes(m?.tested_file || p.tested_file || ''),
+        verificationMethod: String(m?.verification_method || p.verification_method || ''),
       };
     })
     .filter((entry) => entry.id);
@@ -948,15 +965,18 @@ function renderBestApis2027Html({ providers, records, recordsByProvider, evalMod
 
   const evalRowsHtml = (list) => list
     .map((m) => {
-      const hfUrl = m.testedRepo ? safeHref(`https://huggingface.co/${m.testedRepo}`, '') : '';
+      const hfUrl = buildHfRepoHref(m.testedRepo, m.verificationMethod);
+      const repoLabel = m.verificationMethod === 'live_api_eval' ? m.testedFile || m.testedRepo || '-' : m.testedRepo || '-';
       const repoCell = hfUrl
         ? `<a href="${escapeHtml(hfUrl)}" class="seo-mono" target="_blank" rel="noopener noreferrer">${escapeHtml(m.testedRepo)}</a>`
-        : escapeHtml(m.testedRepo || '-');
+        : `<span class="seo-mono">${escapeHtml(repoLabel)}</span>`;
       const refBadge = formatEvalBadgeHtml({
         refusal_rate_pct: m.refusalPct,
         tools_subchecks_passed: m.toolsPassed,
         retention_score_pct: m.retentionPct,
         tested_repo: m.testedRepo,
+        tested_file: m.testedFile,
+        verification_method: m.verificationMethod,
         quantization: m.quantization,
         gpu_name: m.gpuName,
       });
@@ -1202,15 +1222,18 @@ function renderBestSillyTavern2027Html({ providers, recordsByProvider, evalModel
           <tbody>
 ${rpEvals
   .map((m) => {
-    const hfUrl = m.testedRepo ? safeHref(`https://huggingface.co/${m.testedRepo}`, '') : '';
+    const hfUrl = buildHfRepoHref(m.testedRepo, m.verificationMethod);
+    const repoLabel = m.verificationMethod === 'live_api_eval' ? m.testedFile || m.testedRepo || '-' : m.testedRepo || '-';
     const repoCell = hfUrl
       ? `<a href="${escapeHtml(hfUrl)}" class="seo-mono" target="_blank" rel="noopener noreferrer">${escapeHtml(m.testedRepo)}</a>`
-      : escapeHtml(m.testedRepo || '-');
+      : `<span class="seo-mono">${escapeHtml(repoLabel)}</span>`;
     const refBadge = formatEvalBadgeHtml({
       refusal_rate_pct: m.refusalPct,
       tools_subchecks_passed: m.toolsPassed,
       retention_score_pct: m.retentionPct,
       tested_repo: m.testedRepo,
+      tested_file: m.testedFile,
+      verification_method: m.verificationMethod,
       quantization: m.quantization,
       gpu_name: m.gpuName,
     });
